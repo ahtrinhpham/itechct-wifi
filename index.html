@@ -327,9 +327,9 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     <div>
       <h2>Có sự kiện sắp tới?</h2>
       <a class="phone" href="tel:0939787870">0939 787 870</a>
-      <p>Gọi, nhắn Zalo hoặc điền thông tin bên cạnh — ITECHCT gửi lại phương án và báo giá.</p>
+      <p>Vui lòng gọi trực tiếp hoặc điền thông tin bên cạnh — ITECHCT gọi lại kèm phương án và báo giá.</p>
       <dl>
-        <dt>Zalo</dt><dd><a href="https://zalo.me/0939787870" target="_blank" rel="noopener">zalo.me/0939787870</a></dd>
+        <dt>Điện thoại</dt><dd><a href="tel:0939787870">0939 787 870</a> (gọi trực tiếp)</dd>
         <dt>Email</dt><dd><a href="mailto:itechct@gmail.com">itechct@gmail.com</a></dd>
         <dt>Văn phòng</dt><dd>191T/6A Trần Vĩnh Kiết, KV2, P. An Bình, Q. Ninh Kiều, TP. Cần Thơ</dd>
       </dl>
@@ -337,7 +337,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     <form id="quote">
       <div class="two">
         <label for="f-ten">Tên đơn vị / người liên hệ *<input id="f-ten" name="ten" required></label>
-        <label for="f-sdt">Số điện thoại / Zalo *<input id="f-sdt" name="sdt" type="tel" required pattern="[0-9 +.]{9,15}"></label>
+        <label for="f-sdt">Số điện thoại *<input id="f-sdt" name="sdt" type="tel" required pattern="[0-9 +.]{9,15}"></label>
       </div>
       <div class="two">
         <label for="f-ngay">Ngày sự kiện<input id="f-ngay" name="ngay" type="date"></label>
@@ -364,7 +364,6 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 <footer><div class="in"><span>CÔNG TY TNHH CÔNG NGHỆ ITECHCT · MST 1801610697</span><span>Wifi sự kiện · Cần Thơ &amp; ĐBSCL</span></div></footer>
 
 <div class="fab">
-  <a href="https://zalo.me/0939787870" target="_blank" rel="noopener" style="background:#0068FF" aria-label="Chat Zalo">Zalo</a>
   <a href="tel:0939787870" style="background:#1F5FD6" aria-label="Gọi 0939 787 870"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
 </div>
 
@@ -373,7 +372,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   // Form gửi về email qua FormSubmit (lần đầu cần bấm xác nhận trong email itechct@gmail.com)
   const ENDPOINT = 'https://formsubmit.co/ajax/itechct@gmail.com';
   const f = document.getElementById('quote'), msg = document.getElementById('msg'), btn = document.getElementById('sendBtn');
-  const LBL = {ten:'Tên / đơn vị', sdt:'SĐT / Zalo', ngay:'Ngày sự kiện', diadiem:'Địa điểm', sokhach:'Số khách', dientich:'Diện tích (m²)', livestream:'Livestream', ip:'Loại IP', ghichu:'Ghi chú'};
+  const LBL = {ten:'Tên / đơn vị', sdt:'Số điện thoại', ngay:'Ngày sự kiện', diadiem:'Địa điểm', sokhach:'Số khách', dientich:'Diện tích (m²)', livestream:'Livestream', ip:'Loại IP', ghichu:'Ghi chú'};
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (f.website.value) return;
