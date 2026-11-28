@@ -77,6 +77,13 @@ a{color:inherit}
 .sh p{color:var(--muted);max-width:560px}
 
 /* features: ruled two-column list */
+.proj{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center;border-top:2px solid var(--ink);padding-top:20px}
+.gal{display:grid;grid-template-columns:3fr 4fr;gap:12px;align-items:start}.gal img{width:100%;height:auto;border-radius:6px;display:block}
+.proj h3{font-size:22px;margin-bottom:6px}
+.proj dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0;font-size:16px}
+.proj dt{color:var(--muted)}.proj dd{margin:0}
+.also{margin-top:20px;color:var(--muted);font-size:16px}.also b{color:var(--ink);font-weight:500}
+@media(max-width:760px){.proj{grid-template-columns:1fr;gap:16px}}
 .feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:32px;border-top:2px solid var(--ink)}
 .feat div{display:flex;flex-direction:column;gap:6px;padding:16px 0}
 .feat h3{font-size:19px;}
@@ -213,6 +220,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     <a class="logo" href="#"><b>ITECHCT</b><span>Wifi sự kiện</span></a>
     <nav>
       <a href="#dich-vu">Dịch vụ</a>
+      <a href="#su-kien">Sự kiện</a>
       <a href="#tinh-gia">Tính giá</a>
       <a href="#quy-trinh">Quy trình</a>
       <a href="#thanh-toan">Thanh toán</a>
@@ -284,6 +292,32 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <div><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F5FD6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/><path d="M18 3v5M15.5 5.5 18 8l2.5-2.5"/></svg><h3>Dự phòng 5G</h3><p>Cáp quang gặp sự cố, mạng tự chuyển sang 5G.</p></div>
       <div><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F5FD6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><h3>Bàn giao sớm nửa ngày</h3><p>Mạng sẵn sàng trước sự kiện; kỹ thuật trực tại chỗ (tùy chọn).</p></div>
     </div>
+  </div>
+</section>
+
+<section class="band" id="su-kien" style="padding-top:0">
+  <div class="in">
+    <div class="sh">
+      <h2>Sự kiện đã triển khai</h2>
+      <p>Ảnh chụp thực tế tại hiện trường.</p>
+    </div>
+    <div class="proj">
+      <div class="gal">
+        <img src="/img/hoa-hau-dlvh-2026-ky-thuat.jpg" width="800" height="1062" loading="lazy" alt="Bộ phát wifi, router MikroTik và máy kỹ thuật ITECHCT trước sân khấu Hoa hậu Du lịch Văn hóa Việt Nam 2026">
+        <img src="/img/hoa-hau-dlvh-2026.jpg" width="1000" height="753" loading="lazy" alt="Sân khấu ngoài trời chung kết Hoa hậu Du lịch Văn hóa Việt Nam 2026 tại Làng du lịch Mỹ Khánh, Cần Thơ">
+      </div>
+      <div>
+        <h3>Chung kết Hoa hậu Du lịch Văn hóa Việt Nam 2026</h3>
+        <dl>
+          <dt>Ngày</dt><dd>20.11.2026</dd>
+          <dt>Địa điểm</dt><dd>Làng du lịch Mỹ Khánh, Cần Thơ</dd>
+          <dt>Hình thức</dt><dd>Sân khấu ngoài trời, có livestream</dd>
+          <dt>ITECHCT</dt><dd>Wifi và đường truyền cho sự kiện</dd>
+          <dt>Thiết bị</dt><dd>Wifi Aruba, router MikroTik, trực kỹ thuật tại chỗ</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="also">Cũng đã triển khai: <b>VnExpress Marathon 2025</b>.</p>
   </div>
 </section>
 
