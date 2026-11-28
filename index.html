@@ -149,6 +149,8 @@ form{display:grid;gap:12px}
 label{display:grid;gap:7px;font-size:15px;color:#fff;font-weight:500}
 input,select,textarea{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border:1.5px solid #3A5580;border-radius:4px;background:#13305A;color:#fff}
 textarea{min-height:96px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fhint{margin:4px 0 -4px;font-size:14px;color:#B4C4DC}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #msg{font-size:15px}
 footer{background:#081833;color:#8BA0BF;font-size:14px}
@@ -179,7 +181,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 }
 @media (max-width:600px){
   .feat{grid-template-columns:minmax(0,1fr)}
-  .two{grid-template-columns:minmax(0,1fr)}
+  .two,.three{grid-template-columns:minmax(0,1fr)}
   .logo span{display:none}
   .plan-foot{font-size:13px}
 }
@@ -314,10 +316,10 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <p>Rõ ràng từ lúc liên hệ đến khi sự kiện kết thúc.</p>
     </div>
     <ol class="run">
-      <li><span class="when">1. Liên hệ</span><div><h3>Gửi thông tin, nhận báo giá</h3><p>Số khách, địa điểm, livestream, cần IP tĩnh hay IP động.</p></div></li>
+      <li><span class="when">1. Liên hệ</span><div><h3>Gửi kế hoạch chương trình, nhận báo giá</h3><p>Số khách, địa điểm, đường truyền và giờ setup – bàn giao – kết thúc rõ ràng.</p></div></li>
       <li><span class="when">2. Xác nhận</span><div><h3>Thanh toán 50%</h3><p>Giữ lịch và kéo đường truyền tại địa điểm.</p></div></li>
       <li><span class="when">3. Lắp đặt</span><div><h3>Bàn giao trước sự kiện nửa ngày</h3><p>Sự kiện buổi sáng thì bàn giao chiều hoặc tối hôm trước. Test tốc độ, chuyển dự phòng 5G, thanh toán 50% còn lại rồi kích hoạt.</p></div></li>
-      <li><span class="when">4. Sự kiện</span><div><h3>Vận hành đến khi kết thúc</h3><p>Trực tại chỗ hoặc hỗ trợ từ xa.</p></div></li>
+      <li><span class="when">4. Sự kiện</span><div><h3>Vận hành và thu hồi đúng giờ</h3><p>Trực tại chỗ hoặc hỗ trợ từ xa; thu hồi thiết bị ngay khi chương trình kết thúc.</p></div></li>
     </ol>
   </div>
 </section>
@@ -343,6 +345,12 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <div class="two">
         <label for="f-ngay">Ngày sự kiện<input id="f-ngay" name="ngay" type="date"></label>
         <label for="f-dd">Địa điểm<input id="f-dd" name="diadiem"></label>
+      </div>
+      <p class="fhint">Kế hoạch chương trình (rõ ràng để setup, bàn giao và thu hồi thiết bị đúng giờ):</p>
+      <div class="three">
+        <label for="f-su">Bắt đầu setup *<input id="f-su" name="setup" type="datetime-local" required></label>
+        <label for="f-bg">Bàn giao *<input id="f-bg" name="bangiao" type="datetime-local" required></label>
+        <label for="f-kt">Kết thúc – thu hồi *<input id="f-kt" name="ketthuc" type="datetime-local" required></label>
       </div>
       <div class="two">
         <label for="f-sk">Số khách dự kiến<input id="f-sk" name="sokhach" type="number" min="1" inputmode="numeric"></label>
@@ -374,7 +382,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   // Form gửi về email qua FormSubmit (lần đầu cần bấm xác nhận trong email itechct@gmail.com)
   const ENDPOINT = 'https://formsubmit.co/ajax/itechct@gmail.com';
   const f = document.getElementById('quote'), msg = document.getElementById('msg'), btn = document.getElementById('sendBtn');
-  const LBL = {ten:'Tên / đơn vị', sdt:'Số điện thoại', ngay:'Ngày sự kiện', diadiem:'Địa điểm', sokhach:'Số khách', dientich:'Diện tích (m²)', livestream:'Livestream', ip:'Loại IP', ghichu:'Ghi chú'};
+  const LBL = {ten:'Tên / đơn vị', sdt:'Số điện thoại', ngay:'Ngày sự kiện', setup:'Bắt đầu setup', bangiao:'Bàn giao', ketthuc:'Kết thúc – thu hồi thiết bị', diadiem:'Địa điểm', sokhach:'Số khách', dientich:'Diện tích (m²)', livestream:'Livestream', ip:'Loại IP', ghichu:'Ghi chú'};
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (f.website.value) return;
