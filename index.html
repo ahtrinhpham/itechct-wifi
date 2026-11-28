@@ -399,7 +399,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 
 <script>
 {
-  // Form gửi qua FormSubmit (mã ẩn email); lỗi/quá 45s thì mở ứng dụng mail điền sẵn
+  // Form gửi qua FormSubmit (POST thường, mã ẩn email), xong quay lại trang với ?sent=1
   const TO = 'itechct@gmail.com';
   const f = document.getElementById('quote'), msg = document.getElementById('msg');
   const LBL = {ten:'Tên / đơn vị', sdt:'Số điện thoại', ngay:'Ngày sự kiện', diadiem:'Địa điểm', setup:'Bắt đầu setup', bangiao:'Bàn giao', ketthuc:'Kết thúc – thu hồi thiết bị', sokhach:'Số khách', dientich:'Diện tích (m²)', livestream:'Livestream', ip:'Loại IP', ghichu:'Ghi chú'};
@@ -411,23 +411,21 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     msg.style.color = '#7EE2A8';
     msg.textContent = 'Ứng dụng mail đã mở sẵn nội dung — bấm Gửi. Cần nhanh: gọi 0939 78 78 70.';
   };
-  f.addEventListener('submit', async (e) => {
+  if (new URLSearchParams(location.search).get('sent') === '1') {
+    msg.style.color = '#7EE2A8'; msg.textContent = 'Đã gửi yêu cầu. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.';
+  }
+  f.addEventListener('submit', (e) => {
     e.preventDefault();
     if (f.website.value) return;
-    const lines = [], data = {_subject: 'Yêu cầu báo giá wifi sự kiện - ' + f.ten.value, _template: 'table', _captcha: 'false'};
-    for (const [k, v] of new FormData(f)) if (LBL[k] && v) { lines.push(LBL[k] + ': ' + fmt(v)); data[LBL[k]] = fmt(v); }
-    btn.disabled = true; msg.style.color = '#C8D4E6'; msg.textContent = 'Đang gửi... (có thể mất 10–40 giây)';
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 45000);
-    try {
-      const r = await fetch('https://formsubmit.co/ajax/2994dec6aea1f1438d94a7d1db65fcae', {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(data), signal: c.signal});
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || j.success === 'false' || j.success === false) throw 0;
-      msg.style.color = '#7EE2A8'; msg.textContent = 'Đã gửi. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.';
-      f.reset();
-    } catch (err) {
-      openMail(lines); // dự phòng: mở ứng dụng mail điền sẵn
-    }
-    clearTimeout(t); btn.disabled = false;
+    const data = {_subject: 'Yêu cầu báo giá wifi sự kiện - ' + f.ten.value, _template: 'table', _captcha: 'false',
+                  _next: location.origin + '/?sent=1#lien-he'};
+    for (const [k, v] of new FormData(f)) if (LBL[k] && v) data[LBL[k]] = fmt(v);
+    const post = document.createElement('form');
+    post.method = 'POST'; post.action = 'https://formsubmit.co/2994dec6aea1f1438d94a7d1db65fcae'; post.style.display = 'none';
+    for (const [k, v] of Object.entries(data)) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; post.appendChild(i); }
+    document.body.appendChild(post);
+    btn.disabled = true; msg.style.color = '#C8D4E6'; msg.textContent = 'Đang gửi...';
+    post.submit();
   });
 }
 </script>
