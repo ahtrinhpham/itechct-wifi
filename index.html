@@ -120,6 +120,11 @@ a{color:inherit}
 .calc-out ul{list-style:none;margin:10px 0 14px;padding:14px 0 0;border-top:1px solid #22406A;display:grid;gap:6px;font-size:15.5px}
 .calc-out li::before{content:"— ";color:var(--red)}
 .calc-out .btn{justify-self:start}
+.pay{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.pay li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.pay .pct{font:700 26px/1.1 Roboto,'Segoe UI',Arial,sans-serif;color:var(--red)}
+.pay h3{font-size:18px;margin-bottom:4px}
+.pay p{color:var(--muted);font-size:15.5px;max-width:820px}
 /* run sheet */
 .run{border-top:2px solid var(--ink)}
 .run li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,10fr);gap:4px 32px;padding:12px 0;border-bottom:1px solid var(--rule)}
@@ -201,6 +206,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <a href="#dich-vu">Dịch vụ</a>
       <a href="#tinh-gia">Tính giá</a>
       <a href="#quy-trinh">Quy trình</a>
+      <a href="#thanh-toan">Thanh toán</a>
       <a class="btn" href="#lien-he">Nhận báo giá</a>
     </nav>
   </div>
@@ -320,6 +326,20 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <li><span class="when">2. Xác nhận</span><div><h3>Thanh toán 50%</h3><p>Giữ lịch và kéo đường truyền tại địa điểm.</p></div></li>
       <li><span class="when">3. Lắp đặt</span><div><h3>Bàn giao trước sự kiện nửa ngày</h3><p>Sự kiện buổi sáng thì bàn giao chiều hoặc tối hôm trước. Test tốc độ, chuyển dự phòng 5G, thanh toán 50% còn lại rồi kích hoạt.</p></div></li>
       <li><span class="when">4. Sự kiện</span><div><h3>Vận hành và thu hồi đúng giờ</h3><p>Trực tại chỗ hoặc hỗ trợ từ xa; thu hồi thiết bị ngay khi chương trình kết thúc.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band tint" id="thanh-toan">
+  <div class="in">
+    <div class="sh">
+      <h2>Thanh toán rõ ràng</h2>
+      <p>Hai đợt, có chứng từ ở mỗi bước. Không thanh toán đủ thì không kích hoạt — áp dụng cho mọi đơn hàng.</p>
+    </div>
+    <ol class="pay">
+      <li><span class="pct">50%</span><div><h3>Khi xác nhận dịch vụ</h3><p>Chuyển khoản vào tài khoản công ty ITECHCT ghi trên báo giá/hợp đồng (có dấu, MST 1801610697). Nhận cọc xong, ITECHCT giữ lịch thiết bị và đăng ký đường truyền. Chưa cọc thì chưa triển khai.</p></div></li>
+      <li><span class="pct">50%</span><div><h3>Sau khi test đạt, trước khi sử dụng</h3><p>Hai bên cùng đo tín hiệu, tốc độ và chuyển dự phòng 5G, ký biên bản nghiệm thu tại chỗ. Thanh toán phần còn lại xong mới kích hoạt mạng cho chương trình.</p></div></li>
+      <li><span class="pct">VAT</span><div><h3>Chứng từ đầy đủ</h3><p>Báo giá và hợp đồng có đóng dấu, biên bản nghiệm thu, xuất hóa đơn GTGT (VAT) đầy đủ. ITECHCT không triển khai được như cam kết thì hoàn lại 100% tiền cọc.</p></div></li>
     </ol>
   </div>
 </section>
