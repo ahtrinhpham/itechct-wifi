@@ -458,7 +458,6 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
           <option value="7">1000 Mbps · quốc tế 80 Mbps · IP tĩnh</option>
         </select></label>
         <label for="c-nl" id="c-nl-w">Số đường truyền<input id="c-nl" type="number" min="1" max="10" value="1" inputmode="numeric"></label>
-        <label for="c-tr">Kỹ thuật trong sự kiện<select id="c-tr"><option value="1">Trực tại chỗ suốt sự kiện</option><option value="0">Hỗ trợ từ xa (chỉ lắp đặt + thu hồi)</option></select></label>
         <p class="warn" id="c-warn" hidden></p>
       </div>
       <div class="calc-out" aria-live="polite">
@@ -584,7 +583,6 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
         <label for="f-ls">Livestream<select id="f-ls" name="livestream"><option>Không</option><option>Có</option></select></label>
         <label for="f-ip">Loại IP<select id="f-ip" name="ip"><option>IP động</option><option>IP tĩnh</option><option>Chưa rõ, cần tư vấn</option></select></label>
       </div>
-      <label for="f-tr">Kỹ thuật trong sự kiện<select id="f-tr" name="tructai"><option>Trực tại chỗ suốt sự kiện</option><option>Hỗ trợ từ xa (chỉ lắp đặt + thu hồi)</option><option>Chưa rõ, cần tư vấn</option></select></label>
       <label for="f-gc">Ghi chú<textarea id="f-gc" name="ghichu" rows="3"></textarea></label>
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
@@ -640,9 +638,9 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     const ap=Math.max(1,Math.ceil(n/40));
     let sw24=0,sw8=0;
     if(ap<=4) sw8=1; else if(ap>16&&ap<=24){sw24=1;sw8=1;} else sw24=Math.ceil(ap/16);
-    const router=n<=100?RT_S:RT_L, onsite=document.getElementById('c-tr').value==='1', techs=onsite?(n<=300?1:n<=1000?2:3):1, labor=onsite?techs*TECH*d:2*TECH;
+    const router=n<=100?RT_S:RT_L, techs=n<=300?1:n<=1000?2:3, labor=techs*TECH*d;
     const sw=[sw24?sw24+' switch PoE 24 cổng (Cisco/Aruba)':'',sw8?sw8+' switch PoE 8 cổng (Cisco/Aruba)':''].filter(Boolean).join(' + ');
-    const cfg=[ap+' điểm phát wifi Aruba', sw, (n<=100?'Router DrayTek':'Router MikroTik'),'Dự phòng 5G (ITECHCT hỗ trợ miễn phí)', (onsite?techs+' kỹ thuật viên trực tại chỗ':'Hỗ trợ từ xa – 1 kỹ thuật lắp đặt + thu hồi'), d+' ngày sự kiện'];
+    const cfg=[ap+' điểm phát wifi Aruba', sw, (n<=100?'Router DrayTek':'Router MikroTik'),'Dự phòng 5G (ITECHCT hỗ trợ miễn phí)', techs+' kỹ thuật viên', d+' ngày sự kiện'];
     W.hidden=true;
     if(L.value===''){
       T.textContent='Chọn đường truyền'; V.textContent='Chọn đường truyền internet để xem giá.';
@@ -659,7 +657,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     C.innerHTML='';
     cfg.forEach(t=>{const li=document.createElement('li');li.textContent=t;C.appendChild(li)});
   }
-  [N,D,L,NL,document.getElementById('c-tr')].forEach(el=>{el.addEventListener('input',calc);el.addEventListener('change',calc)}); calc();
+  [N,D,L,NL].forEach(el=>{el.addEventListener('input',calc);el.addEventListener('change',calc)}); calc();
 }
 </script>
 </body>
