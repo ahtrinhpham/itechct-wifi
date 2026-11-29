@@ -3,7 +3,7 @@ const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw4Ub-2l_p1Bvj1JLMNX4j
 const CTY = {
   ten: 'CÔNG TY TNHH CÔNG NGHỆ ITECHCT',
   mst: '1801610697',
-  dc: '191T/6A Trần Vĩnh Kiết, KV2, P. An Bình, Q. Ninh Kiều, TP. Cần Thơ',
+  dc: '191T/6A, Trần Vĩnh Kiết, KV2, Phường An Bình, Thành phố Cần Thơ',
   dt: '0939 78 78 70',
   email: 'itechct@gmail.com',
   web: 'itechct-wifi.pages.dev',
