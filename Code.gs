@@ -1,30 +1,47 @@
 /**
- * Nhận form "Yêu cầu báo giá" từ landing page Wifi sự kiện ITECHCT
- * -> ghi vào Google Sheet + gửi email thông báo.
- *
- * Cài đặt:
- * 1. Tạo Google Sheet mới -> Extensions (Tiện ích mở rộng) -> Apps Script.
- * 2. Dán toàn bộ file này vào, Save.
- * 3. Deploy -> New deployment -> Type: Web app
- *      Execute as: Me | Who has access: Anyone
- * 4. Copy URL Web app (…/exec) -> dán vào ENDPOINT trong index.html.
+ * Form "Yêu cầu báo giá" – Wifi sự kiện ITECHCT
+ * Nhận dữ liệu từ itechct-wifi.pages.dev -> lưu Google Sheet + gửi email.
+ * Deploy: Web app | Execute as: Me | Who has access: Anyone
  */
 const NOTIFY_EMAIL = 'itechct@gmail.com';
-const FIELDS = ['ten', 'sdt', 'ngay', 'diadiem', 'sokhach', 'dientich', 'livestream', 'ip', 'ghichu'];
-const HEADERS = ['Thời gian', 'Tên / đơn vị', 'SĐT / Zalo', 'Ngày sự kiện', 'Địa điểm', 'Số khách', 'Diện tích (m²)', 'Livestream', 'Loại IP', 'Ghi chú'];
+const FIELDS = ['ten', 'sdt', 'ngay', 'diadiem', 'setup', 'bangiao', 'ketthuc', 'sokhach', 'dientich', 'livestream', 'ip', 'ghichu'];
+const HEADERS = ['Thời gian gửi', 'Tên / đơn vị', 'Số điện thoại', 'Ngày sự kiện', 'Địa điểm', 'Bắt đầu setup', 'Bàn giao', 'Kết thúc – thu hồi', 'Số khách', 'Diện tích (m²)', 'Livestream', 'Loại IP', 'Ghi chú'];
+
+function getSheet_() {
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('SHEET_ID');
+  let ss;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Yêu cầu báo giá wifi sự kiện – ITECHCT');
+    props.setProperty('SHEET_ID', ss.getId());
+  }
+  const sh = ss.getSheets()[0];
+  if (sh.getLastRow() === 0) { sh.appendRow(HEADERS); sh.setFrozenRows(1); }
+  return { ss: ss, sh: sh };
+}
+
+function fmt_(v) {
+  const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/);
+  if (!m) return String(v);
+  return (m[4] ? m[4] + ':' + m[5] + ' ' : '') + m[3] + '/' + m[2] + '/' + m[1];
+}
 
 function doPost(e) {
-  const p = e.parameter || {};
+  const p = (e && e.parameter) || {};
   if (p.website) return ContentService.createTextOutput('ok'); // bẫy spam
-
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-  if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
-
-  const row = [new Date()].concat(FIELDS.map(k => String(p[k] || '').slice(0, 1000)));
-  sheet.appendRow(row);
-
-  const body = HEADERS.map((h, i) => h + ': ' + row[i]).join('\n');
-  MailApp.sendEmail(NOTIFY_EMAIL, '[Wifi sự kiện] Yêu cầu báo giá mới - ' + (p.ten || ''), body);
-
+  const t = getSheet_();
+  const vals = FIELDS.map(k => fmt_(String(p[k] || '').slice(0, 1000)));
+  const row = [new Date()].concat(vals);
+  t.sh.appendRow(row);
+  const body = HEADERS.slice(1).map((h, i) => h + ': ' + (vals[i] || '-')).join('\n')
+    + '\n\nXem tất cả yêu cầu: ' + t.ss.getUrl();
+  MailApp.sendEmail(NOTIFY_EMAIL, 'Yêu cầu báo giá wifi sự kiện - ' + (p.ten || ''), body);
   return ContentService.createTextOutput('ok');
+}
+
+/** Chạy hàm này 1 lần trong trình soạn thảo để cấp quyền và tạo Sheet. */
+function setup() {
+  const t = getSheet_();
+  MailApp.sendEmail(NOTIFY_EMAIL, 'ITECHCT form báo giá đã kết nối', 'Sheet: ' + t.ss.getUrl());
 }
