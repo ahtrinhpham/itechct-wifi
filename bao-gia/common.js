@@ -102,7 +102,7 @@ function renderQuote(q, el) {
   el.innerHTML = `
   <header class="qhead">
     <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">Wifi sự kiện · Cần Thơ</span></div>
-    <div class="qtitle"><div class="k">BÁO GIÁ</div><div class="no">${esc(q.so)}</div><div class="qv" id="qver"></div></div>
+    <div class="qtitle"><div class="k">BÁO GIÁ</div><div class="sv">Dịch vụ wifi sự kiện</div><div class="no">${esc(q.so)}</div><div class="qv" id="qver"></div></div>
   </header>
   <section class="parties">
     <div class="pt"><div class="lbl">Từ</div><b>${CTY.ten}</b><span>${CTY.dc}</span><span>MST ${CTY.mst}</span><span>${CTY.dt} · ${CTY.email}</span></div>
