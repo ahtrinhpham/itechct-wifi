@@ -176,6 +176,7 @@
     else { b.hidden = true; btn.textContent = 'Tạo link'; }
   }
   function fill(q) {
+    (q.items || []).forEach(it => { if (it.ten) it.ten = it.ten.replace('(40 người/bộ)', '(30 người/bộ)'); });
     const set = (n, v) => { if (f[n] && v != null) f[n].value = v; };
     f.reset();
     set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('nv', q.nv); set('gc', q.gc);

@@ -93,6 +93,7 @@ function drawQR(text) {
   const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = go; document.head.appendChild(s);
 }
 function renderQuote(q, el) {
+  (q.items || []).forEach(it => { if (it.ten) it.ten = String(it.ten).replace('(40 người/bộ)', '(30 người/bộ)'); });
   const t = totals(q);
   const rows = q.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td><b>${esc(it.ten)}</b>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} ${esc(it.dvt)}</td><td class="r">${vnd(+it.dg || 0)}</td><td class="c">10%</td><td class="r">${vnd((+it.sl || 0) * (+it.dg || 0))}</td></tr>`).join('');
   const kh = q.kh || {}, sk = q.sk || {};
