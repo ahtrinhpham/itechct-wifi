@@ -13,6 +13,7 @@
 .hd{font-size:12.5px;color:var(--muted);font-weight:600}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .presets button{background:#EEF3FB;border:1px solid var(--rule);border-radius:99px;padding:5px 10px;font:13px Roboto,Arial,sans-serif;cursor:pointer;color:var(--ink)}
+.rc{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}.btn.sm{padding:6px 12px;font-size:13px}
 .sum{font-size:17px;color:var(--ink);font-weight:700;margin-top:8px}
 #link{font-size:12.5px;word-break:break-all;background:#F3F7FE;padding:10px;border-radius:6px}
 @media(max-width:620px){.it{grid-template-columns:1fr 60px 60px;}.it .dg{grid-column:1/3}.it .x{grid-column:3}}
@@ -22,12 +23,12 @@
 <div class="wrap">
   <div class="box">
     <h2>Lập báo giá online (nội bộ ITECHCT)</h2>
-    <p style="margin:0;color:var(--muted)">Điền thông tin, bấm <b>Tạo link</b> rồi gửi link qua Zalo. Khách mở link xem báo giá, ký và xác nhận online; ITECHCT và khách đều nhận email xác nhận.</p>
+    <p style="margin:0;color:var(--muted)">Điền thông tin, bấm <b>Tạo link</b> rồi gửi link qua Zalo. Cần sửa thì bấm <b>Sửa</b> ở danh sách, sửa xong <b>Lưu cập nhật</b> — khách dùng lại link cũ. Khách mở link xem báo giá, ký và xác nhận online; ITECHCT và khách đều nhận email xác nhận.</p>
   </div>
 
   <div class="box">
     <h2>Sửa báo giá đã gửi</h2>
-    <p style="margin:0 0 8px;color:var(--muted)">Dán link báo giá cũ (từ Zalo hoặc Google Sheet tab <b>BaoGia</b>) rồi bấm <b>Mở để sửa</b>. Sửa xong bấm <b>Tạo link</b> và gửi link mới cho khách.</p>
+    <p style="margin:0 0 8px;color:var(--muted)">Dán <b>Link sửa</b> (Google Sheet tab <b>QuanLyBaoGia</b>) rồi bấm <b>Mở để sửa</b>. Sửa xong bấm <b>Lưu cập nhật</b> — khách dùng link cũ là thấy bản mới.</p>
     <div class="row2" style="grid-template-columns:1fr auto;align-items:end">
       <label style="margin:0">Link báo giá cũ<input id="old" placeholder="https://itechct-wifi.pages.dev/bao-gia/?q=..."></label>
       <button class="btn ghost" type="button" id="load">Mở để sửa</button>
@@ -35,7 +36,13 @@
     <p class="msg" id="lmsg"></p>
   </div>
 
+  <div class="box">
+    <h2>Báo giá gần đây</h2>
+    <div id="recent"></div>
+  </div>
+
   <form id="f">
+    <p class="note" id="editing" hidden></p>
     <div class="box">
       <h2>Thông tin báo giá</h2>
       <div class="row3">
@@ -82,7 +89,7 @@
     </div>
     <div class="box">
       <div class="acts" style="margin-top:0">
-        <button class="btn" type="submit">Tạo link</button>
+        <button class="btn" type="submit" id="save">Tạo link</button>
         <button class="btn ghost" type="button" id="new">Báo giá mới</button>
       </div>
       <div id="out" hidden style="margin-top:14px">
@@ -130,60 +137,110 @@
       items: [...box.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dvt: d.querySelector('.dvt').value.trim(), sl: +d.querySelector('.sl').value || 0, dg: +d.querySelector('.dg').value || 0 })).filter(i => i.ten)
     };
   }
+  let cur = null; // {id, key, ver} khi đang sửa báo giá đã gửi
   function calc() {
     const q = read(), t = totals(q);
     document.getElementById('sum').innerHTML = 'Tổng: ' + vnd(t.total) + '<div style="font-size:13px;font-weight:400;color:var(--muted)">Trước thuế ' + vnd(t.sub) + ' · VAT ' + vnd(t.vat) + '</div>';
-    try { localStorage.setItem('bg-draft', JSON.stringify(q)); } catch(e) {}
+    try { localStorage.setItem('bg-draft', JSON.stringify({ q, cur })); } catch(e) {}
+  }
+  function banner() {
+    const b = document.getElementById('editing'), btn = document.getElementById('save');
+    if (cur) { b.hidden = false; b.innerHTML = 'Đang sửa báo giá đã gửi <b>' + esc(f.so.value) + '</b> (bản ' + cur.ver + '). Bấm <b>Lưu cập nhật</b> — khách mở <b>link cũ</b> sẽ thấy bản mới, không cần gửi lại link.'; btn.textContent = 'Lưu cập nhật'; }
+    else { b.hidden = true; btn.textContent = 'Tạo link'; }
   }
   function fill(q) {
     const set = (n, v) => { if (f[n] && v != null) f[n].value = v; };
+    f.reset();
     set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('gc', q.gc);
     for (const k in (q.kh||{})) set('kh_' + k, q.kh[k]);
     for (const k in (q.sk||{})) set('sk_' + k, q.sk[k]);
-    box.innerHTML = ''; (q.items||[]).forEach(add); calc();
+    box.innerHTML = ''; (q.items||[]).forEach(add); calc(); banner();
   }
   function fresh() {
     const d = new Date(), p = n => String(n).padStart(2, '0');
     const iso = x => x.getFullYear() + '-' + p(x.getMonth()+1) + '-' + p(x.getDate());
     const h = new Date(d); h.setDate(h.getDate() + 7);
-    f.reset(); box.innerHTML = '';
+    cur = null; f.reset(); box.innerHTML = '';
     f.so.value = 'BG-' + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
     f.ngay.value = iso(d); f.hl.value = iso(h);
     [0,1,2,3,4,6,7].forEach(i => add({ ten: PRE[i][0], dvt: PRE[i][1], sl: PRE[i][2], dg: PRE[i][3], gc: PRE[i][4] }));
-    document.getElementById('out').hidden = true; calc();
+    document.getElementById('out').hidden = true; calc(); banner();
+  }
+  // danh sách báo giá gần đây (lưu trên máy này)
+  const RK = 'bg-recent';
+  const recent = () => { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch(e) { return []; } };
+  function remember(r) { const l = recent().filter(x => x.id !== r.id); l.unshift(r); try { localStorage.setItem(RK, JSON.stringify(l.slice(0, 30))); } catch(e) {} showRecent(); }
+  function showRecent() {
+    const l = recent(), el = document.getElementById('recent');
+    el.innerHTML = l.length ? l.map(r => '<div class="rc"><div><b>' + esc(r.so) + '</b> · ' + esc(r.kh) + '<div class="gc">' + vnd(r.total) + ' · bản ' + r.ver + ' · ' + esc(r.at) + '</div></div><button type="button" class="btn ghost sm" data-id="' + r.id + '">Sửa</button><button type="button" class="btn ghost sm" data-cp="' + r.id + '">Link</button></div>').join('') : '<p class="gc">Chưa có báo giá nào trên máy này. Báo giá lập ở máy khác: mở <b>Link sửa</b> trong Google Sheet tab QuanLyBaoGia.</p>';
+    el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { const r = recent().find(x => x.id === b.dataset.id); openId(r.id, r.key); });
+    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const u = location.origin + '/bao-gia/?id=' + b.dataset.cp; try { await navigator.clipboard.writeText(u); b.textContent = 'Đã chép'; } catch(e) { prompt('Link gửi khách:', u); } });
+  }
+  async function openId(id, key) {
+    const lm = document.getElementById('lmsg'); lm.className = 'msg'; lm.textContent = 'Đang mở báo giá...';
+    try {
+      const r = await (await fetch(ENDPOINT + '?action=get&id=' + encodeURIComponent(id))).json();
+      if (!r.ok) throw 0;
+      cur = { id, key, ver: r.ver }; fill(r.q);
+      showLink(id);
+      lm.className = 'msg ok'; lm.textContent = 'Đã mở ' + r.q.so + ' (bản ' + r.ver + ')' + (r.cver ? ' — khách đã ký bản ' + r.cver + ', sửa xong khách sẽ được yêu cầu ký lại.' : '.');
+      window.scrollTo({ top: document.getElementById('f').offsetTop - 10, behavior: 'smooth' });
+    } catch (e) { lm.className = 'msg err'; lm.textContent = 'Không mở được báo giá. Kiểm tra lại link.'; }
   }
   function nextRev(so) { const m = so.match(/^(.*)-R(\d+)$/); return m ? m[1] + '-R' + (+m[2] + 1) : so + '-R1'; }
   function openOld(link) {
     const lm = document.getElementById('lmsg');
+    const qs = new URLSearchParams(link.includes('?') ? link.slice(link.indexOf('?')) : '');
+    if (qs.get('id')) {
+      const key = qs.get('k') || ((recent().find(x => x.id === qs.get('id')) || {}).key);
+      if (!key) { lm.className = 'msg err'; lm.textContent = 'Đây là link gửi khách. Để sửa, dùng "Link sửa" trong Google Sheet tab QuanLyBaoGia (hoặc nút Sửa ở danh sách bên dưới trên máy đã lập).'; return; }
+      return openId(qs.get('id'), key);
+    }
     try {
-      const qs = link.includes('?') ? link.slice(link.indexOf('?')) : '?q=' + link;
-      const q = b64d(new URLSearchParams(qs).get('q'));
+      const q = b64d(qs.get('q') || link);
       if (!q.items) throw 0;
       const d = new Date(), p2 = n => String(n).padStart(2, '0'), iso = x => x.getFullYear() + '-' + p2(x.getMonth()+1) + '-' + p2(x.getDate());
       const h = new Date(d); h.setDate(h.getDate() + 7);
       q.so = nextRev(q.so); q.ngay = iso(d); q.hl = iso(h);
-      fill(q); document.getElementById('out').hidden = true;
-      lm.className = 'msg ok'; lm.textContent = 'Đã mở báo giá — số mới ' + q.so + ', ngày lập và hiệu lực đã cập nhật. Sửa rồi bấm Tạo link.';
-      window.scrollTo({ top: document.getElementById('f').offsetTop - 10, behavior: 'smooth' });
+      cur = null; fill(q); document.getElementById('out').hidden = true;
+      lm.className = 'msg ok'; lm.textContent = 'Đã mở báo giá kiểu cũ — số mới ' + q.so + '. Sửa rồi bấm Tạo link (sẽ ra link mới dạng ngắn).';
     } catch (e) { lm.className = 'msg err'; lm.textContent = 'Link không đúng định dạng báo giá.'; }
   }
-  document.getElementById('load').onclick = () => openOld(document.getElementById('old').value.trim());
-  let draft = null; try { draft = JSON.parse(localStorage.getItem('bg-draft') || 'null'); } catch(e) {}
-  if (new URLSearchParams(location.search).get('q')) openOld(location.href);
-  else draft && draft.items ? fill(draft) : fresh();
-  document.getElementById('new').onclick = () => { if (confirm('Xoá nội dung đang soạn và lập báo giá mới?')) fresh(); };
-  f.addEventListener('input', calc);
-  f.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = read();
-    if (!q.items.length) { alert('Chưa có hạng mục nào.'); return; }
-    const url = location.origin + '/bao-gia/?q=' + b64e(q);
+  function showLink(id) {
+    const url = location.origin + '/bao-gia/?id=' + id;
     document.getElementById('link').textContent = url;
     document.getElementById('view').href = url;
     document.getElementById('out').hidden = false;
-    document.getElementById('cmsg').textContent = '';
-    const t = totals(q);
-    fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ action: 'create', so: q.so, kh: q.kh.dv, sk: q.sk.ten, total: String(t.total), link: url }) }).catch(() => {});
+  }
+  document.getElementById('load').onclick = () => openOld(document.getElementById('old').value.trim());
+  let draft = null; try { draft = JSON.parse(localStorage.getItem('bg-draft') || 'null'); } catch(e) {}
+  const P = new URLSearchParams(location.search);
+  showRecent();
+  if (P.get('id')) openOld(location.href);
+  else if (P.get('q')) openOld(location.href);
+  else if (draft && draft.q && draft.q.items) { cur = draft.cur || null; fill(draft.q); }
+  else fresh();
+  document.getElementById('new').onclick = () => { if (confirm('Xoá nội dung đang soạn và lập báo giá mới?')) fresh(); };
+  f.addEventListener('input', calc);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const q = read();
+    if (!q.items.length) { alert('Chưa có hạng mục nào.'); return; }
+    const btn = document.getElementById('save'), cm = document.getElementById('cmsg');
+    btn.disabled = true; document.getElementById('out').hidden = false; document.getElementById('link').textContent = 'Đang lưu...'; cm.textContent = '';
+    try {
+      const body = new URLSearchParams({ action: 'save', data: JSON.stringify(q) });
+      if (cur) { body.set('id', cur.id); body.set('key', cur.key); }
+      const r = await (await fetch(ENDPOINT, { method: 'POST', body })).json();
+      if (!r.ok) throw new Error(r.err || 'save');
+      const updated = !!cur;
+      cur = { id: r.id, key: r.key, ver: r.ver }; calc(); banner(); showLink(r.id);
+      remember({ id: r.id, key: r.key, so: q.so, kh: q.kh.dv, total: totals(q).total, ver: r.ver, at: new Date().toLocaleString('vi-VN') });
+      cm.className = 'msg ok'; cm.textContent = updated ? 'Đã lưu bản ' + r.ver + '. Khách mở link cũ là thấy bản mới — không cần gửi lại.' : 'Đã tạo báo giá. Sao chép link gửi khách qua Zalo.';
+    } catch (err) {
+      document.getElementById('link').textContent = ''; cm.className = 'msg err'; cm.textContent = 'Chưa lưu được (' + err.message + '). Thử lại sau ít phút.';
+    }
+    btn.disabled = false;
   });
   document.getElementById('copy').onclick = async () => {
     const t = document.getElementById('link').textContent;
