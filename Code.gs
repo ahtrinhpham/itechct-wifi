@@ -156,6 +156,7 @@ function saveQuote_(p) {
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
+  if (p.action === 'list') return listQuotes_(p);
   if (p.action === 'get' && p.id) {
     const rec = findQuote_(p.id);
     if (!rec) return json_({ ok: false });
@@ -164,4 +165,25 @@ function doGet(e) {
     return json_(out);
   }
   return ContentService.createTextOutput('ITECHCT');
+}
+
+/* Danh sách báo giá cho trang quản lý (cần mã ADMIN_TOKEN) */
+function listQuotes_(p) {
+  const tok = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN');
+  if (!tok || String(p.token) !== tok) return json_({ ok: false, err: 'token' });
+  const sh = qSheet_(), n = sh.getLastRow();
+  if (n < 2) return json_({ ok: true, items: [] });
+  const rows = sh.getRange(2, 1, n - 1, QHEAD.length).getValues();
+  const items = rows.map(function (r) {
+    return { id: r[COL.id - 1], key: r[COL.key - 1], so: r[COL.so - 1], kh: r[COL.kh - 1], sk: r[COL.sk - 1], total: +r[COL.total - 1] || 0, ver: +r[COL.ver - 1] || 1, st: r[COL.st - 1], upd: r[COL.upd - 1] ? new Date(r[COL.upd - 1]).toISOString() : '' };
+  }).reverse();
+  return json_({ ok: true, items: items });
+}
+/** Chạy 1 lần: tạo mã ADMIN_TOKEN và gửi về email ITECHCT để dán vào Cloudflare. */
+function makeAdminToken() {
+  const props = PropertiesService.getScriptProperties();
+  let tok = props.getProperty('ADMIN_TOKEN');
+  if (!tok) { tok = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('ADMIN_TOKEN', tok); }
+  MailApp.sendEmail(NOTIFY_EMAIL, 'ITECHCT – mã ADMIN_TOKEN cho trang quản lý báo giá',
+    'Dán mã sau vào Cloudflare Pages > itechct-wifi > Settings > Variables and Secrets (Type: Secret, Name: ADMIN_TOKEN):\n\n' + tok + '\n\nKhông chia sẻ mã này.');
 }

@@ -13,10 +13,11 @@
 .hd{font-size:12.5px;color:var(--muted);font-weight:600}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .presets button{background:#EEF3FB;border:1px solid var(--rule);border-radius:99px;padding:5px 10px;font:13px Roboto,Arial,sans-serif;cursor:pointer;color:var(--ink)}
-.rc{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}.btn.sm{padding:6px 12px;font-size:13px}
+.pill{border-radius:99px;padding:1px 8px;background:#EEF3FB;color:var(--ink)}.pill.ok{background:#DDF6E8;color:#0E7A3E}.pill.warn{background:#FFF4D6;color:#8A5A00}
+.rc{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}.btn.sm{padding:6px 12px;font-size:13px}
 .sum{font-size:17px;color:var(--ink);font-weight:700;margin-top:8px}
 #link{font-size:12.5px;word-break:break-all;background:#F3F7FE;padding:10px;border-radius:6px}
-@media(max-width:620px){.it{grid-template-columns:1fr 60px 60px;}.it .dg{grid-column:1/3}.it .x{grid-column:3}}
+@media(max-width:620px){.rc{grid-template-columns:1fr 1fr 1fr}.rc>div{grid-column:1/-1}.it{grid-template-columns:1fr 60px 60px;}.it .dg{grid-column:1/3}.it .x{grid-column:3}}
 </style>
 </head>
 <body>
@@ -37,8 +38,10 @@
   </div>
 
   <div class="box">
-    <h2>Báo giá gần đây</h2>
-    <div id="recent"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Quản lý báo giá</h2><button class="btn ghost sm" type="button" onclick="document.getElementById('new').click();window.scrollTo({top:document.getElementById('f').offsetTop-10,behavior:'smooth'})">+ Báo giá mới</button></div>
+    <p class="gc" id="rsrc" style="margin:6px 0">Đang tải danh sách...</p>
+    <input id="rq" placeholder="Tìm theo số báo giá, khách hàng, sự kiện..." oninput="window.__sr && window.__sr()" style="margin-bottom:6px">
+    <div id="recent" style="max-height:420px;overflow:auto"></div>
   </div>
 
   <form id="f">
@@ -171,11 +174,24 @@
   const RK = 'bg-recent';
   const recent = () => { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch(e) { return []; } };
   function remember(r) { const l = recent().filter(x => x.id !== r.id); l.unshift(r); try { localStorage.setItem(RK, JSON.stringify(l.slice(0, 30))); } catch(e) {} showRecent(); }
+  let server = null; // danh sách từ Google Sheet
+  async function loadServer() {
+    const el = document.getElementById('recent');
+    try {
+      const r = await (await fetch('/bao-gia/tao-api/quotes?t=' + Date.now(), { credentials: 'same-origin' })).json();
+      if (!r.ok) throw new Error(r.err);
+      server = r.items; document.getElementById('rsrc').textContent = 'Tất cả báo giá (Google Sheet) · ' + server.length;
+    } catch (e) { server = null; document.getElementById('rsrc').textContent = 'Báo giá trên máy này (chưa kết nối danh sách chung)'; }
+    showRecent();
+  }
   function showRecent() {
-    const l = recent(), el = document.getElementById('recent');
-    el.innerHTML = l.length ? l.map(r => '<div class="rc"><div><b>' + esc(r.so) + '</b> · ' + esc(r.kh) + '<div class="gc">' + vnd(r.total) + ' · bản ' + r.ver + ' · ' + esc(r.at) + '</div></div><button type="button" class="btn ghost sm" data-id="' + r.id + '">Sửa</button><button type="button" class="btn ghost sm" data-cp="' + r.id + '">Link</button></div>').join('') : '<p class="gc">Chưa có báo giá nào trên máy này. Báo giá lập ở máy khác: mở <b>Link sửa</b> trong Google Sheet tab QuanLyBaoGia.</p>';
-    el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { const r = recent().find(x => x.id === b.dataset.id); openId(r.id, r.key); });
-    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const u = location.origin + '/bao-gia/?id=' + b.dataset.cp; try { await navigator.clipboard.writeText(u); b.textContent = 'Đã chép'; } catch(e) { prompt('Link gửi khách:', u); } });
+    const el = document.getElementById('recent'), kw = (document.getElementById('rq').value || '').toLowerCase().trim();
+    let l = server || recent().map(r => ({ id: r.id, key: r.key, so: r.so, kh: r.kh, total: r.total, ver: r.ver, st: '', upd: '' }));
+    if (kw) l = l.filter(r => [r.so, r.kh, r.sk].join(' ').toLowerCase().includes(kw));
+    const stc = st => /Đã ký/.test(st) ? 'ok' : /chờ ký lại/i.test(st) ? 'warn' : '';
+    el.innerHTML = l.length ? l.slice(0, 50).map(r => '<div class="rc"><div><b>' + esc(r.so) + '</b> · ' + esc(r.kh || '') + (r.sk ? '<span class="gc"> — ' + esc(r.sk) + '</span>' : '') + '<div class="gc">' + vnd(r.total) + ' · bản ' + r.ver + (r.upd ? ' · ' + new Date(r.upd).toLocaleString('vi-VN') : '') + (r.st ? ' · <span class="pill ' + stc(r.st) + '">' + esc(r.st) + '</span>' : '') + '</div></div><button type="button" class="btn sm" data-id="' + r.id + '" data-k="' + esc(r.key) + '">Sửa</button><a class="btn ghost sm" target="_blank" rel="noopener" href="/bao-gia/?id=' + r.id + '">Xem</a><button type="button" class="btn ghost sm" data-cp="' + r.id + '">Chép link</button></div>').join('') : '<p class="gc">' + (kw ? 'Không tìm thấy.' : 'Chưa có báo giá nào.') + '</p>';
+    el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openId(b.dataset.id, b.dataset.k));
+    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const u = location.origin + '/bao-gia/?id=' + b.dataset.cp; try { await navigator.clipboard.writeText(u); b.textContent = 'Đã chép'; setTimeout(() => b.textContent = 'Chép link', 1500); } catch(e) { prompt('Link gửi khách:', u); } });
   }
   async function openId(id, key) {
     const lm = document.getElementById('lmsg'); lm.className = 'msg'; lm.textContent = 'Đang mở báo giá...';
@@ -216,7 +232,7 @@
   document.getElementById('load').onclick = () => openOld(document.getElementById('old').value.trim());
   let draft = null; try { draft = JSON.parse(localStorage.getItem('bg-draft') || 'null'); } catch(e) {}
   const P = new URLSearchParams(location.search);
-  showRecent();
+  window.__sr = showRecent; showRecent(); loadServer();
   if (P.get('id')) openOld(location.href);
   else if (P.get('q')) openOld(location.href);
   else if (draft && draft.q && draft.q.items) { cur = draft.cur || null; fill(draft.q); }
@@ -236,7 +252,7 @@
       if (!r.ok) throw new Error(r.err || 'save');
       const updated = !!cur;
       cur = { id: r.id, key: r.key, ver: r.ver }; calc(); banner(); showLink(r.id);
-      remember({ id: r.id, key: r.key, so: q.so, kh: q.kh.dv, total: totals(q).total, ver: r.ver, at: new Date().toLocaleString('vi-VN') });
+      remember({ id: r.id, key: r.key, so: q.so, kh: q.kh.dv, total: totals(q).total, ver: r.ver, at: new Date().toLocaleString('vi-VN') }); loadServer();
       cm.className = 'msg ok'; cm.textContent = updated ? 'Đã lưu bản ' + r.ver + '. Khách mở link cũ là thấy bản mới — không cần gửi lại.' : 'Đã tạo báo giá. Sao chép link gửi khách qua Zalo.';
     } catch (err) {
       document.getElementById('link').textContent = ''; cm.className = 'msg err'; cm.textContent = 'Chưa lưu được (' + err.message + '). Thử lại sau ít phút.';
