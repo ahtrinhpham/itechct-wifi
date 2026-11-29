@@ -155,6 +155,7 @@ a{color:inherit}
 /* run sheet */
 .run{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 .run li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,10fr);gap:4px 32px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.run ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:15.5px}.run ul li{display:list-item;border:0;padding:2px 0}.run ul a{color:var(--red)}.run ul b{color:var(--ink);font-weight:600}
 .run .when{font:700 20px/1.2 Roboto,'Segoe UI',Arial,sans-serif;color:var(--red)}
 .run h3{font-size:19px;margin-bottom:4px}
 .run p{color:var(--muted);font-size:16px}
@@ -228,6 +229,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   .proj h3{font-size:19px}
   .p2{margin-top:20px}
   .gal{gap:6px}
+  .run ul{font-size:14.5px}
   .pay li{grid-template-columns:52px minmax(0,1fr);gap:2px 12px;padding:12px 0}
   .pay .pct{font-size:20px}
   .pay h3{font-size:16px}
@@ -479,10 +481,32 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <p>Đơn giản, rõ ràng từ lúc liên hệ đến khi sự kiện kết thúc.</p>
     </div>
     <ol class="run">
-      <li><span class="when">1. Liên hệ</span><div><h3>Gửi kế hoạch chương trình, nhận báo giá</h3><p>Quý khách cho biết số khách, địa điểm, nội dung sự kiện và giờ setup – bàn giao – kết thúc. ITECHCT tư vấn phương án và gửi báo giá.</p></div></li>
-      <li><span class="when">2. Xác nhận</span><div><h3>Đặt cọc 50%, giữ lịch</h3><p>ITECHCT giữ lịch thiết bị, khảo sát và đăng ký đường truyền tại địa điểm.</p></div></li>
-      <li><span class="when">3. Lắp đặt</span><div><h3>Bàn giao trước sự kiện nửa ngày</h3><p>Sự kiện buổi sáng thì bàn giao chiều hoặc tối hôm trước. Hai bên cùng test tốc độ và dự phòng 5G, ký nghiệm thu và hoàn tất phần thanh toán còn lại.</p></div></li>
-      <li><span class="when">4. Sự kiện</span><div><h3>Vận hành và thu hồi đúng giờ</h3><p>Kỹ thuật trực tại chỗ hoặc hỗ trợ từ xa suốt chương trình; thu hồi thiết bị gọn gàng ngay khi sự kiện kết thúc.</p></div></li>
+      <li><span class="when">1. Liên hệ</span><div><h3>Gửi thông tin sự kiện, nhận tư vấn và báo giá</h3>
+        <ul>
+          <li>Gọi <a href="tel:0939787870">0939 78 78 70</a> hoặc điền form: số khách, địa điểm, nội dung sự kiện, có livestream không.</li>
+          <li>Cho biết giờ <b>setup – bàn giao – kết thúc</b> để ITECHCT lên lịch lắp đặt và thu hồi.</li>
+          <li>ITECHCT tư vấn số điểm phát wifi, loại đường truyền, IP tĩnh/động; khảo sát thực địa nếu địa điểm chưa có hạ tầng.</li>
+          <li>Nhận báo giá có đóng dấu công ty.</li>
+        </ul></div></li>
+      <li><span class="when">2. Xác nhận</span><div><h3>Đặt cọc 50%, ITECHCT giữ lịch</h3>
+        <ul>
+          <li>Quý khách xác nhận báo giá hoặc ký hợp đồng, chuyển cọc 50% vào tài khoản công ty.</li>
+          <li>ITECHCT giữ lịch thiết bị, báo trước ngày đăng ký đường truyền với nhà mạng.</li>
+          <li>Thống nhất vị trí đặt thiết bị, tên wifi, mật khẩu theo yêu cầu.</li>
+        </ul></div></li>
+      <li><span class="when">3. Lắp đặt</span><div><h3>Lắp đặt và bàn giao trước sự kiện nửa ngày</h3>
+        <ul>
+          <li>Kéo cáp, lắp bộ phát wifi, router, switch và đường 5G dự phòng.</li>
+          <li>Sự kiện buổi sáng thì bàn giao chiều hoặc tối hôm trước để ban tổ chức chạy thử.</li>
+          <li>Hai bên cùng đo tốc độ, <b>rút cáp thử chuyển 5G</b>, ký biên bản nghiệm thu.</li>
+          <li>Hoàn tất 50% còn lại, ITECHCT xuất hóa đơn VAT.</li>
+        </ul></div></li>
+      <li><span class="when">4. Sự kiện</span><div><h3>Vận hành suốt chương trình, thu hồi đúng giờ</h3>
+        <ul>
+          <li>Kỹ thuật trực tại chỗ hoặc hỗ trợ từ xa, xử lý ngay khi có sự cố.</li>
+          <li>Theo dõi tải mạng, ưu tiên đường truyền cho livestream và check-in.</li>
+          <li>Thu hồi thiết bị gọn gàng ngay khi sự kiện kết thúc, theo giờ đã thống nhất.</li>
+        </ul></div></li>
     </ol>
   </div>
 </section>
