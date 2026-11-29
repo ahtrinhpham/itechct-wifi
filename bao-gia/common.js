@@ -57,7 +57,7 @@ function docSo(n) {
 }
 
 const DIEU_KHOAN = [
-  '<b class="dk-b">Thanh toán 2 đợt: đặt cọc 50% khi xác nhận báo giá; 50% còn lại khi bàn giao, sau khi hai bên cùng kiểm tra tốc độ, dự phòng 5G và ký biên bản nghiệm thu. Mạng được kích hoạt chính thức cho chương trình sau khi hoàn tất thanh toán.</b>',
+  '<b class="dk-b">Thanh toán 2 đợt: đặt cọc 50% khi xác nhận báo giá; 50% còn lại khi bàn giao, sau khi hai bên cùng kiểm tra tốc độ, dự phòng 5G và ký biên bản nghiệm thu. Mạng chỉ được kích hoạt chính thức cho chương trình sau khi hoàn tất thanh toán — đây là điều kiện tiên quyết, không có ngoại lệ.</b>',
   'Thanh toán chuyển khoản vào tài khoản công ty ITECHCT. Xuất hóa đơn GTGT (VAT) đầy đủ.',
   'Giá cước đường truyền áp dụng khi địa điểm có sẵn hạ tầng cáp quang; phần thiết bị theo khảo sát thực tế địa hình, diện tích.',
   'Đổi lịch hoặc hủy: chưa đăng ký đường truyền hoàn 100% tiền cọc; đã đăng ký đường truyền thì trừ cước đường truyền với nhà mạng; đã kéo cáp, setup thì trừ thêm công lắp đặt thực tế. Hoàn tiền trong 2 ngày làm việc.',
