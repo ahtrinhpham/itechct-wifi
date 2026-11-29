@@ -64,7 +64,7 @@ function confirm_(p) {
   let sh = ss.getSheetByName('XacNhanBaoGia');
   if (!sh) { sh = ss.insertSheet('XacNhanBaoGia'); sh.appendRow(['Thời gian', 'Số báo giá', 'Khách hàng', 'Sự kiện', 'Tổng (đ)', 'Người ký', 'Chức vụ', 'Email', 'Link báo giá']); sh.setFrozenRows(1); }
   let sub = 0; (q.items || []).forEach(function (it) { sub += (+it.sl || 0) * (+it.dg || 0); });
-  const vat = Math.round(sub * (+q.vat || 0) / 100), total = sub + vat;
+  q.vat = 10; const vat = Math.round(sub * 10 / 100), total = sub + vat;
   const link = 'https://itechct-wifi.pages.dev/bao-gia/?q=' + p.q;
   sh.appendRow([new Date(), q.so, (q.kh || {}).dv, (q.sk || {}).ten, total, p.ten, p.cv, p.email, link]);
 

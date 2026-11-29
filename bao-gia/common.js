@@ -29,7 +29,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 
 function totals(q) {
   const sub = q.items.reduce((a, it) => a + (+it.sl || 0) * (+it.dg || 0), 0);
-  const vat = Math.round(sub * (+q.vat || 0) / 100);
+  q.vat = 10; // VAT cố định 10%
+  const vat = Math.round(sub * 10 / 100);
   return { sub, vat, total: sub + vat };
 }
 
