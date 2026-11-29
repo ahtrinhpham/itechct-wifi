@@ -79,7 +79,7 @@ function vietqr(bin, stk, amount, info) {
   return s + crc16(s);
 }
 function bankBlock(q, t) {
-  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (String(q.so).replace(/[^A-Za-z0-9-]/g, '').slice(0, 12) + ' WIFI SU KIEN').trim();
+  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + ' COC WIFI SUKIEN').trim();
   setTimeout(() => drawQR(vietqr(b.bin, b.stk, coc, nd)), 0);
   return `<div class="bank"><div><div class="bk-t">Chuyển khoản đặt cọc 50%</div><div class="bk-a">${vnd(coc)}</div>
     <p>Ngân hàng: <b>${b.ten}</b></p><p>Số tài khoản: <b class="stk">${b.stk}</b></p><p>Chủ tài khoản: <b>${b.chu}</b></p>
