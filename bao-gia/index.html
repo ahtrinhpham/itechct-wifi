@@ -122,6 +122,7 @@ async function downloadPdf(btn) {
   if (q.hl && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; setSt('Hết hạn', 'ex'); document.getElementById('tb-ok').hidden = true; }
   const key = 'bg-ok-' + (id ? id + '-v' + ver : q.so);
   const showDone = (name, img, at, cvv) => {
+    const seal = document.getElementById('ct-seal'); if (seal && !seal.firstChild) { const im = new Image(); im.alt = 'Mộc và chữ ký ITECHCT'; im.onerror = () => im.remove(); im.src = '/img/moc-chuky.png'; seal.appendChild(im); }
     if (cvv) document.getElementById('sig-cv').textContent = cvv.toUpperCase();
     const s = document.getElementById('sig-slot');
     s.innerHTML = (img ? '<img src="' + img + '" alt="Chữ ký">' : '') + '<b>' + esc(name) + '</b><br><span class="badge">Đã xác nhận ' + esc(at) + '</span>';
