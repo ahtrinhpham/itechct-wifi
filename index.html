@@ -38,7 +38,7 @@ a{color:inherit}
 .in{max-width:1240px;margin:0 auto;padding:0 max(4vw,20px)}
 .band{padding:clamp(32px,4.5vw,56px) 0}
 .tint{background:var(--tint)}
-.proj-t{font-size:22px;margin:4px 0 12px}.projs{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:16px;margin-bottom:22px;max-width:1100px}@media(max-width:860px){.projs{grid-template-columns:1fr 1fr}}@media(max-width:560px){.projs{grid-template-columns:1fr}}.proj{margin:0}.proj.wide{grid-column:1/-1}.proj img{width:100%;height:auto;display:block;border-radius:6px}.proj figcaption{font-size:15px;margin-top:8px;color:var(--text)}
+.proj-t{font-size:22px;margin:4px 0 12px}.projs{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:16px;margin-bottom:22px;max-width:1100px}@media(max-width:860px){.projs{grid-template-columns:1fr 1fr}}@media(max-width:560px){.projs{grid-template-columns:1fr}}.pj{margin:0}.pj.wide{grid-column:1/-1}.pj img{width:100%;height:auto;display:block;border-radius:6px}.pj figcaption{font-size:15px;margin-top:8px;color:var(--text)}
 .it-g{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.it-g li{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:16px 18px}.it-g h3{font-size:18px;margin-bottom:6px}.it-g p{font-size:15px;color:var(--text)}@media(max-width:860px){.it-g{grid-template-columns:1fr 1fr}}@media(max-width:560px){.it-g{grid-template-columns:1fr}}
 .partner{display:grid;grid-template-columns:1.2fr 1fr;gap:18px 40px;align-items:start}.partner h2{font-size:clamp(24px,3vw,34px);margin-bottom:10px}.partner ul{margin:0;padding-left:20px;display:grid;gap:6px}.partner .btn{grid-column:1/-1;justify-self:start}@media(max-width:760px){.partner{grid-template-columns:1fr}}
 .qas{display:grid;gap:10px;max-width:900px}.qa{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:0 18px}.qa summary{cursor:pointer;font-weight:700;color:var(--ink);padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}.qa summary::-webkit-details-marker{display:none}.qa summary::after{content:"+";color:var(--red);font-size:22px;line-height:1}.qa[open] summary::after{content:"–"}.qa p{padding:0 0 16px;color:var(--text)}
@@ -425,6 +425,18 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       </div>
     </div>
     <div class="proj p2">
+      <div class="gal"><img src="/img/hoi-nghi-bhxh-can-tho.jpg" width="1000" height="750" loading="lazy" alt="Hội nghị tập huấn của Bảo hiểm xã hội Việt Nam tại Cần Thơ, wifi do ITECHCT cung cấp"><img src="/img/hoi-nghi-bhxh-aruba.jpg" width="750" height="1000" loading="lazy" alt="Bộ phát wifi Aruba ITECHCT lắp tại hội trường hội nghị Bảo hiểm xã hội Việt Nam"><img src="/img/hoi-nghi-bhxh-mikrotik.jpg" width="750" height="1000" loading="lazy" alt="Router MikroTik Cloud Core và switch PoE tại khu kỹ thuật hội nghị Bảo hiểm xã hội Việt Nam"></div>
+      <div>
+        <h3>Hội nghị tập huấn – Bảo hiểm xã hội Việt Nam</h3>
+        <dl>
+          <dt>Địa điểm</dt><dd>Hội trường khách sạn, TP. Cần Thơ</dd>
+          <dt>Hình thức</dt><dd>Hội nghị trong nhà, đại biểu dùng laptop</dd>
+          <dt>ITECHCT</dt><dd>Wifi và đường truyền cho hội nghị</dd>
+          <dt>Thiết bị</dt><dd>Wifi Aruba, router MikroTik Cloud Core, switch PoE</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="proj p2">
       <div class="gal g2"><img src="/img/marathon-di-san-tu-rack.jpg" width="900" height="643" loading="lazy" alt="Tủ rack thiết bị mạng ITECHCT tại khu kỹ thuật giải marathon"><img src="/img/marathon-di-san-can-tho-2025.jpg" width="1000" height="753" loading="lazy" alt="Khu check-in và expo Giải Marathon Quốc tế Di sản Cần Thơ 2025"></div>
       <div>
         <h3>Giải Marathon Quốc tế Di sản Cần Thơ 2025</h3>
@@ -594,12 +606,12 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     </ul>
     <h3 class="proj-t">Công trình tiêu biểu</h3>
     <div class="projs">
-      <figure class="proj wide"><img src="/img/tu-mang-bia-sai-gon-mien-tay.jpg" width="1362" height="900" loading="lazy" alt="Trước và sau khi ITECHCT làm lại tủ mạng cho Bia Sài Gòn Miền Tây"><figcaption><b>Làm lại tủ mạng – Bia Sài Gòn Miền Tây.</b> Sắp xếp lại thiết bị mạng và đầu ghi camera, đi dây gọn, dán nhãn từng sợi cáp và cổng, để dễ quản lý và xử lý sự cố.</figcaption></figure>
-      <figure class="proj"><img src="/img/phong-may-chu-bv-dhyd-ct.jpg" width="900" height="1195" loading="lazy" alt="ITECHCT di dời phòng máy chủ, nâng sàn tại Bệnh viện Trường Đại học Y Dược Cần Thơ"><figcaption><b>Di dời phòng máy chủ, nâng sàn</b> – đấu nối lại cáp quang, cáp mạng và test toàn bộ đường dây. Bệnh viện Trường Đại học Y Dược Cần Thơ.</figcaption></figure>
-      <figure class="proj"><img src="/img/cho-thue-laptop-thpt-fpt.jpg" width="1100" height="828" loading="lazy" alt="ITECHCT cho thuê và cài đặt laptop cho phòng học Trường Phổ thông FPT"><figcaption><b>Cho thuê laptop</b> – giao, lắp đặt, cài phần mềm và kiểm tra từng máy cho phòng học. Trường Phổ thông FPT.</figcaption></figure>
-      <figure class="proj"><img src="/img/cho-thue-laptop-thpt-fpt-2.jpg" width="1100" height="828" loading="lazy" alt="Phòng STEAM Trường Phổ thông FPT với laptop ITECHCT cho thuê"><figcaption>Phòng STEAM sẵn sàng với laptop của ITECHCT – Trường Phổ thông FPT.</figcaption></figure>
-      <figure class="proj"><img src="/img/wifi-cong-vien-mien-phi.jpg" width="960" height="1280" loading="lazy" alt="Bộ phát wifi ngoài trời ITECHCT lắp trên cột tại công viên, phát wifi công cộng miễn phí"><figcaption><b>Wifi công cộng miễn phí tại công viên</b> – lắp bộ phát wifi 6 ngoài trời trên cột, chống nước, quản lý tập trung qua cloud.</figcaption></figure>
-      <figure class="proj"><img src="/img/wifi-cong-vien-thiet-bi.jpg" width="828" height="1100" loading="lazy" alt="Router PoE Ruijie RG-EG210G-P và bộ phát wifi ngoài trời Ruijie Reyee chuẩn bị lắp tại công viên"><figcaption>Router PoE Ruijie RG-EG210G-P và bộ phát wifi ngoài trời Reyee – cấu hình, test tại chỗ trước khi lên cột.</figcaption></figure>
+      <figure class="pj wide"><img src="/img/tu-mang-bia-sai-gon-mien-tay.jpg" width="1362" height="900" loading="lazy" alt="Trước và sau khi ITECHCT làm lại tủ mạng cho Bia Sài Gòn Miền Tây"><figcaption><b>Làm lại tủ mạng – Bia Sài Gòn Miền Tây.</b> Sắp xếp lại thiết bị mạng và đầu ghi camera, đi dây gọn, dán nhãn từng sợi cáp và cổng, để dễ quản lý và xử lý sự cố.</figcaption></figure>
+      <figure class="pj"><img src="/img/phong-may-chu-bv-dhyd-ct.jpg" width="900" height="1195" loading="lazy" alt="ITECHCT di dời phòng máy chủ, nâng sàn tại Bệnh viện Trường Đại học Y Dược Cần Thơ"><figcaption><b>Di dời phòng máy chủ, nâng sàn</b> – đấu nối lại cáp quang, cáp mạng và test toàn bộ đường dây. Bệnh viện Trường Đại học Y Dược Cần Thơ.</figcaption></figure>
+      <figure class="pj"><img src="/img/cho-thue-laptop-thpt-fpt.jpg" width="1100" height="828" loading="lazy" alt="ITECHCT cho thuê và cài đặt laptop cho phòng học Trường Phổ thông FPT"><figcaption><b>Cho thuê laptop</b> – giao, lắp đặt, cài phần mềm và kiểm tra từng máy cho phòng học. Trường Phổ thông FPT.</figcaption></figure>
+      <figure class="pj"><img src="/img/cho-thue-laptop-thpt-fpt-2.jpg" width="1100" height="828" loading="lazy" alt="Phòng STEAM Trường Phổ thông FPT với laptop ITECHCT cho thuê"><figcaption>Phòng STEAM sẵn sàng với laptop của ITECHCT – Trường Phổ thông FPT.</figcaption></figure>
+      <figure class="pj"><img src="/img/wifi-cong-vien-mien-phi.jpg" width="960" height="1280" loading="lazy" alt="Bộ phát wifi ngoài trời ITECHCT lắp trên cột tại công viên, phát wifi công cộng miễn phí"><figcaption><b>Wifi công cộng miễn phí tại công viên</b> – lắp bộ phát wifi 6 ngoài trời trên cột, chống nước, quản lý tập trung qua cloud.</figcaption></figure>
+      <figure class="pj"><img src="/img/wifi-cong-vien-thiet-bi.jpg" width="828" height="1100" loading="lazy" alt="Router PoE Ruijie RG-EG210G-P và bộ phát wifi ngoài trời Ruijie Reyee chuẩn bị lắp tại công viên"><figcaption>Router PoE Ruijie RG-EG210G-P và bộ phát wifi ngoài trời Reyee – cấu hình, test tại chỗ trước khi lên cột.</figcaption></figure>
     </div>
     <a class="btn" href="#lien-he">Nhận tư vấn hạ tầng CNTT</a>
   </div>
