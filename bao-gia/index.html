@@ -99,12 +99,12 @@ async function downloadPdf(btn) {
 </script>
 <script>
 (async function(){
-  const P = new URLSearchParams(location.search), id = P.get('id'), raw = P.get('q');
-  let q = null, ver = 1, cver = 0, signed = null;
+  const P = new URLSearchParams(location.search), id = P.get('id'), raw = P.get('q'), pv = P.get('v');
+  let q = null, ver = 1, cver = 0, signed = null, old = null;
   const qel = document.getElementById('q');
   if (id) {
     qel.innerHTML = '<p>Đang tải báo giá...</p>';
-    try { const r = await (await fetch(ENDPOINT + '?action=get&id=' + encodeURIComponent(id))).json(); if (r.ok) { q = r.q; ver = r.ver; cver = r.cver; signed = r.signed || null; } } catch(e) {}
+    try { const r = await (await fetch(ENDPOINT + '?action=get&id=' + encodeURIComponent(id) + (pv ? '&v=' + encodeURIComponent(pv) : ''))).json(); if (r.ok) { q = r.q; ver = r.ver; cver = r.cver; signed = r.signed || null; if (r.old) old = r.cur; } } catch(e) {}
   } else { try { q = b64d(raw); } catch(e) {} }
   if (!q || !q.items) { document.getElementById('err').hidden = false; qel.hidden = true; return; }
   document.title = 'Báo giá ' + q.so + ' – ITECHCT';
@@ -112,6 +112,7 @@ async function downloadPdf(btn) {
   if (ver > 1) document.getElementById('qver').textContent = 'Cập nhật lần ' + ver;
   document.getElementById('acts').hidden = false;
   document.getElementById('tb').hidden = false;
+  if (old) { document.getElementById('qver').textContent = 'Bản ' + ver + ' (bản cũ)'; const n = document.createElement('p'); n.className = 'note noprint'; n.style.marginBottom = '12px'; n.innerHTML = 'Đây là <b>bản ' + ver + '</b> (lưu trữ). Bản hiện hành là bản ' + old + ' — <a href="/bao-gia/?id=' + encodeURIComponent(id) + '">mở bản hiện hành</a>.'; qel.before(n); document.getElementById('tb-ok').hidden = true; document.getElementById('st').textContent = 'Bản lưu trữ'; return; }
   const setSt = (txt, cls) => { const s = document.getElementById('st'); s.textContent = txt; s.className = 'st ' + (cls || ''); };
   const f = document.getElementById('cf'); f.hidden = false;
   if (q.kh && q.kh.email) f.email.value = q.kh.email;

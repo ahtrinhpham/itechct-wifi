@@ -47,6 +47,7 @@ label{font-size:12.5px}
 .rc .h{font-weight:600;color:var(--ink);font-size:14px}.rc .s{color:var(--muted);font-size:12.5px}
 .rc .a{grid-column:1/-1;display:flex;gap:6px}
 .btn.sm{padding:5px 11px;font-size:12.5px;border-radius:7px}
+.hr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13.5px}.hr .v{font-weight:700;color:var(--ink);min-width:54px}.hr .t{flex:1;color:var(--muted)}.hr b{color:var(--ink)}
 .pill{border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--ink);font-size:11.5px;font-weight:600}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}
 #rq{padding:8px 11px;font-size:14px;margin:6px 0}
 details summary{cursor:pointer}
@@ -81,10 +82,11 @@ details summary{cursor:pointer}
   <div class="lay">
   <form id="f" class="main">
     <p class="note" id="editing" hidden></p>
+    <div class="box" id="hist" hidden><h2 style="margin-bottom:6px">Lịch sử báo giá</h2><p class="gc" style="margin:0 0 6px">Mỗi lần tạo / lưu cập nhật đều được lưu lại một bản trong Google Sheet (tab LichSuBaoGia).</p><div id="hlist"></div></div>
     <div class="box">
       <h2><span class="n">1</span>Thông tin báo giá</h2>
       <div class="row3">
-        <label>Số báo giá<input name="so" required></label>
+        <label>Số báo giá (tự cấp)<input name="so"></label>
         <label>Ngày lập<input name="ngay" type="date" required></label>
         <label>Hiệu lực đến<input name="hl" type="date" required></label>
       </div>
@@ -226,6 +228,22 @@ details summary{cursor:pointer}
     if (cur) { b.hidden = false; b.innerHTML = 'Đang sửa báo giá đã gửi <b>' + esc(f.so.value) + '</b> (bản ' + cur.ver + '). Bấm <b>Lưu cập nhật</b> — khách mở <b>link cũ</b> sẽ thấy bản mới, không cần gửi lại link.'; btn.textContent = 'Lưu cập nhật'; }
     else { b.hidden = true; btn.textContent = 'Tạo link'; }
     document.getElementById('msave').textContent = btn.textContent;
+    loadHist();
+  }
+  async function loadHist() {
+    const box = document.getElementById('hist'), el = document.getElementById('hlist');
+    if (!cur || !cur.key) { box.hidden = true; return; }
+    box.hidden = false; el.innerHTML = '<p class="gc">Đang tải lịch sử...</p>';
+    try {
+      const r = await (await fetch(ENDPOINT + '?action=history&id=' + encodeURIComponent(cur.id) + '&k=' + encodeURIComponent(cur.key))).json();
+      if (!r.ok) throw 0;
+      el.innerHTML = r.items.length ? r.items.map(h => '<div class="hr"><span class="v">Bản ' + h.ver + '</span><span class="t">' + new Date(h.t).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + esc(h.so) + '</span><b>' + vnd(h.total) + '</b>' + (h.ver === cur.ver ? '<span class="pill ok">Hiện hành</span>' : '') + '<a class="btn ghost sm" target="_blank" rel="noopener" href="/bao-gia/?id=' + cur.id + (h.ver === cur.ver ? '' : '&v=' + h.ver) + '">Xem</a></div>').join('') : '<p class="gc">Báo giá này lập trước khi có lưu lịch sử — từ lần lưu tới sẽ có.</p>';
+    } catch (e) { el.innerHTML = '<p class="gc">Chưa tải được lịch sử.</p>'; }
+  }
+  const AUTO = /^BG-(\d{4}-\d+|\d{6}-\d{4})$/;
+  async function nextNo() {
+    if (cur) return;
+    try { const r = await (await fetch(ENDPOINT + '?action=next')).json(); if (r.ok && !cur && (!f.so.value || AUTO.test(f.so.value))) { f.so.value = r.so; calc(); } } catch (e) {}
   }
   function fill(q) {
     (q.items || []).forEach(it => { if (it.ten) it.ten = it.ten.replace('(40 người/bộ)', '(30 người/bộ)'); });
@@ -241,7 +259,7 @@ details summary{cursor:pointer}
     const iso = x => x.getFullYear() + '-' + p(x.getMonth()+1) + '-' + p(x.getDate());
     const h = new Date(d); h.setDate(h.getDate() + 7);
     cur = null; f.reset(); box.innerHTML = '';
-    f.so.value = 'BG-' + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+    f.so.value = ''; f.so.placeholder = 'Đang lấy số...'; nextNo();
     f.ngay.value = iso(d); f.hl.value = iso(h); f.nv.value = 'Phạm Trường Trinh – 0939 78 78 70';
     [0,1,2,3,4,6,7].forEach(i => add({ ten: PRE[i][0], dvt: PRE[i][1], sl: PRE[i][2], dg: PRE[i][3], gc: PRE[i][4] }));
     document.getElementById('out').hidden = true; calc(); banner();
@@ -311,7 +329,7 @@ details summary{cursor:pointer}
   window.__sr = showRecent; showRecent(); loadServer();
   if (P.get('id')) openOld(location.href);
   else if (P.get('q')) openOld(location.href);
-  else if (draft && draft.q && draft.q.items) { cur = draft.cur || null; fill(draft.q); }
+  else if (draft && draft.q && draft.q.items) { cur = draft.cur || null; fill(draft.q); nextNo(); }
   else fresh();
   document.getElementById('new').onclick = () => { if (confirm('Xoá nội dung đang soạn và lập báo giá mới?')) fresh(); };
   f.addEventListener('input', calc);
@@ -327,6 +345,7 @@ details summary{cursor:pointer}
       const r = await (await fetch(ENDPOINT, { method: 'POST', body })).json();
       if (!r.ok) throw new Error(r.err || 'save');
       const updated = !!cur;
+      if (r.so) { f.so.value = r.so; q.so = r.so; }
       cur = { id: r.id, key: r.key, ver: r.ver }; calc(); banner(); showLink(r.id);
       remember({ id: r.id, key: r.key, so: q.so, kh: q.kh.dv, total: totals(q).total, ver: r.ver, at: new Date().toLocaleString('vi-VN') }); loadServer();
       if (innerWidth <= 980) document.querySelector('.tbox').scrollIntoView({ behavior: 'smooth' });
