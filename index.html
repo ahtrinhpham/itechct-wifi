@@ -212,8 +212,35 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   .calc-in{padding-right:0}
 }
 @media (max-width:600px){
-  .feat{grid-template-columns:minmax(0,1fr)}
-  .two,.three{grid-template-columns:minmax(0,1fr)}
+  body{font-size:16px}
+  .band{padding:28px 0}
+  .sh h2,.g5 h2{font-size:24px}
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+  .feat div{padding:12px 0}
+  .feat svg{width:26px;height:26px}
+  .feat h3{font-size:16px}
+  .feat p{font-size:14px;line-height:1.45}
+  .gear{margin-top:16px}
+  .gear-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gear figcaption{font-size:12.5px;line-height:1.35}
+  .g5-l li{padding:4px 0 4px 24px;font-size:15px}
+  .proj dl{font-size:15px;gap:4px 12px}
+  .proj h3{font-size:19px}
+  .p2{margin-top:20px}
+  .gal{gap:6px}
+  .pay li{grid-template-columns:52px minmax(0,1fr);gap:2px 12px;padding:12px 0}
+  .pay .pct{font-size:20px}
+  .pay h3{font-size:16px}
+  .pay p{font-size:14.5px}
+  .cancel{padding:14px 16px;margin-top:16px}
+  .cancel h3{font-size:17px}
+  .cancel li,.cancel p{font-size:14.5px}
+  .cancel ul{padding-left:18px}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .three{grid-template-columns:minmax(0,1fr);gap:10px}
+  #quote .two:first-child{grid-template-columns:minmax(0,1fr)}
+  label{font-size:14px;gap:5px}
+  input,select,textarea{min-height:44px;padding:8px 10px}
   .logo span{display:none}
   .plan-foot{font-size:13px}
 }
