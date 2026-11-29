@@ -81,9 +81,9 @@ function vietqr(bin, stk, amount, info) {
 function bankBlock(q, t) {
   const b = CTY.bank, coc = Math.round(t.total / 2), nd = (q.so + ' COC').replace(/[^A-Za-z0-9 -]/g, '').slice(0, 25);
   setTimeout(() => drawQR(vietqr(b.bin, b.stk, coc, nd)), 0);
-  return `<div class="bank"><div><h3 style="margin-top:0">Thông tin chuyển khoản</h3>
+  return `<div class="bank"><div><div class="bk-t">Chuyển khoản đặt cọc 50%</div><div class="bk-a">${vnd(coc)}</div>
     <p>Ngân hàng: <b>${b.ten}</b></p><p>Số tài khoản: <b class="stk">${b.stk}</b></p><p>Chủ tài khoản: <b>${b.chu}</b></p>
-    <p>Đặt cọc 50%: <b>${vnd(coc)}</b></p><p>Nội dung: <b>${esc(nd)}</b></p>
+    <p>Nội dung: <b>${esc(nd)}</b></p>
     <p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p></div>
     <div class="qrbox"><img class="qr" id="qrimg" alt="Mã VietQR chuyển khoản đặt cọc ${esc(q.so)}"><div class="gc" style="text-align:center">VietQR · Napas 247</div></div></div>`;
 }
@@ -95,42 +95,47 @@ function drawQR(text) {
 function renderQuote(q, el) {
   (q.items || []).forEach(it => { if (it.ten) it.ten = String(it.ten).replace('(40 người/bộ)', '(30 người/bộ)'); });
   const t = totals(q);
-  const rows = q.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td><b>${esc(it.ten)}</b>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} ${esc(it.dvt)}</td><td class="r">${vnd(+it.dg || 0)}</td><td class="c">10%</td><td class="r">${vnd((+it.sl || 0) * (+it.dg || 0))}</td></tr>`).join('');
+  const amt = it => (+it.sl || 0) * (+it.dg || 0);
+  const rows = q.items.map((it, i) => `<tr><td class="c mu">${i + 1}</td><td><div class="it-n">${esc(it.ten)}</div>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} <span class="mu">${esc(it.dvt)}</span></td><td class="r nw">${vnd(+it.dg || 0)}</td><td class="r nw b">${vnd(amt(it))}</td></tr>`).join('');
+  const cards = q.items.map((it, i) => `<div class="li"><div class="li-h"><span class="it-n">${esc(it.ten)}</span><b class="nw">${vnd(amt(it))}</b></div>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}<div class="li-d">${esc(it.sl)} ${esc(it.dvt)} × ${vnd(+it.dg || 0)}</div></div>`).join('');
   const kh = q.kh || {}, sk = q.sk || {};
   el.innerHTML = `
-  <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">Wifi sự kiện · Cần Thơ</span></div>
-  <h1>BÁO GIÁ ${esc(q.so)}</h1>
-  <section class="two ft">
-    <div><div class="lbl">Từ</div>
-      <p><b>${CTY.ten}</b></p><p>${CTY.dc}</p><p>MST: ${CTY.mst}</p><p>Hotline: ${CTY.dt} · ${CTY.email}</p>
-    </div>
-    <div class="to"><div class="lbl">Đến</div>
-      <p><b>${esc(kh.dv)}</b></p>${kh.dc ? `<p>${esc(kh.dc)}</p>` : ''}${kh.mst ? `<p>MST: ${esc(kh.mst)}</p>` : ''}
-      ${kh.ten ? `<p>Người liên hệ: ${esc(kh.ten)}${kh.sdt ? ' · ' + esc(kh.sdt) : ''}</p>` : ''}${kh.email ? `<p>${esc(kh.email)}</p>` : ''}
-    </div>
+  <header class="qhead">
+    <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">Wifi sự kiện · Cần Thơ</span></div>
+    <div class="qtitle"><div class="k">BÁO GIÁ</div><div class="no">${esc(q.so)}</div><div class="qv" id="qver"></div></div>
+  </header>
+  <section class="parties">
+    <div class="pt"><div class="lbl">Từ</div><b>${CTY.ten}</b><span>${CTY.dc}</span><span>MST ${CTY.mst}</span><span>${CTY.dt} · ${CTY.email}</span></div>
+    <div class="pt"><div class="lbl">Gửi đến</div><b>${esc(kh.dv)}</b>${kh.dc ? `<span>${esc(kh.dc)}</span>` : ''}${kh.mst ? `<span>MST ${esc(kh.mst)}</span>` : ''}${kh.ten ? `<span>${esc(kh.ten)}${kh.sdt ? ' · ' + esc(kh.sdt) : ''}</span>` : ''}${kh.email ? `<span>${esc(kh.email)}</span>` : ''}</div>
   </section>
   <dl class="meta">
     <div><dt>Ngày báo giá</dt><dd>${fdate(q.ngay)}</dd></div>
-    <div><dt>Ngày hết hạn</dt><dd>${fdate(q.hl)}</dd></div>
-    <div><dt>Tham khảo</dt><dd>${esc(sk.ten)}</dd></div>
+    <div><dt>Hiệu lực đến</dt><dd>${fdate(q.hl)}</dd></div>
     <div><dt>Người phụ trách</dt><dd>${esc(q.nv || CTY.dd)}</dd></div>
   </dl>
-  ${(sk.dd || sk.su || sk.bg || sk.kt) ? `<div class="ev">${sk.dd ? `<span><b>Địa điểm:</b> ${esc(sk.dd)}</span>` : ''}${sk.su ? `<span><b>Setup:</b> ${fdt(sk.su)}</span>` : ''}${sk.bg ? `<span><b>Bàn giao:</b> ${fdt(sk.bg)}</span>` : ''}${sk.kt ? `<span><b>Kết thúc – thu hồi:</b> ${fdt(sk.kt)}</span>` : ''}</div>` : ''}
-  <table class="qt"><thead><tr><th>#</th><th>Các mục</th><th>SL</th><th>Đơn giá</th><th>Thuế</th><th>Thành tiền</th></tr></thead>
-  <tbody>${rows}</tbody>
-  <tfoot>
-    <tr><td colspan="5" class="r">Chưa qua thuế</td><td class="r">${vnd(t.sub)}</td></tr>
-    <tr><td colspan="5" class="r">VAT (10%)</td><td class="r">${vnd(t.vat)}</td></tr>
-    <tr class="tt"><td colspan="5" class="r">Thành tiền</td><td class="r">${vnd(t.total)}</td></tr>
-  </tfoot></table>
-  <p class="chu">Bằng chữ: <i>${docSo(t.total)}.</i></p>
+  <section class="evc">
+    <div class="evt">${esc(sk.ten || 'Sự kiện')}</div>
+    ${sk.dd ? `<div class="evr"><span>Địa điểm</span><b>${esc(sk.dd)}</b></div>` : ''}
+    ${sk.su ? `<div class="evr"><span>Bắt đầu setup</span><b>${fdt(sk.su)}</b></div>` : ''}
+    ${sk.bg ? `<div class="evr"><span>Bàn giao</span><b>${fdt(sk.bg)}</b></div>` : ''}
+    ${sk.kt ? `<div class="evr"><span>Kết thúc – thu hồi</span><b>${fdt(sk.kt)}</b></div>` : ''}
+  </section>
+  <h3 class="sec">Hạng mục</h3>
+  <table class="qt"><thead><tr><th>#</th><th>Hạng mục</th><th class="r">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="ql">${cards}</div>
+  <div class="tot">
+    <div><span>Cộng tiền dịch vụ</span><span>${vnd(t.sub)}</span></div>
+    <div><span>Thuế GTGT 10%</span><span>${vnd(t.vat)}</span></div>
+    <div class="tt"><span>Tổng thanh toán</span><span>${vnd(t.total)}</span></div>
+    <div class="chu">Bằng chữ: ${docSo(t.total)}.</div>
+  </div>
   ${bankBlock(q, t)}
-  ${q.gc ? `<h3>Ghi chú</h3><p class="note">${esc(q.gc)}</p>` : ''}
-  <h3>Quý khách xin lưu ý</h3>
+  ${q.gc ? `<h3 class="sec">Ghi chú</h3><p class="note">${esc(q.gc)}</p>` : ''}
+  <h3 class="sec">Quý khách xin lưu ý</h3>
   <ul class="dk">${LUU_Y.map(d => `<li>${d}</li>`).join('')}</ul>
-  <h3>Điều khoản</h3>
+  <h3 class="sec">Điều khoản</h3>
   <ol class="dk">${DIEU_KHOAN.map(d => `<li>${d}</li>`).join('')}<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li></ol>
   <div class="sign"><div><b>ĐẠI DIỆN ITECHCT</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="who"><b>${CTY.dd}</b></div></div>
-  <div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who">(Ký xác nhận online bên dưới)</div></div></div>`;
+  <div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">(Ký xác nhận online bên dưới)</div></div></div>`;
   return t;
 }

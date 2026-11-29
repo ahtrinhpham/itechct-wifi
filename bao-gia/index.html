@@ -63,7 +63,7 @@ async function buildPdf() {
   const canvas = await html2canvas(clone, { scale, backgroundColor: '#ffffff', useCORS: true, scrollX: 0, scrollY: 0, windowWidth: W + 40, x: 0, y: 0, width: W, height: clone.scrollHeight });
   // điểm ngắt trang hợp lý (đầu mỗi dòng bảng, đoạn, khối)
   const top0 = clone.getBoundingClientRect().top;
-  const breaks = [...new Set([...clone.querySelectorAll('tr, h1, h3, p, li, .bank, .sign, .meta, .ev, .brand, .two, .note, table')].filter(e => !e.parentElement.closest('.bank, .sign, .meta, .ev, .two, .brand')).map(e => Math.round((e.getBoundingClientRect().top - top0) * scale)))].sort((x, y) => x - y);
+  const breaks = [...new Set([...clone.querySelectorAll('tr, h3, p, li, .bank, .sign, .meta, .evc, .parties, .qhead, .tot, .note, table')].filter(e => !e.parentElement.closest('.bank, .sign, .meta, .evc, .parties, .qhead, .tot')).map(e => Math.round((e.getBoundingClientRect().top - top0) * scale)))].sort((x, y) => x - y);
   document.body.removeChild(host);
   const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4' });
   const mx = 10, my = 10, cw = 210 - 2 * mx, ch = 297 - 2 * my - 6;
@@ -109,7 +109,7 @@ async function downloadPdf(btn) {
   if (!q || !q.items) { document.getElementById('err').hidden = false; qel.hidden = true; return; }
   document.title = 'Báo giá ' + q.so + ' – ITECHCT';
   renderQuote(q, qel);
-  if (ver > 1) { const n = document.createElement('p'); n.className = 'note'; n.style.textAlign = 'center'; n.textContent = 'Bản cập nhật lần ' + ver; qel.querySelector('h1').after(n); }
+  if (ver > 1) document.getElementById('qver').textContent = 'Cập nhật lần ' + ver;
   document.getElementById('acts').hidden = false;
   document.getElementById('tb').hidden = false;
   const setSt = (txt, cls) => { const s = document.getElementById('st'); s.textContent = txt; s.className = 'st ' + (cls || ''); };
