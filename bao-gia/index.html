@@ -9,13 +9,13 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar noprint" id="tb" hidden><span class="st" id="st">Chờ xác nhận</span><span class="sp"></span><a class="btn" href="#cf" id="tb-ok">Chấp nhận &amp; ký</a><button class="btn ghost" type="button" onclick="window.print()">Tải xuống PDF</button></div>
+  <div class="topbar noprint" id="tb" hidden><span class="st" id="st">Chờ xác nhận</span><span class="sp"></span><a class="btn" href="#cf" id="tb-ok">Chấp nhận &amp; ký</a><button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải xuống PDF</button></div>
   <div id="err" class="box noprint" hidden><h2>Không mở được báo giá</h2><p>Đường link không đầy đủ. Vui lòng liên hệ ITECHCT: <a href="tel:0939787870">0939 78 78 70</a>.</p></div>
   <article class="paper" id="q"></article>
 
   <div class="box noprint" id="acts" hidden>
     <div class="acts">
-      <button class="btn ghost" type="button" onclick="window.print()">In / Lưu PDF</button>
+      <button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải PDF</button> <button class="btn ghost" type="button" onclick="window.print()">In</button>
       <a class="btn ghost" href="tel:0939787870">Gọi ITECHCT 0939 78 78 70</a>
     </div>
   </div>
@@ -36,6 +36,34 @@
   </form>
 </div>
 <script src="/bao-gia/common.js"></script>
+<script>
+/* Tạo file PDF thật từ báo giá (tải thư viện khi cần) */
+function loadLib(src) { return new Promise((ok, no) => { if (window.html2pdf) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function downloadPdf(btn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Đang tạo PDF...';
+  try {
+    await loadLib('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
+    const el = document.getElementById('q');
+    const name = (document.title.replace(/ – ITECHCT$/, '').replace(/[^\p{L}\p{N}\- ]/gu, '').trim() || 'Bao gia') + '.pdf';
+    const opt = { margin: [10, 10, 12, 10], filename: name, image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 820 },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.sign', '.meta', 'h3'] } };
+    el.classList.add('pdfmode');
+    const worker = html2pdf().set(opt).from(el);
+    const blob = await worker.outputPdf('blob');
+    el.classList.remove('pdfmode');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    // trình duyệt trong Zalo có thể chặn tải xuống: mở PDF ở tab mới để lưu
+    setTimeout(() => { if (/Zalo|FBAN|FBAV/i.test(navigator.userAgent)) location.href = url; }, 400);
+  } catch (e) {
+    alert('Không tạo được PDF trên trình duyệt này. Vui lòng mở link bằng Chrome/Safari hoặc dùng nút In → Lưu dưới dạng PDF.');
+  }
+  document.getElementById('q').classList.remove('pdfmode');
+  btn.disabled = false; btn.textContent = old;
+}
+</script>
 <script>
 (async function(){
   const P = new URLSearchParams(location.search), id = P.get('id'), raw = P.get('q');
@@ -63,7 +91,7 @@
     const s = document.getElementById('sig-slot');
     s.innerHTML = (img ? '<img src="' + img + '" alt="Chữ ký">' : '') + '<b>' + esc(name) + '</b><br><span class="badge">Đã xác nhận ' + esc(at) + '</span>';
   };
-  const doneMsg = at => '<h2>Đã xác nhận</h2><p class="ok">Báo giá ' + esc(q.so) + (ver > 1 ? ' (bản ' + ver + ')' : '') + ' đã được ký xác nhận lúc ' + esc(at) + '. ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p><div class="acts"><button class="btn ghost" type="button" onclick="window.print()">In / Lưu PDF bản đã ký</button></div>';
+  const doneMsg = at => '<h2>Đã xác nhận</h2><p class="ok">Báo giá ' + esc(q.so) + (ver > 1 ? ' (bản ' + ver + ')' : '') + ' đã được ký xác nhận lúc ' + esc(at) + '. ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p><div class="acts"><button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải PDF bản đã ký</button></div>';
   let local = null; try { local = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e) {}
   const done = signed || local;
   if (done) { showDone(done.ten, done.sig, done.at, done.cv); f.innerHTML = doneMsg(done.at); setSt('Đã chấp nhận', 'ok'); document.getElementById('tb-ok').hidden = true; return; }
