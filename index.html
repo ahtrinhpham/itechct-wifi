@@ -53,9 +53,10 @@ a{color:inherit}
 .logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
 .logo b{font:700 24px/1 Roboto,'Segoe UI',Arial,sans-serif;color:var(--ink)}
 .logo span{font-size:14px;color:var(--muted)}
-.top nav{display:flex;align-items:center;gap:26px;font-size:15px}
+.top nav{display:flex;align-items:center;gap:20px;font-size:15px;white-space:nowrap}
 .top nav a:not(.btn){text-decoration:none;color:var(--text)}
 .top nav a:not(.btn):hover{color:var(--red)}
+@media(max-width:1180px){.top nav a[href="#thanh-toan"],.top nav a[href="#hoi-dap"]{display:none}}
 .top .btn{min-height:44px;padding:0 18px;font-size:16px}
 
 /* hero */
@@ -270,9 +271,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <a href="#du-phong-5g">Dự phòng 5G</a>
       <a href="#su-kien">Sự kiện</a>
       <a href="#tinh-gia">Tính giá</a>
-      <a href="#quy-trinh">Quy trình</a>
       <a href="#thanh-toan">Thanh toán</a>
-      <a href="#doi-tac">Đối tác</a>
       <a href="#ha-tang">Hạ tầng CNTT</a>
       <a href="#hoi-dap">Hỏi đáp</a>
       <a class="btn" href="#lien-he">Nhận báo giá</a>
