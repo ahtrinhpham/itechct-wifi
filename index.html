@@ -642,7 +642,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     const ap=Math.max(1,Math.ceil(n/40));
     let sw24=0,sw8=0;
     if(ap<=4) sw8=1; else if(ap>16&&ap<=24){sw24=1;sw8=1;} else sw24=Math.ceil(ap/16);
-    const router=n<=100?RT_S:RT_L, onsite=document.getElementById('c-tr').value==='1', techs=onsite?(n<=300?1:n<=1000?2:3):1, labor=onsite?techs*TECH*d:2*TECH; document.getElementById('c-trw').hidden=onsite;
+    const router=n<=100?RT_S:RT_L, onsite=document.getElementById('c-tr').value==='1', techs=onsite?(n<=300?1:n<=1000?2:3):1, labor=onsite?techs*TECH*d:Math.min(2*TECH,(n<=300?1:n<=1000?2:3)*TECH*d); document.getElementById('c-trw').hidden=onsite;
     const sw=[sw24?sw24+' switch PoE 24 cổng (Cisco/Aruba)':'',sw8?sw8+' switch PoE 8 cổng (Cisco/Aruba)':''].filter(Boolean).join(' + ');
     const cfg=[ap+' điểm phát wifi Aruba', sw, (n<=100?'Router DrayTek':'Router MikroTik'),'Dự phòng 5G (ITECHCT hỗ trợ miễn phí)', (onsite?techs+' kỹ thuật viên trực tại chỗ':'Hỗ trợ từ xa – 1 kỹ thuật lắp đặt + thu hồi'), d+' ngày sự kiện'];
     W.hidden=true;
