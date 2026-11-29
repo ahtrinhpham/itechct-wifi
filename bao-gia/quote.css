@@ -72,3 +72,6 @@ h1{text-align:left;font-size:20px;margin:16px 0 10px}
 .pdfmode .two{grid-template-columns:1fr 1fr!important}.pdfmode .ft .to{text-align:right!important}.pdfmode .meta{grid-template-columns:repeat(4,1fr)!important}
 .pdfmode .qt{font-size:13px!important}.pdfmode .qt th,.pdfmode .qt td{padding:7px 6px!important}
 .brand .logoimg{height:46px;width:auto;display:block}.brand{align-items:flex-end}
+.bank{display:grid;grid-template-columns:1fr 180px;gap:16px;align-items:center;border:1.5px solid var(--blue);border-radius:8px;padding:14px 16px;margin:14px 0;background:#F7FAFF}.bank p{margin:2px 0}.bank .stk{font-size:17px;letter-spacing:.5px}.bank .qr{width:180px;height:auto;display:block}
+@media(max-width:620px){.bank{grid-template-columns:1fr}.bank .qr{margin:0 auto;width:200px}}
+.pdfmode .bank{grid-template-columns:1fr 170px!important}

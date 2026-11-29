@@ -91,7 +91,7 @@ async function downloadPdf(btn) {
     const s = document.getElementById('sig-slot');
     s.innerHTML = (img ? '<img src="' + img + '" alt="Chữ ký">' : '') + '<b>' + esc(name) + '</b><br><span class="badge">Đã xác nhận ' + esc(at) + '</span>';
   };
-  const doneMsg = at => '<h2>Đã xác nhận</h2><p class="ok">Báo giá ' + esc(q.so) + (ver > 1 ? ' (bản ' + ver + ')' : '') + ' đã được ký xác nhận lúc ' + esc(at) + '. ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p><div class="acts"><button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải PDF bản đã ký</button></div>';
+  const doneMsg = at => '<h2>Đã xác nhận</h2><p class="ok">Báo giá ' + esc(q.so) + (ver > 1 ? ' (bản ' + ver + ')' : '') + ' đã được ký xác nhận lúc ' + esc(at) + '. Quý khách vui lòng chuyển khoản đặt cọc 50% theo <a href="#q" onclick="document.querySelector(\'.bank\').scrollIntoView({behavior:\'smooth\',block:\'center\'});return false">thông tin chuyển khoản</a> (có mã QR) trên báo giá.</p><div class="acts"><button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải PDF bản đã ký</button></div>';
   let local = null; try { local = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e) {}
   const done = signed || local;
   if (done) { showDone(done.ten, done.sig, done.at, done.cv); f.innerHTML = doneMsg(done.at); setSt('Đã chấp nhận', 'ok'); document.getElementById('tb-ok').hidden = true; return; }

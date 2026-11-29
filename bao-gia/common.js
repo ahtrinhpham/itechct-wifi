@@ -7,7 +7,8 @@ const CTY = {
   dt: '0939 78 78 70',
   email: 'itechct@gmail.com',
   web: 'itechct-wifi.pages.dev',
-  dd: 'Phạm Trường Trinh', cv: 'Giám đốc'
+  dd: 'Phạm Trường Trinh', cv: 'Giám đốc',
+  bank: { ten: 'Vietcombank – CN Cần Thơ (Trụ sở)', bin: 'VCB', stk: '0111000331679', chu: 'CTY TNHH CONG NGHE ITECHCT' }
 };
 
 function b64e(obj) {
@@ -68,6 +69,15 @@ const LUU_Y = [
   'Giá thiết bị là tạm tính theo số khách; số lượng chính xác được chốt sau khảo sát địa điểm.',
   'Kỹ thuật trực tại chỗ được khuyến nghị cho sự kiện quan trọng, có livestream.'
 ];
+function bankBlock(q, t) {
+  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (q.so + ' COC').replace(/[^A-Za-z0-9 -]/g, '');
+  const qr = 'https://img.vietqr.io/image/' + b.bin + '-' + b.stk + '-compact2.png?amount=' + coc + '&addInfo=' + encodeURIComponent(nd) + '&accountName=' + encodeURIComponent(b.chu);
+  return `<div class="bank"><div><h3 style="margin-top:0">Thông tin chuyển khoản</h3>
+    <p>Ngân hàng: <b>${b.ten}</b></p><p>Số tài khoản: <b class="stk">${b.stk}</b></p><p>Chủ tài khoản: <b>${b.chu}</b></p>
+    <p>Đặt cọc 50%: <b>${vnd(coc)}</b></p><p>Nội dung: <b>${esc(nd)}</b></p>
+    <p class="gc">Quét mã QR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p></div>
+    <img class="qr" src="${qr}" alt="Mã QR chuyển khoản đặt cọc ${esc(q.so)}" crossorigin="anonymous"></div>`;
+}
 function renderQuote(q, el) {
   const t = totals(q);
   const rows = q.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td><b>${esc(it.ten)}</b>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} ${esc(it.dvt)}</td><td class="r">${vnd(+it.dg || 0)}</td><td class="c">10%</td><td class="r">${vnd((+it.sl || 0) * (+it.dg || 0))}</td></tr>`).join('');
@@ -99,6 +109,7 @@ function renderQuote(q, el) {
     <tr class="tt"><td colspan="5" class="r">Thành tiền</td><td class="r">${vnd(t.total)}</td></tr>
   </tfoot></table>
   <p class="chu">Bằng chữ: <i>${docSo(t.total)}.</i></p>
+  ${bankBlock(q, t)}
   ${q.gc ? `<h3>Ghi chú</h3><p class="note">${esc(q.gc)}</p>` : ''}
   <h3>Quý khách xin lưu ý</h3>
   <ul class="dk">${LUU_Y.map(d => `<li>${d}</li>`).join('')}</ul>
