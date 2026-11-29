@@ -27,6 +27,7 @@
       <label>Họ tên người xác nhận *<input name="ten" required></label>
       <label>Chức vụ<input name="cv" placeholder="VD: Trưởng ban tổ chức"></label>
     </div>
+    <div id="mopick" hidden><h3 style="margin:4px 0 6px">Dịch vụ hằng tháng (tuỳ chọn)</h3><div class="mo-pick" id="mo-list"></div></div>
     <fieldset class="hd">
       <legend>Thông tin xuất hóa đơn VAT</legend>
       <p class="gc" style="margin:0 0 8px">Vui lòng ghi <b>đúng tên công ty, mã số thuế và địa chỉ theo đăng ký thuế</b> để hóa đơn chính xác.</p>
@@ -116,6 +117,7 @@ async function downloadPdf(btn) {
   const setSt = (txt, cls) => { const s = document.getElementById('st'); s.textContent = txt; s.className = 'st ' + (cls || ''); };
   const f = document.getElementById('cf'); f.hidden = false;
   if (q.kh && q.kh.email) f.email.value = q.kh.email;
+  const moL = document.getElementById('mo-list'); if ((q.thang || []).some(x => x && x.ten)) { document.getElementById('mopick').hidden = false; moL.innerHTML = q.thang.map((x, i) => x && x.ten ? '<label><input type="checkbox" name="mo" value="' + i + '"><span><b>' + esc(x.ten) + '</b> – ' + vnd(+x.dg || 0) + '/tháng (chưa VAT)</span></label>' : '').join(''); }
   if (q.kh && q.kh.ten) f.ten.value = q.kh.ten;
   if (q.kh) { f.hd_ten.value = q.kh.dv || ''; f.hd_mst.value = q.kh.mst || ''; f.hd_dc.value = q.kh.dc || ''; f.hd_email.value = q.kh.email || ''; }
   const today = new Date().toISOString().slice(0,10);
@@ -154,7 +156,7 @@ async function downloadPdf(btn) {
     const sig = sm.toDataURL('image/png');
     const at = new Date().toLocaleString('vi-VN');
     const ten = f.ten.value, cvv = f.cv.value, email = f.email.value;
-    const body = new URLSearchParams({ action: 'confirm', so: q.so, ten, cv: cvv, email, sig, at, hd_ten: f.hd_ten.value.trim(), hd_mst: f.hd_mst.value.trim(), hd_dc: f.hd_dc.value.trim(), hd_email: f.hd_email.value.trim() });
+    const body = new URLSearchParams({ action: 'confirm', so: q.so, ten, cv: cvv, email, sig, at, hd_ten: f.hd_ten.value.trim(), hd_mst: f.hd_mst.value.trim(), hd_dc: f.hd_dc.value.trim(), hd_email: f.hd_email.value.trim(), dvthang: JSON.stringify([...f.querySelectorAll('input[name=mo]:checked')].map(x => +x.value)) });
     if (id) body.set('id', id); else body.set('q', raw);
     try {
       await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body });

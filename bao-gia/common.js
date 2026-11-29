@@ -64,6 +64,19 @@ const DIEU_KHOAN = [
   'Bên thuê bảo quản thiết bị tại nơi diễn ra sự kiện từ lúc bàn giao đến khi thu hồi, giữ thiết bị khô ráo, không tự di chuyển, tháo dây hay rút điện. Thiết bị mất hoặc hư hỏng do bảo quản, hai bên phối hợp xử lý theo hợp đồng.'
 ];
 
+const DIEU_KHOAN_HT = [
+  '<b class="dk-b">Thanh toán 2 đợt: tạm ứng 50% khi xác nhận báo giá để đặt hàng thiết bị; 50% còn lại sau khi thi công xong, hai bên đo kiểm và ký biên bản nghiệm thu, bàn giao.</b>',
+  'Thanh toán chuyển khoản vào tài khoản công ty ITECHCT. Xuất hóa đơn GTGT (VAT) đầy đủ.',
+  'Giá trọn gói theo phạm vi khảo sát; hạng mục phát sinh ngoài phạm vi được báo giá bổ sung và chỉ thực hiện khi khách đồng ý.',
+  'Bảo hành thiết bị theo chính sách hãng; bảo hành thi công 12 tháng kể từ ngày nghiệm thu. Không bảo hành hư hỏng do sét, cháy nổ, nước, tác động vật lý.',
+  'Dịch vụ hằng tháng (nếu khách chọn) tính từ ngày nghiệm thu, thanh toán theo tháng hoặc quý, khách có thể dừng bằng thông báo trước 30 ngày.'
+];
+const LUU_Y_HT = [
+  'Vui lòng kiểm tra kỹ phạm vi công việc, địa điểm và thời gian thi công trước khi xác nhận.',
+  'Tên công ty, mã số thuế và địa chỉ phải đúng theo đăng ký thuế để ITECHCT xuất hóa đơn VAT chính xác.',
+  'Thời gian thi công có thể điều chỉnh theo tiến độ mặt bằng và lịch làm việc của quý khách.',
+  'Sau nghiệm thu, ITECHCT bàn giao sơ đồ mạng, mật khẩu quản trị và kết quả đo kiểm.'
+];
 const LUU_Y = [
   'Vui lòng kiểm tra kỹ thông tin sự kiện, thời gian setup – bàn giao – kết thúc trước khi xác nhận.',
   'Tên công ty, mã số thuế và địa chỉ phải đúng theo đăng ký thuế để ITECHCT xuất hóa đơn VAT chính xác.',
@@ -79,9 +92,9 @@ function vietqr(bin, stk, amount, info) {
   return s + crc16(s);
 }
 function bankBlock(q, t) {
-  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + ' COC WIFI SUKIEN').trim();
+  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (q.loai === 'ht' ? ' TAMUNG THICONG' : ' COC WIFI SUKIEN')).trim().slice(0, 25);
   setTimeout(() => drawQR(vietqr(b.bin, b.stk, coc, nd)), 0);
-  return `<div class="bank"><div><div class="bk-t">Chuyển khoản đặt cọc 50%</div><div class="bk-a">${vnd(coc)}</div>
+  return `<div class="bank"><div><div class="bk-t">Chuyển khoản ${q.loai === 'ht' ? 'tạm ứng' : 'đặt cọc'} 50%</div><div class="bk-a">${vnd(coc)}</div>
     <p>Ngân hàng: <b>${b.ten}</b></p><p>Số tài khoản: <b class="stk">${b.stk}</b></p><p>Chủ tài khoản: <b>${b.chu}</b></p>
     <p>Nội dung: <b>${esc(nd)}</b></p>
     <p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p></div>
@@ -98,11 +111,12 @@ function renderQuote(q, el) {
   const amt = it => (+it.sl || 0) * (+it.dg || 0);
   const rows = q.items.map((it, i) => `<tr><td class="c mu">${i + 1}</td><td><div class="it-n">${esc(it.ten)}</div>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} <span class="mu">${esc(it.dvt)}</span></td><td class="r nw">${vnd(+it.dg || 0)}</td><td class="r nw b">${vnd(amt(it))}</td></tr>`).join('');
   const cards = q.items.map((it, i) => `<div class="li"><div class="li-h"><span class="it-n">${esc(it.ten)}</span><b class="nw">${vnd(amt(it))}</b></div>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}<div class="li-d">${esc(it.sl)} ${esc(it.dvt)} × ${vnd(+it.dg || 0)}</div></div>`).join('');
-  const kh = q.kh || {}, sk = q.sk || {};
+  const kh = q.kh || {}, sk = q.sk || {}, ht = q.loai === 'ht', tg = !!q.tg;
+  const thang = (q.thang || []).filter(x => x && x.ten);
   el.innerHTML = `
   <header class="qhead">
-    <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">Wifi sự kiện · Cần Thơ</span></div>
-    <div class="qtitle"><div class="k">BÁO GIÁ</div><div class="sv">Dịch vụ wifi sự kiện</div><div class="no">${esc(q.so)}</div><div class="qv" id="qver"></div></div>
+    <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">${ht ? 'Hạ tầng CNTT · Cần Thơ' : 'Wifi sự kiện · Cần Thơ'}</span></div>
+    <div class="qtitle"><div class="k">BÁO GIÁ</div><div class="sv">${ht ? 'Giải pháp hạ tầng CNTT' : 'Dịch vụ wifi sự kiện'}</div><div class="no">${esc(q.so)}</div><div class="qv" id="qver"></div></div>
   </header>
   <section class="parties">
     <div class="pt"><div class="lbl">Từ</div><b>${CTY.ten}</b><span>${CTY.dc}</span><span>MST ${CTY.mst}</span><span>${CTY.dt} · ${CTY.email}</span></div>
@@ -114,27 +128,28 @@ function renderQuote(q, el) {
     <div><dt>Người phụ trách</dt><dd>${esc(q.nv || CTY.dd)}</dd></div>
   </dl>
   <section class="evc">
-    <div class="evt">${esc(sk.ten || 'Sự kiện')}</div>
+    <div class="evt">${esc(sk.ten || (ht ? 'Công trình' : 'Sự kiện'))}</div>
     ${sk.dd ? `<div class="evr"><span>Địa điểm</span><b>${esc(sk.dd)}</b></div>` : ''}
-    ${sk.su ? `<div class="evr"><span>Bắt đầu setup</span><b>${fdt(sk.su)}</b></div>` : ''}
-    ${sk.bg ? `<div class="evr"><span>Bàn giao</span><b>${fdt(sk.bg)}</b></div>` : ''}
-    ${sk.kt ? `<div class="evr"><span>Kết thúc – thu hồi</span><b>${fdt(sk.kt)}</b></div>` : ''}
+    ${sk.su ? `<div class="evr"><span>${ht ? 'Bắt đầu thi công' : 'Bắt đầu setup'}</span><b>${fdt(sk.su)}</b></div>` : ''}
+    ${sk.bg && !ht ? `<div class="evr"><span>Bàn giao</span><b>${fdt(sk.bg)}</b></div>` : ''}
+    ${sk.kt ? `<div class="evr"><span>${ht ? 'Dự kiến nghiệm thu' : 'Kết thúc – thu hồi'}</span><b>${fdt(sk.kt)}</b></div>` : ''}
   </section>
-  <h3 class="sec">Hạng mục</h3>
-  <table class="qt"><thead><tr><th>#</th><th>Hạng mục</th><th class="r">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="ql">${cards}</div>
+  <h3 class="sec">${tg ? 'Phạm vi công việc – trọn gói' : 'Hạng mục'}</h3>
+  ${tg ? `<ol class="scope">${q.items.map(it => `<li><b>${esc(it.ten)}</b>${it.sl && it.dvt ? ` <span class="mu">– ${esc(it.sl)} ${esc(it.dvt)}</span>` : ''}${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</li>`).join('')}</ol>` : `<table class="qt"><thead><tr><th>#</th><th>Hạng mục</th><th class="r">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="ql">${cards}</div>`}
   <div class="tot">
-    <div><span>Cộng tiền dịch vụ</span><span>${vnd(t.sub)}</span></div>
+    <div><span>${tg ? 'Giá trọn gói' : 'Cộng tiền dịch vụ'}</span><span>${vnd(t.sub)}</span></div>
     <div><span>Thuế GTGT 10%</span><span>${vnd(t.vat)}</span></div>
     <div class="tt"><span>Tổng thanh toán</span><span>${vnd(t.total)}</span></div>
     <div class="chu">Bằng chữ: ${docSo(t.total)}.</div>
   </div>
+  ${thang.length ? `<h3 class="sec">Dịch vụ hằng tháng – tuỳ chọn</h3><div class="mo">${thang.map(x => `<div class="mo-r"><div><b>${esc(x.ten)}</b>${x.gc ? `<div class="gc">${esc(x.gc)}</div>` : ''}</div><b class="nw">${vnd(+x.dg || 0)}<span class="mu">/tháng</span></b></div>`).join('')}<p class="gc" style="margin:6px 0 0">Chưa gồm VAT, không cộng vào tổng trên. Quý khách chọn dịch vụ muốn dùng khi ký xác nhận; có thể dừng bất cứ lúc nào, báo trước 30 ngày.</p></div>` : ''}
   ${bankBlock(q, t)}
   ${q.gc ? `<h3 class="sec">Ghi chú</h3><p class="note">${esc(q.gc)}</p>` : ''}
   <h3 class="sec">Quý khách xin lưu ý</h3>
-  <ul class="dk">${LUU_Y.map(d => `<li>${d}</li>`).join('')}</ul>
+  <ul class="dk">${(ht ? LUU_Y_HT : LUU_Y).map(d => `<li>${d}</li>`).join('')}</ul>
   <h3 class="sec">Điều khoản</h3>
-  <ol class="dk">${DIEU_KHOAN.map(d => `<li>${d}</li>`).join('')}<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li></ol>
+  <ol class="dk">${(ht ? DIEU_KHOAN_HT : DIEU_KHOAN).map(d => `<li>${d}</li>`).join('')}<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li></ol>
   <div class="sign"><div class="ct"><b>ĐẠI DIỆN ITECHCT</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div>
   <div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">(Ký xác nhận online bên dưới)</div></div></div>`;
   return t;
