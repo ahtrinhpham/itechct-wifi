@@ -48,29 +48,52 @@
 <script src="/bao-gia/common.js"></script>
 <script>
 /* Tạo file PDF thật từ báo giá (tải thư viện khi cần) */
-function loadLib(src) { return new Promise((ok, no) => { if (window.html2pdf) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function loadLib(src, test) { return new Promise((ok, no) => { if (test()) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function buildPdf() {
+  await loadLib('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js', () => window.html2canvas);
+  await loadLib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', () => window.jspdf);
+  // bản sao khổ A4 cố định, đặt ở góc trên trái, ngoài vùng nhìn
+  const W = 760, host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-10000px;top:0;width:' + W + 'px;background:#fff';
+  const clone = document.getElementById('q').cloneNode(true);
+  clone.removeAttribute('id'); clone.classList.add('pdfmode'); clone.style.width = W + 'px';
+  host.appendChild(clone); document.body.appendChild(host);
+  await Promise.all([...clone.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const scale = 2;
+  const canvas = await html2canvas(clone, { scale, backgroundColor: '#ffffff', useCORS: true, scrollX: 0, scrollY: 0, windowWidth: W + 40, x: 0, y: 0, width: W, height: clone.scrollHeight });
+  // điểm ngắt trang hợp lý (đầu mỗi dòng bảng, đoạn, khối)
+  const top0 = clone.getBoundingClientRect().top;
+  const breaks = [...new Set([...clone.querySelectorAll('tr, h1, h3, p, li, .bank, .sign, .meta, .ev, .brand, .two, .note, table')].map(e => Math.round((e.getBoundingClientRect().top - top0) * scale)))].sort((x, y) => x - y);
+  document.body.removeChild(host);
+  const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+  const mx = 10, my = 10, cw = 210 - 2 * mx, ch = 297 - 2 * my - 6;
+  const pagePx = Math.floor(canvas.width * ch / cw);
+  let y = 0, page = 0;
+  while (y < canvas.height - 4) {
+    let end = Math.min(y + pagePx, canvas.height);
+    if (end < canvas.height) { const cand = breaks.filter(b => b > y + pagePx * 0.5 && b <= end); if (cand.length) end = cand[cand.length - 1]; }
+    const slice = document.createElement('canvas'); slice.width = canvas.width; slice.height = end - y;
+    const g = slice.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, slice.width, slice.height); g.drawImage(canvas, 0, y, canvas.width, end - y, 0, 0, canvas.width, end - y);
+    if (page) pdf.addPage();
+    pdf.addImage(slice.toDataURL('image/jpeg', 0.92), 'JPEG', mx, my, cw, (end - y) * cw / canvas.width);
+    page++; y = end;
+  }
+  const n = pdf.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(120); pdf.text('ITECHCT - ' + i + '/' + n, 200, 292, { align: 'right' }); }
+  return pdf;
+}
 async function downloadPdf(btn) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Đang tạo PDF...';
   try {
-    await loadLib('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
-    const el = document.getElementById('q');
-    const name = (document.title.replace(/ – ITECHCT$/, '').replace(/[^\p{L}\p{N}\- ]/gu, '').trim() || 'Bao gia') + '.pdf';
-    const opt = { margin: [10, 10, 12, 10], filename: name, image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 820 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.sign', '.meta', 'h3'] } };
-    el.classList.add('pdfmode');
-    const worker = html2pdf().set(opt).from(el);
-    const blob = await worker.outputPdf('blob');
-    el.classList.remove('pdfmode');
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    // trình duyệt trong Zalo có thể chặn tải xuống: mở PDF ở tab mới để lưu
-    setTimeout(() => { if (/Zalo|FBAN|FBAV/i.test(navigator.userAgent)) location.href = url; }, 400);
+    const pdf = await buildPdf();
+    const name = (document.title.replace(/ – ITECHCT$/, '').trim() || 'Bao gia') + '.pdf';
+    const blob = pdf.output('blob'), url = URL.createObjectURL(blob);
+    if (/Zalo|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) { location.href = url; }
+    else { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   } catch (e) {
+    console.error(e);
     alert('Không tạo được PDF trên trình duyệt này. Vui lòng mở link bằng Chrome/Safari hoặc dùng nút In → Lưu dưới dạng PDF.');
   }
-  document.getElementById('q').classList.remove('pdfmode');
   btn.disabled = false; btn.textContent = old;
 }
 </script>
