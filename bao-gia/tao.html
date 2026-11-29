@@ -50,6 +50,7 @@
         <label>Ngày lập<input name="ngay" type="date" required></label>
         <label>Hiệu lực đến<input name="hl" type="date" required></label>
       </div>
+      <label>Người phụ trách<input name="nv" placeholder="Phạm Trường Trinh – 0939 78 78 70"></label>
     </div>
     <div class="box">
       <h2>Khách hàng</h2>
@@ -131,7 +132,7 @@
   function read() {
     const v = n => f[n].value.trim();
     return {
-      so: v('so'), ngay: v('ngay'), hl: v('hl'), vat: 10, gc: v('gc'),
+      so: v('so'), ngay: v('ngay'), hl: v('hl'), nv: v('nv'), vat: 10, gc: v('gc'),
       kh: { dv: v('kh_dv'), ten: v('kh_ten'), sdt: v('kh_sdt'), email: v('kh_email'), mst: v('kh_mst'), dc: v('kh_dc') },
       sk: { ten: v('sk_ten'), dd: v('sk_dd'), su: v('sk_su'), bg: v('sk_bg'), kt: v('sk_kt') },
       items: [...box.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dvt: d.querySelector('.dvt').value.trim(), sl: +d.querySelector('.sl').value || 0, dg: +d.querySelector('.dg').value || 0 })).filter(i => i.ten)
@@ -151,7 +152,7 @@
   function fill(q) {
     const set = (n, v) => { if (f[n] && v != null) f[n].value = v; };
     f.reset();
-    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('gc', q.gc);
+    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('nv', q.nv); set('gc', q.gc);
     for (const k in (q.kh||{})) set('kh_' + k, q.kh[k]);
     for (const k in (q.sk||{})) set('sk_' + k, q.sk[k]);
     box.innerHTML = ''; (q.items||[]).forEach(add); calc(); banner();
@@ -162,7 +163,7 @@
     const h = new Date(d); h.setDate(h.getDate() + 7);
     cur = null; f.reset(); box.innerHTML = '';
     f.so.value = 'BG-' + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
-    f.ngay.value = iso(d); f.hl.value = iso(h);
+    f.ngay.value = iso(d); f.hl.value = iso(h); f.nv.value = 'Phạm Trường Trinh – 0939 78 78 70';
     [0,1,2,3,4,6,7].forEach(i => add({ ten: PRE[i][0], dvt: PRE[i][1], sl: PRE[i][2], dg: PRE[i][3], gc: PRE[i][4] }));
     document.getElementById('out').hidden = true; calc(); banner();
   }

@@ -63,36 +63,45 @@ const DIEU_KHOAN = [
   'Bên thuê bảo quản thiết bị tại nơi diễn ra sự kiện từ lúc bàn giao đến khi thu hồi, giữ thiết bị khô ráo, không tự di chuyển, tháo dây hay rút điện. Thiết bị mất hoặc hư hỏng do bảo quản, hai bên phối hợp xử lý theo hợp đồng.'
 ];
 
+const LUU_Y = [
+  'Vui lòng kiểm tra kỹ thông tin sự kiện, thời gian setup – bàn giao – kết thúc trước khi xác nhận.',
+  'Giá thiết bị là tạm tính theo số khách; số lượng chính xác được chốt sau khảo sát địa điểm.',
+  'Kỹ thuật trực tại chỗ được khuyến nghị cho sự kiện quan trọng, có livestream.'
+];
 function renderQuote(q, el) {
   const t = totals(q);
-  const rows = q.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td>${esc(it.ten)}${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="c">${esc(it.dvt)}</td><td class="r">${esc(it.sl)}</td><td class="r">${it.dg ? vnd(it.dg) : '0 đ'}</td><td class="r">${vnd((+it.sl || 0) * (+it.dg || 0))}</td></tr>`).join('');
+  const rows = q.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td><b>${esc(it.ten)}</b>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} ${esc(it.dvt)}</td><td class="r">${vnd(+it.dg || 0)}</td><td class="c">10%</td><td class="r">${vnd((+it.sl || 0) * (+it.dg || 0))}</td></tr>`).join('');
   const kh = q.kh || {}, sk = q.sk || {};
   el.innerHTML = `
-  <header class="qh">
-    <div><b class="cty">${CTY.ten}</b><div>MST: ${CTY.mst}</div><div>${CTY.dc}</div><div>ĐT: ${CTY.dt} · ${CTY.email}</div></div>
-    <div class="qno"><div>Số: <b>${esc(q.so)}</b></div><div>Ngày: ${fdate(q.ngay)}</div><div>Hiệu lực đến: <b>${fdate(q.hl)}</b></div></div>
-  </header>
-  <h1>BÁO GIÁ DỊCH VỤ WIFI SỰ KIỆN</h1>
-  <section class="two">
-    <div><h3>Kính gửi</h3>
-      <p><b>${esc(kh.dv)}</b></p>
-      ${kh.mst ? `<p>MST: ${esc(kh.mst)}</p>` : ''}${kh.dc ? `<p>${esc(kh.dc)}</p>` : ''}
-      <p>Người liên hệ: ${esc(kh.ten)}${kh.sdt ? ' · ' + esc(kh.sdt) : ''}</p>${kh.email ? `<p>${esc(kh.email)}</p>` : ''}
+  <div class="brand"><span class="logo">ITECHCT</span><span class="tag">Wifi sự kiện · Cần Thơ</span></div>
+  <h1>BÁO GIÁ ${esc(q.so)}</h1>
+  <section class="two ft">
+    <div><div class="lbl">Từ</div>
+      <p><b>${CTY.ten}</b></p><p>${CTY.dc}</p><p>MST: ${CTY.mst}</p><p>Hotline: ${CTY.dt} · ${CTY.email}</p>
     </div>
-    <div><h3>Sự kiện</h3>
-      <p><b>${esc(sk.ten)}</b></p>${sk.dd ? `<p>Địa điểm: ${esc(sk.dd)}</p>` : ''}
-      ${sk.su ? `<p>Bắt đầu setup: ${fdt(sk.su)}</p>` : ''}${sk.bg ? `<p>Bàn giao: ${fdt(sk.bg)}</p>` : ''}${sk.kt ? `<p>Kết thúc – thu hồi: ${fdt(sk.kt)}</p>` : ''}
+    <div class="to"><div class="lbl">Đến</div>
+      <p><b>${esc(kh.dv)}</b></p>${kh.dc ? `<p>${esc(kh.dc)}</p>` : ''}${kh.mst ? `<p>MST: ${esc(kh.mst)}</p>` : ''}
+      ${kh.ten ? `<p>Người liên hệ: ${esc(kh.ten)}${kh.sdt ? ' · ' + esc(kh.sdt) : ''}</p>` : ''}${kh.email ? `<p>${esc(kh.email)}</p>` : ''}
     </div>
   </section>
-  <table class="qt"><thead><tr><th>STT</th><th>Hạng mục</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+  <dl class="meta">
+    <div><dt>Ngày báo giá</dt><dd>${fdate(q.ngay)}</dd></div>
+    <div><dt>Ngày hết hạn</dt><dd>${fdate(q.hl)}</dd></div>
+    <div><dt>Tham khảo</dt><dd>${esc(sk.ten)}</dd></div>
+    <div><dt>Người phụ trách</dt><dd>${esc(q.nv || CTY.dd)}</dd></div>
+  </dl>
+  ${(sk.dd || sk.su || sk.bg || sk.kt) ? `<div class="ev">${sk.dd ? `<span><b>Địa điểm:</b> ${esc(sk.dd)}</span>` : ''}${sk.su ? `<span><b>Setup:</b> ${fdt(sk.su)}</span>` : ''}${sk.bg ? `<span><b>Bàn giao:</b> ${fdt(sk.bg)}</span>` : ''}${sk.kt ? `<span><b>Kết thúc – thu hồi:</b> ${fdt(sk.kt)}</span>` : ''}</div>` : ''}
+  <table class="qt"><thead><tr><th>#</th><th>Các mục</th><th>SL</th><th>Đơn giá</th><th>Thuế</th><th>Thành tiền</th></tr></thead>
   <tbody>${rows}</tbody>
   <tfoot>
-    <tr><td colspan="5" class="r">Cộng tiền dịch vụ</td><td class="r">${vnd(t.sub)}</td></tr>
-    <tr><td colspan="5" class="r">Thuế GTGT ${+q.vat || 0}%</td><td class="r">${vnd(t.vat)}</td></tr>
-    <tr class="tt"><td colspan="5" class="r">TỔNG CỘNG</td><td class="r">${vnd(t.total)}</td></tr>
+    <tr><td colspan="5" class="r">Chưa qua thuế</td><td class="r">${vnd(t.sub)}</td></tr>
+    <tr><td colspan="5" class="r">VAT (10%)</td><td class="r">${vnd(t.vat)}</td></tr>
+    <tr class="tt"><td colspan="5" class="r">Thành tiền</td><td class="r">${vnd(t.total)}</td></tr>
   </tfoot></table>
   <p class="chu">Bằng chữ: <i>${docSo(t.total)}.</i></p>
-  ${q.gc ? `<p class="note">Ghi chú: ${esc(q.gc)}</p>` : ''}
+  ${q.gc ? `<h3>Ghi chú</h3><p class="note">${esc(q.gc)}</p>` : ''}
+  <h3>Quý khách xin lưu ý</h3>
+  <ul class="dk">${LUU_Y.map(d => `<li>${d}</li>`).join('')}</ul>
   <h3>Điều khoản</h3>
   <ol class="dk">${DIEU_KHOAN.map(d => `<li>${d}</li>`).join('')}<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li></ol>
   <div class="sign"><div><b>ĐẠI DIỆN ITECHCT</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="who"><b>${CTY.dd}</b></div></div>

@@ -9,6 +9,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="topbar noprint" id="tb" hidden><span class="st" id="st">Chờ xác nhận</span><span class="sp"></span><a class="btn" href="#cf" id="tb-ok">Chấp nhận &amp; ký</a><button class="btn ghost" type="button" onclick="window.print()">Tải xuống PDF</button></div>
   <div id="err" class="box noprint" hidden><h2>Không mở được báo giá</h2><p>Đường link không đầy đủ. Vui lòng liên hệ ITECHCT: <a href="tel:0939787870">0939 78 78 70</a>.</p></div>
   <article class="paper" id="q"></article>
 
@@ -49,11 +50,13 @@
   renderQuote(q, qel);
   if (ver > 1) { const n = document.createElement('p'); n.className = 'note'; n.style.textAlign = 'center'; n.textContent = 'Bản cập nhật lần ' + ver; qel.querySelector('h1').after(n); }
   document.getElementById('acts').hidden = false;
+  document.getElementById('tb').hidden = false;
+  const setSt = (txt, cls) => { const s = document.getElementById('st'); s.textContent = txt; s.className = 'st ' + (cls || ''); };
   const f = document.getElementById('cf'); f.hidden = false;
   if (q.kh && q.kh.email) f.email.value = q.kh.email;
   if (q.kh && q.kh.ten) f.ten.value = q.kh.ten;
   const today = new Date().toISOString().slice(0,10);
-  if (q.hl && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; }
+  if (q.hl && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; setSt('Hết hạn', 'ex'); document.getElementById('tb-ok').hidden = true; }
   const key = 'bg-ok-' + (id ? id + '-v' + ver : q.so);
   const showDone = (name, img, at, cvv) => {
     if (cvv) document.getElementById('sig-cv').textContent = cvv.toUpperCase();
@@ -63,7 +66,8 @@
   const doneMsg = at => '<h2>Đã xác nhận</h2><p class="ok">Báo giá ' + esc(q.so) + (ver > 1 ? ' (bản ' + ver + ')' : '') + ' đã được ký xác nhận lúc ' + esc(at) + '. ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p><div class="acts"><button class="btn ghost" type="button" onclick="window.print()">In / Lưu PDF bản đã ký</button></div>';
   let local = null; try { local = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e) {}
   const done = signed || local;
-  if (done) { showDone(done.ten, done.sig, done.at, done.cv); f.innerHTML = doneMsg(done.at); return; }
+  if (done) { showDone(done.ten, done.sig, done.at, done.cv); f.innerHTML = doneMsg(done.at); setSt('Đã chấp nhận', 'ok'); document.getElementById('tb-ok').hidden = true; return; }
+  if (cver && cver < ver) setSt('Cập nhật – chờ ký lại');
   if (cver && cver < ver) { const n = document.createElement('p'); n.className = 'note'; n.innerHTML = '<b>Báo giá đã được ITECHCT cập nhật</b> sau lần ký trước (bản ' + cver + '). Quý khách vui lòng xem lại và ký xác nhận bản ' + ver + '.'; f.prepend(n); }
 
   // chữ ký
@@ -91,7 +95,7 @@
     try {
       await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body });
       try { localStorage.setItem(key, JSON.stringify({ ten, sig, at, cv: cvv })); } catch(e) {}
-      showDone(ten, sig, at, cvv);
+      showDone(ten, sig, at, cvv); setSt('Đã chấp nhận', 'ok'); document.getElementById('tb-ok').hidden = true;
       f.innerHTML = doneMsg(at) + (email ? '<p class="gc">Bản xác nhận đã gửi tới ' + esc(email) + '.</p>' : '');
     } catch (err) {
       btn.disabled = false; msg.className = 'msg err'; msg.textContent = 'Chưa gửi được. Vui lòng thử lại hoặc gọi 0939 78 78 70.';
