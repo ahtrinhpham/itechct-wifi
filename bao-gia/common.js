@@ -8,7 +8,7 @@ const CTY = {
   email: 'itechct@gmail.com',
   web: 'itechct-wifi.pages.dev',
   dd: 'Phạm Trường Trinh', cv: 'Giám đốc',
-  bank: { ten: 'Vietcombank – CN Cần Thơ (Trụ sở)', bin: 'VCB', stk: '0111000331679', chu: 'CTY TNHH CONG NGHE ITECHCT' }
+  bank: { ten: 'Vietcombank – CN Cần Thơ (Trụ sở)', bin: '970436', stk: '0111000331679', chu: 'CTY TNHH CONG NGHE ITECHCT' }
 };
 
 function b64e(obj) {
@@ -69,14 +69,27 @@ const LUU_Y = [
   'Giá thiết bị là tạm tính theo số khách; số lượng chính xác được chốt sau khảo sát địa điểm.',
   'Kỹ thuật trực tại chỗ được khuyến nghị cho sự kiện quan trọng, có livestream.'
 ];
+/* Mã VietQR (chuẩn EMVCo/NAPAS) tạo ngay trên trang, không phụ thuộc dịch vụ ngoài */
+function tlv(id, v) { v = String(v); return id + String(v.length).padStart(2, '0') + v; }
+function crc16(str) { let c = 0xFFFF; for (let i = 0; i < str.length; i++) { c ^= str.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
+function vietqr(bin, stk, amount, info) {
+  const acc = tlv('00', 'A000000727') + tlv('01', tlv('00', bin) + tlv('01', stk)) + tlv('02', 'QRIBFTTA');
+  let s = tlv('00', '01') + tlv('01', amount ? '12' : '11') + tlv('38', acc) + tlv('53', '704') + (amount ? tlv('54', String(amount)) : '') + tlv('58', 'VN') + (info ? tlv('62', tlv('08', info)) : '') + '6304';
+  return s + crc16(s);
+}
 function bankBlock(q, t) {
-  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (q.so + ' COC').replace(/[^A-Za-z0-9 -]/g, '');
-  const qr = 'https://img.vietqr.io/image/' + b.bin + '-' + b.stk + '-compact2.png?amount=' + coc + '&addInfo=' + encodeURIComponent(nd) + '&accountName=' + encodeURIComponent(b.chu);
+  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (q.so + ' COC').replace(/[^A-Za-z0-9 -]/g, '').slice(0, 25);
+  setTimeout(() => drawQR(vietqr(b.bin, b.stk, coc, nd)), 0);
   return `<div class="bank"><div><h3 style="margin-top:0">Thông tin chuyển khoản</h3>
     <p>Ngân hàng: <b>${b.ten}</b></p><p>Số tài khoản: <b class="stk">${b.stk}</b></p><p>Chủ tài khoản: <b>${b.chu}</b></p>
     <p>Đặt cọc 50%: <b>${vnd(coc)}</b></p><p>Nội dung: <b>${esc(nd)}</b></p>
-    <p class="gc">Quét mã QR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p></div>
-    <img class="qr" src="${qr}" alt="Mã QR chuyển khoản đặt cọc ${esc(q.so)}" crossorigin="anonymous"></div>`;
+    <p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p></div>
+    <div class="qrbox"><img class="qr" id="qrimg" alt="Mã VietQR chuyển khoản đặt cọc ${esc(q.so)}"><div class="gc" style="text-align:center">VietQR · Napas 247</div></div></div>`;
+}
+function drawQR(text) {
+  const go = () => { const qr = qrcode(0, 'M'); qr.addData(text); qr.make(); const img = document.getElementById('qrimg'); if (img) img.src = qr.createDataURL(6, 2); };
+  if (window.qrcode) return go();
+  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = go; document.head.appendChild(s);
 }
 function renderQuote(q, el) {
   const t = totals(q);
