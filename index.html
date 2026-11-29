@@ -446,33 +446,23 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 
 <script>
 {
-  // Form gửi qua FormSubmit (POST thường, mã ẩn email), xong quay lại trang với ?sent=1
-  const TO = 'itechct@gmail.com';
-  const f = document.getElementById('quote'), msg = document.getElementById('msg');
-  const LBL = {ten:'Tên / đơn vị', sdt:'Số điện thoại', ngay:'Ngày sự kiện', diadiem:'Địa điểm', setup:'Bắt đầu setup', bangiao:'Bàn giao', ketthuc:'Kết thúc – thu hồi thiết bị', sokhach:'Số khách', dientich:'Diện tích (m²)', livestream:'Livestream', ip:'Loại IP', ghichu:'Ghi chú'};
-  const fmt = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? v.slice(11)+' ngày '+v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4) : v;
-  const btn = document.getElementById('sendBtn');
-  const openMail = (lines) => {
-    const subject = 'Yêu cầu báo giá wifi sự kiện - ' + f.ten.value;
-    location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
-    msg.style.color = '#7EE2A8';
-    msg.textContent = 'Ứng dụng mail đã mở sẵn nội dung — bấm Gửi. Cần nhanh: gọi 0939 78 78 70.';
-  };
-  if (new URLSearchParams(location.search).get('sent') === '1') {
-    msg.style.color = '#7EE2A8'; msg.textContent = 'Đã gửi yêu cầu. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.';
-  }
-  f.addEventListener('submit', (e) => {
+  // Form gửi về Google Apps Script -> lưu Google Sheet + gửi mail itechct@gmail.com
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw4Ub-2l_p1Bvj1JLMNX4j3lMG1RQC6d8ABe40up3jWEy7KK3v2W_7R-flgW7uVtYiQCg/exec';
+  const f = document.getElementById('quote'), msg = document.getElementById('msg'), btn = document.getElementById('sendBtn');
+  const ok = (t) => { msg.style.color = '#7EE2A8'; msg.textContent = t; };
+  f.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (f.website.value) return;
-    const data = {_subject: 'Yêu cầu báo giá wifi sự kiện - ' + f.ten.value, _template: 'table', _captcha: 'false',
-                  _next: location.origin + '/?sent=1#lien-he'};
-    for (const [k, v] of new FormData(f)) if (LBL[k] && v) data[LBL[k]] = fmt(v);
-    const post = document.createElement('form');
-    post.method = 'POST'; post.action = 'https://formsubmit.co/2994dec6aea1f1438d94a7d1db65fcae'; post.style.display = 'none';
-    for (const [k, v] of Object.entries(data)) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; post.appendChild(i); }
-    document.body.appendChild(post);
     btn.disabled = true; msg.style.color = '#C8D4E6'; msg.textContent = 'Đang gửi...';
-    post.submit();
+    try {
+      await fetch(ENDPOINT, {method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(f))});
+      ok('Đã gửi yêu cầu. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.');
+      f.reset();
+    } catch (err) {
+      msg.style.color = '#FFB4A8';
+      msg.textContent = 'Chưa gửi được. Vui lòng gọi 0939 78 78 70.';
+    }
+    btn.disabled = false;
   });
 }
 </script>
