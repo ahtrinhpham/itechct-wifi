@@ -182,7 +182,7 @@ details summary{cursor:pointer}
     const d = document.createElement('div'); d.className = 'it';
     d.innerHTML = '<div class="nm"><input class="ten" placeholder="Tên hạng mục" value="' + esc(it.ten||'') + '"><input class="gc" placeholder="Ghi chú (tuỳ chọn)" value="' + esc(it.gc||'') + '"></div>'
       + '<label class="f"><span>ĐVT</span><input class="dvt" placeholder="ĐVT" value="' + esc(it.dvt||'') + '"></label><label class="f"><span>Số lượng</span><input class="sl" type="number" step="any" min="0" placeholder="SL" value="' + (it.sl ?? 1) + '"></label>'
-      + '<label class="f dgw"><span>Đơn giá</span><input class="dg" type="number" step="1000" min="0" placeholder="Đơn giá" value="' + (it.dg ?? 0) + '"></label><div class="lt"></div><button type="button" class="x" title="Xoá dòng">×</button>';
+      + '<label class="f dgw"><span>Đơn giá</span><input class="dg" type="number" step="any" min="0" placeholder="Đơn giá" value="' + (it.dg ?? 0) + '"></label><div class="lt"></div><button type="button" class="x" title="Xoá dòng">×</button>';
     d.querySelector('.x').onclick = () => { d.remove(); calc(); };
     d.addEventListener('input', calc);
     box.appendChild(d);
