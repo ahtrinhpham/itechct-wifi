@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lập báo giá – ITECHCT (nội bộ)</title>
+<link rel="stylesheet" href="/bao-gia/quote.css">
+<style>
+.it{display:grid;grid-template-columns:minmax(0,3fr) 70px 70px 120px 34px;gap:6px;margin-bottom:6px;align-items:start}
+.it input{padding:7px 8px;font-size:14px}
+.it .x{background:#fff;border:1.5px solid var(--rule);border-radius:5px;cursor:pointer;height:36px;color:#B3261E;font-weight:700}
+.hd{font-size:12.5px;color:var(--muted);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.presets button{background:#EEF3FB;border:1px solid var(--rule);border-radius:99px;padding:5px 10px;font:13px Roboto,Arial,sans-serif;cursor:pointer;color:var(--ink)}
+.sum{font-size:17px;color:var(--ink);font-weight:700;margin-top:8px}
+#link{font-size:12.5px;word-break:break-all;background:#F3F7FE;padding:10px;border-radius:6px}
+@media(max-width:620px){.it{grid-template-columns:1fr 60px 60px;}.it .dg{grid-column:1/3}.it .x{grid-column:3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box">
+    <h2>Lập báo giá online (nội bộ ITECHCT)</h2>
+    <p style="margin:0;color:var(--muted)">Điền thông tin, bấm <b>Tạo link</b> rồi gửi link qua Zalo. Khách mở link xem báo giá, ký và xác nhận online; ITECHCT và khách đều nhận email xác nhận.</p>
+  </div>
+
+  <form id="f">
+    <div class="box">
+      <h2>Thông tin báo giá</h2>
+      <div class="row3">
+        <label>Số báo giá<input name="so" required></label>
+        <label>Ngày lập<input name="ngay" type="date" required></label>
+        <label>Hiệu lực đến<input name="hl" type="date" required></label>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Khách hàng</h2>
+      <label>Tên đơn vị *<input name="kh_dv" required></label>
+      <div class="row2">
+        <label>Người liên hệ<input name="kh_ten"></label>
+        <label>Số điện thoại<input name="kh_sdt" type="tel"></label>
+      </div>
+      <div class="row2">
+        <label>Email khách (nhận bản xác nhận)<input name="kh_email" type="email"></label>
+        <label>Mã số thuế<input name="kh_mst"></label>
+      </div>
+      <label>Địa chỉ<input name="kh_dc"></label>
+    </div>
+    <div class="box">
+      <h2>Sự kiện</h2>
+      <div class="row2">
+        <label>Tên sự kiện *<input name="sk_ten" required></label>
+        <label>Địa điểm<input name="sk_dd"></label>
+      </div>
+      <div class="row3">
+        <label>Bắt đầu setup<input name="sk_su" type="datetime-local"></label>
+        <label>Bàn giao<input name="sk_bg" type="datetime-local"></label>
+        <label>Kết thúc – thu hồi<input name="sk_kt" type="datetime-local"></label>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Hạng mục</h2>
+      <div class="presets" id="pre"></div>
+      <div class="it hd"><span>Hạng mục / ghi chú</span><span>ĐVT</span><span>SL</span><span>Đơn giá</span><span></span></div>
+      <div id="items"></div>
+      <div class="row2" style="margin-top:10px">
+        <label>Thuế GTGT (%)<select name="vat"><option>8</option><option>10</option><option>0</option></select></label>
+        <div class="sum" id="sum"></div>
+      </div>
+      <label>Ghi chú thêm trên báo giá<textarea name="gc" rows="2"></textarea></label>
+    </div>
+    <div class="box">
+      <div class="acts" style="margin-top:0">
+        <button class="btn" type="submit">Tạo link</button>
+        <button class="btn ghost" type="button" id="new">Báo giá mới</button>
+      </div>
+      <div id="out" hidden style="margin-top:14px">
+        <p id="link"></p>
+        <div class="acts"><button class="btn" type="button" id="copy">Sao chép link</button><a class="btn ghost" id="view" target="_blank" rel="noopener">Xem như khách</a></div>
+        <p class="msg ok" id="cmsg"></p>
+      </div>
+    </div>
+  </form>
+</div>
+<script src="/bao-gia/common.js"></script>
+<script>
+(function(){
+  const f = document.getElementById('f'), box = document.getElementById('items');
+  // Mẫu hạng mục (giá bán ITECHCT, chỉnh lại khi cần)
+  const PRE = [
+    ['Đường truyền cáp quang riêng – gói …', 'ngày', 1, 0, 'Cước theo gói, tính số ngày sự kiện + 1 ngày bàn giao'],
+    ['Phí lắp đặt đường truyền', 'lần', 1, 300000, ''],
+    ['Bộ phát wifi Aruba (40 người/bộ)', 'bộ×ngày', 1, 300000, ''],
+    ['Switch PoE Cisco/Aruba', 'cái×ngày', 1, 300000, ''],
+    ['Router MikroTik', 'cái×ngày', 1, 1000000, ''],
+    ['Router DrayTek', 'cái×ngày', 1, 300000, ''],
+    ['Dự phòng 5G tự động', 'gói', 1, 0, 'ITECHCT hỗ trợ miễn phí'],
+    ['Kỹ thuật trực tại chỗ', 'người×ngày', 1, 1000000, ''],
+    ['Hỗ trợ từ xa (lắp đặt + thu hồi)', 'công', 2, 1000000, '']
+  ];
+  const pre = document.getElementById('pre');
+  PRE.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + p[0].replace(' – gói …',''); b.onclick = () => { add({ ten: p[0], dvt: p[1], sl: p[2], dg: p[3], gc: p[4] }); calc(); }; pre.appendChild(b); });
+
+  function add(it) {
+    const d = document.createElement('div'); d.className = 'it';
+    d.innerHTML = '<div><input class="ten" placeholder="Hạng mục" value="' + esc(it.ten||'') + '"><input class="gc" placeholder="Ghi chú (tuỳ chọn)" style="margin-top:4px;font-size:12.5px" value="' + esc(it.gc||'') + '"></div>'
+      + '<input class="dvt" value="' + esc(it.dvt||'') + '"><input class="sl" type="number" step="any" min="0" value="' + (it.sl ?? 1) + '">'
+      + '<input class="dg" type="number" step="1000" min="0" value="' + (it.dg ?? 0) + '"><button type="button" class="x" title="Xoá">×</button>';
+    d.querySelector('.x').onclick = () => { d.remove(); calc(); };
+    d.addEventListener('input', calc);
+    box.appendChild(d);
+  }
+  function read() {
+    const v = n => f[n].value.trim();
+    return {
+      so: v('so'), ngay: v('ngay'), hl: v('hl'), vat: +v('vat'), gc: v('gc'),
+      kh: { dv: v('kh_dv'), ten: v('kh_ten'), sdt: v('kh_sdt'), email: v('kh_email'), mst: v('kh_mst'), dc: v('kh_dc') },
+      sk: { ten: v('sk_ten'), dd: v('sk_dd'), su: v('sk_su'), bg: v('sk_bg'), kt: v('sk_kt') },
+      items: [...box.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dvt: d.querySelector('.dvt').value.trim(), sl: +d.querySelector('.sl').value || 0, dg: +d.querySelector('.dg').value || 0 })).filter(i => i.ten)
+    };
+  }
+  function calc() {
+    const q = read(), t = totals(q);
+    document.getElementById('sum').innerHTML = 'Tổng: ' + vnd(t.total) + '<div style="font-size:13px;font-weight:400;color:var(--muted)">Trước thuế ' + vnd(t.sub) + ' · VAT ' + vnd(t.vat) + '</div>';
+    try { localStorage.setItem('bg-draft', JSON.stringify(q)); } catch(e) {}
+  }
+  function fill(q) {
+    const set = (n, v) => { if (f[n] && v != null) f[n].value = v; };
+    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('vat', q.vat); set('gc', q.gc);
+    for (const k in (q.kh||{})) set('kh_' + k, q.kh[k]);
+    for (const k in (q.sk||{})) set('sk_' + k, q.sk[k]);
+    box.innerHTML = ''; (q.items||[]).forEach(add); calc();
+  }
+  function fresh() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const iso = x => x.getFullYear() + '-' + p(x.getMonth()+1) + '-' + p(x.getDate());
+    const h = new Date(d); h.setDate(h.getDate() + 7);
+    f.reset(); box.innerHTML = '';
+    f.so.value = 'BG-' + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+    f.ngay.value = iso(d); f.hl.value = iso(h);
+    [0,1,2,3,4,6,7].forEach(i => add({ ten: PRE[i][0], dvt: PRE[i][1], sl: PRE[i][2], dg: PRE[i][3], gc: PRE[i][4] }));
+    document.getElementById('out').hidden = true; calc();
+  }
+  let draft = null; try { draft = JSON.parse(localStorage.getItem('bg-draft') || 'null'); } catch(e) {}
+  draft && draft.items ? fill(draft) : fresh();
+  document.getElementById('new').onclick = () => { if (confirm('Xoá nội dung đang soạn và lập báo giá mới?')) fresh(); };
+  f.addEventListener('input', calc);
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = read();
+    if (!q.items.length) { alert('Chưa có hạng mục nào.'); return; }
+    const url = location.origin + '/bao-gia/?q=' + b64e(q);
+    document.getElementById('link').textContent = url;
+    document.getElementById('view').href = url;
+    document.getElementById('out').hidden = false;
+    document.getElementById('cmsg').textContent = '';
+  });
+  document.getElementById('copy').onclick = async () => {
+    const t = document.getElementById('link').textContent;
+    try { await navigator.clipboard.writeText(t); document.getElementById('cmsg').textContent = 'Đã sao chép — dán vào Zalo gửi khách.'; }
+    catch(e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('link')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.getElementById('cmsg').textContent = 'Bấm Ctrl+C để sao chép.'; }
+  };
+})();
+</script>
+</body>
+</html>

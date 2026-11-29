@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /bao-gia/
 Sitemap: https://itechct-wifi.pages.dev/sitemap.xml

@@ -31,6 +31,7 @@ function fmt_(v) {
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.website) return ContentService.createTextOutput('ok'); // bẫy spam
+  if (p.action === 'confirm') return confirm_(p);
   const t = getSheet_();
   const vals = FIELDS.map(k => fmt_(String(p[k] || '').slice(0, 1000)));
   const row = [new Date()].concat(vals);
@@ -45,4 +46,50 @@ function doPost(e) {
 function setup() {
   const t = getSheet_();
   MailApp.sendEmail(NOTIFY_EMAIL, 'ITECHCT form báo giá đã kết nối', 'Sheet: ' + t.ss.getUrl());
+}
+
+/* ===== Xác nhận báo giá online ===== */
+function b64d_(s) {
+  s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return JSON.parse(Utilities.newBlob(Utilities.base64Decode(s)).getDataAsString('UTF-8'));
+}
+function vnd_(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'; }
+function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function confirm_(p) {
+  let q;
+  try { q = b64d_(p.q); } catch (err) { return ContentService.createTextOutput('bad'); }
+  const ss = getSheet_().ss;
+  let sh = ss.getSheetByName('XacNhanBaoGia');
+  if (!sh) { sh = ss.insertSheet('XacNhanBaoGia'); sh.appendRow(['Thời gian', 'Số báo giá', 'Khách hàng', 'Sự kiện', 'Tổng (đ)', 'Người ký', 'Chức vụ', 'Email', 'Link báo giá']); sh.setFrozenRows(1); }
+  let sub = 0; (q.items || []).forEach(function (it) { sub += (+it.sl || 0) * (+it.dg || 0); });
+  const vat = Math.round(sub * (+q.vat || 0) / 100), total = sub + vat;
+  const link = 'https://itechct-wifi.pages.dev/bao-gia/?q=' + p.q;
+  sh.appendRow([new Date(), q.so, (q.kh || {}).dv, (q.sk || {}).ten, total, p.ten, p.cv, p.email, link]);
+
+  const rows = (q.items || []).map(function (it, i) {
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc_(it.ten) + '</td><td style="text-align:right">' + esc_(it.sl) + ' ' + esc_(it.dvt) + '</td><td style="text-align:right">' + vnd_(it.dg) + '</td><td style="text-align:right">' + vnd_((+it.sl || 0) * (+it.dg || 0)) + '</td></tr>';
+  }).join('');
+  const html = '<div style="font-family:Arial,sans-serif;color:#0D2240">'
+    + '<h2 style="margin:0 0 8px">Xác nhận báo giá ' + esc_(q.so) + '</h2>'
+    + '<p><b>' + esc_((q.kh || {}).dv) + '</b> đã ký xác nhận báo giá dịch vụ wifi sự kiện của CÔNG TY TNHH CÔNG NGHỆ ITECHCT.</p>'
+    + '<p>Sự kiện: <b>' + esc_((q.sk || {}).ten) + '</b>' + ((q.sk || {}).dd ? ' – ' + esc_(q.sk.dd) : '') + '</p>'
+    + '<table cellpadding="6" style="border-collapse:collapse;font-size:14px" border="1"><tr style="background:#0D2240;color:#fff"><th>STT</th><th>Hạng mục</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>' + rows
+    + '<tr><td colspan="4" style="text-align:right">Cộng</td><td style="text-align:right">' + vnd_(sub) + '</td></tr>'
+    + '<tr><td colspan="4" style="text-align:right">VAT ' + (+q.vat || 0) + '%</td><td style="text-align:right">' + vnd_(vat) + '</td></tr>'
+    + '<tr><td colspan="4" style="text-align:right"><b>TỔNG CỘNG</b></td><td style="text-align:right"><b>' + vnd_(total) + '</b></td></tr></table>'
+    + '<p>Người xác nhận: <b>' + esc_(p.ten) + '</b>' + (p.cv ? ' – ' + esc_(p.cv) : '') + '<br>Thời gian: ' + esc_(p.at) + '</p>'
+    + '<p>Chữ ký:<br><img src="cid:sig" style="max-width:260px;border:1px solid #C3D3EA"></p>'
+    + '<p><a href="' + link + '">Xem lại báo giá</a></p>'
+    + '<p style="color:#5A6A82;font-size:13px">Bước tiếp theo: đặt cọc 50% theo điều khoản báo giá. Liên hệ ITECHCT: 0939 78 78 70 – itechct@gmail.com</p></div>';
+  let blob = null;
+  try { blob = Utilities.newBlob(Utilities.base64Decode(String(p.sig).split(',')[1]), 'image/png', 'chu-ky.png'); } catch (err) {}
+  const opt = { htmlBody: html, name: 'ITECHCT', inlineImages: blob ? { sig: blob } : {} };
+  MailApp.sendEmail(NOTIFY_EMAIL, '[ĐÃ XÁC NHẬN] Báo giá ' + q.so + ' – ' + ((q.kh || {}).dv || ''), 'Khách đã xác nhận báo giá ' + q.so, opt);
+  const to = String(p.email || '').trim();
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
+    MailApp.sendEmail(to, 'Xác nhận báo giá ' + q.so + ' – ITECHCT', 'Quý khách đã xác nhận báo giá ' + q.so, { htmlBody: html, name: 'ITECHCT', replyTo: NOTIFY_EMAIL, inlineImages: blob ? { sig: blob } : {} });
+  }
+  return ContentService.createTextOutput('ok');
 }

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Báo giá dịch vụ wifi sự kiện – ITECHCT</title>
+<link rel="stylesheet" href="/bao-gia/quote.css">
+</head>
+<body>
+<div class="wrap">
+  <div id="err" class="box noprint" hidden><h2>Không mở được báo giá</h2><p>Đường link không đầy đủ. Vui lòng liên hệ ITECHCT: <a href="tel:0939787870">0939 78 78 70</a>.</p></div>
+  <article class="paper" id="q"></article>
+
+  <div class="box noprint" id="acts" hidden>
+    <div class="acts">
+      <button class="btn ghost" type="button" onclick="window.print()">In / Lưu PDF</button>
+      <a class="btn ghost" href="tel:0939787870">Gọi ITECHCT 0939 78 78 70</a>
+    </div>
+  </div>
+
+  <form class="box noprint" id="cf" hidden>
+    <h2>Xác nhận báo giá</h2>
+    <p id="expired" class="err" hidden>Báo giá đã hết hiệu lực. Vui lòng liên hệ ITECHCT để cập nhật.</p>
+    <div class="row2">
+      <label>Họ tên người xác nhận *<input name="ten" required></label>
+      <label>Chức vụ<input name="cv" placeholder="VD: Trưởng ban tổ chức"></label>
+    </div>
+    <label>Email nhận bản xác nhận<input name="email" type="email" placeholder="email@congty.com"></label>
+    <label>Chữ ký *<canvas id="pad"></canvas></label>
+    <div class="acts" style="margin-top:0"><button class="btn ghost" type="button" id="clr">Ký lại</button></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" name="dy" required> Tôi đồng ý với nội dung báo giá và các điều khoản trên.</label>
+    <button class="btn" id="go">Ký và xác nhận</button>
+    <p class="msg" id="msg"></p>
+  </form>
+</div>
+<script src="/bao-gia/common.js"></script>
+<script>
+(function(){
+  const raw = new URLSearchParams(location.search).get('q');
+  let q; try { q = b64d(raw); } catch(e) { q = null; }
+  if (!q || !q.items) { document.getElementById('err').hidden = false; document.getElementById('q').hidden = true; return; }
+  document.title = 'Báo giá ' + q.so + ' – ITECHCT';
+  renderQuote(q, document.getElementById('q'));
+  document.getElementById('acts').hidden = false;
+  const f = document.getElementById('cf'); f.hidden = false;
+  if (q.kh && q.kh.email) f.email.value = q.kh.email;
+  if (q.kh && q.kh.ten) f.ten.value = q.kh.ten;
+  const today = new Date().toISOString().slice(0,10);
+  if (q.hl && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; }
+  const key = 'bg-ok-' + q.so;
+  const showDone = (name, img, at) => {
+    const s = document.getElementById('sig-slot');
+    s.innerHTML = (img ? '<img src="' + img + '" alt="Chữ ký">' : '') + esc(name) + '<br><span class="badge">Đã xác nhận ' + esc(at) + '</span>';
+  };
+  try { const d = JSON.parse(localStorage.getItem(key) || 'null'); if (d) { showDone(d.ten, d.sig, d.at); f.innerHTML = '<h2>Đã xác nhận</h2><p class="ok">Báo giá này đã được ký xác nhận lúc ' + esc(d.at) + '. ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p>'; return; } } catch(e) {}
+
+  // chữ ký
+  const cv = document.getElementById('pad'), ctx = cv.getContext('2d'); let drawing = false, signed = false;
+  const fit = () => { const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.scale(dpr, dpr); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0D2240'; };
+  fit();
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener('pointerdown', e => { drawing = true; signed = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pos(e)); });
+  cv.addEventListener('pointermove', e => { if (!drawing) return; ctx.lineTo(...pos(e)); ctx.stroke(); });
+  ['pointerup','pointercancel'].forEach(ev => cv.addEventListener(ev, () => drawing = false));
+  document.getElementById('clr').onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); signed = false; };
+
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = document.getElementById('msg');
+    if (!signed) { msg.className = 'msg err'; msg.textContent = 'Vui lòng ký tên vào ô chữ ký.'; return; }
+    const btn = document.getElementById('go'); btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Đang gửi xác nhận...';
+    // thu nhỏ chữ ký
+    const s = document.createElement('canvas'); s.width = 440; s.height = Math.round(440 * cv.height / cv.width);
+    s.getContext('2d').drawImage(cv, 0, 0, s.width, s.height);
+    const sig = s.toDataURL('image/png');
+    const at = new Date().toLocaleString('vi-VN');
+    const t = totals(q);
+    const body = new URLSearchParams({ action: 'confirm', so: q.so, q: raw, ten: f.ten.value, cv: f.cv.value, email: f.email.value, sig, at, total: String(t.total) });
+    try {
+      await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body });
+      try { localStorage.setItem(key, JSON.stringify({ ten: f.ten.value, sig, at })); } catch(e) {}
+      showDone(f.ten.value, sig, at);
+      f.innerHTML = '<h2>Đã xác nhận</h2><p class="ok">Cảm ơn quý khách. Báo giá ' + esc(q.so) + ' đã được ký xác nhận lúc ' + esc(at) + '. ' + (f.email.value ? 'Bản xác nhận được gửi tới ' + esc(f.email.value) + '. ' : '') + 'ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p><div class="acts"><button class="btn ghost" type="button" onclick="window.print()">In / Lưu PDF bản đã ký</button></div>';
+    } catch (err) {
+      btn.disabled = false; msg.className = 'msg err'; msg.textContent = 'Chưa gửi được. Vui lòng thử lại hoặc gọi 0939 78 78 70.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
