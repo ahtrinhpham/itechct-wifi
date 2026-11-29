@@ -630,12 +630,12 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 {
   const N=document.getElementById('c-n'),D=document.getElementById('c-d');
   const L=document.getElementById('c-l'),NL=document.getElementById('c-nl'),W=document.getElementById('c-warn');
-  const ALL=[[80,'80 Mbps · IP động',70400],[120,'120 Mbps · IP động',83600],[300,'300 Mbps · IP tĩnh',110000],[500,'500 Mbps · IP tĩnh',352000],[800,'800 Mbps · IP tĩnh',1100000],[1000,'1000 Mbps · IP tĩnh',1760000],[500,'500 Mbps · quốc tế 32 Mbps',1980000],[1000,'1000 Mbps · quốc tế 80 Mbps',5500000]];
+  const ALL=[[80,'80 Mbps · IP động',75000],[120,'120 Mbps · IP động',85000],[300,'300 Mbps · IP tĩnh',110000],[500,'500 Mbps · IP tĩnh',360000],[800,'800 Mbps · IP tĩnh',1100000],[1000,'1000 Mbps · IP tĩnh',1760000],[500,'500 Mbps · quốc tế 32 Mbps',1980000],[1000,'1000 Mbps · quốc tế 80 Mbps',5500000]];
   const T=document.getElementById('c-total'),V=document.getElementById('c-vat'),C=document.getElementById('c-cfg');
   const f=v=>Math.round(v).toLocaleString('vi-VN')+' đ';
   const AP=300000,SW8=300000,SW24=300000,RT_S=300000,RT_L=1000000,G5=0,TECH=1000000,INSTALL=300000;
   // [số khách tối đa, tên, giá/ngày]
-  const LINES=[[200,'300 Mbps',110000],[400,'500 Mbps',352000],[700,'800 Mbps',1100000],[1000,'1000 Mbps',1760000]];
+  const LINES=[[200,'300 Mbps',110000],[400,'500 Mbps',360000],[700,'800 Mbps',1100000],[1000,'1000 Mbps',1760000]];
   const INTL=[[300,'500 Mbps / quốc tế 32 Mbps',1980000],[1000,'1000 Mbps / quốc tế 80 Mbps',5500000]];
   function calc(){
     const n=Math.max(1,Math.min(5000,parseInt(N.value)||0)), d=Math.max(1,Math.min(30,parseInt(D.value)||1));

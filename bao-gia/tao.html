@@ -165,7 +165,7 @@ details summary{cursor:pointer}
   const f = document.getElementById('f'), box = document.getElementById('items');
   // Mẫu hạng mục (giá bán ITECHCT, chỉnh lại khi cần)
   const PRE = [
-    ['Đường truyền cáp quang riêng – 80 Mbps · IP động', 'ngày', 2, 70400, 'Tính số ngày sự kiện + 1 ngày bàn giao'],
+    ['Đường truyền cáp quang riêng – 80 Mbps · IP động', 'ngày', 2, 75000, 'Tính số ngày sự kiện + 1 ngày bàn giao'],
     ['Phí lắp đặt đường truyền', 'lần', 1, 300000, ''],
     ['Bộ phát wifi Aruba (30 người/bộ)', 'bộ×ngày', 1, 300000, ''],
     ['Switch PoE Cisco/Aruba', 'cái×ngày', 1, 300000, ''],
@@ -197,7 +197,7 @@ details summary{cursor:pointer}
     };
   }
   // chọn gói đường truyền
-  const LINES = [['80 Mbps · IP động',70400],['120 Mbps · IP động',83600],['300 Mbps · IP tĩnh',110000],['500 Mbps · IP tĩnh',352000],['800 Mbps · IP tĩnh',1100000],['1000 Mbps · IP tĩnh',1760000],['500 Mbps · quốc tế 32 Mbps',1980000],['1000 Mbps · quốc tế 80 Mbps',5500000]];
+  const LINES = [['80 Mbps · IP động',75000],['120 Mbps · IP động',85000],['300 Mbps · IP tĩnh',110000],['500 Mbps · IP tĩnh',360000],['800 Mbps · IP tĩnh',1100000],['1000 Mbps · IP tĩnh',1760000],['500 Mbps · quốc tế 32 Mbps',1980000],['1000 Mbps · quốc tế 80 Mbps',5500000]];
   const lpg = document.getElementById('lp-g');
   lpg.innerHTML = LINES.map((l, i) => '<option value="' + i + '">' + l[0] + ' — ' + vnd(l[1]) + '/ngày</option>').join('');
   document.getElementById('lp-apply').onclick = () => {
