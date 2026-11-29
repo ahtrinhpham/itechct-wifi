@@ -108,7 +108,7 @@ async function downloadPdf(btn) {
     try { const r = await (await fetch(ENDPOINT + '?action=get&id=' + encodeURIComponent(id) + (pv ? '&v=' + encodeURIComponent(pv) : ''))).json(); if (r.ok) { q = r.q; ver = r.ver; cver = r.cver; signed = r.signed || null; if (r.old) old = r.cur; } } catch(e) {}
   } else { try { q = b64d(raw); } catch(e) {} }
   if (!q || !q.items) { document.getElementById('err').hidden = false; qel.hidden = true; return; }
-  document.title = 'Báo giá wifi sự kiện ' + q.so + ' – ITECHCT';
+  document.title = (q.loai === 'ht' ? 'Báo giá hạ tầng CNTT ' : 'Báo giá wifi sự kiện ') + q.so + ' – ITECHCT';
   renderQuote(q, qel);
   if (ver > 1) document.getElementById('qver').textContent = 'Cập nhật lần ' + ver;
   document.getElementById('acts').hidden = false;
