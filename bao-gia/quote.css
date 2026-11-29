@@ -1,5 +1,5 @@
 :root{--ink:#0D2240;--text:#33425B;--muted:#6B7A90;--rule:#E1E8F2;--line:#C9D6E8;--blue:#1F5FD6;--blue-d:#1749A8;--soft:#F4F7FC;--bg:#EEF3FA;--ok:#0E7A3E;--okbg:#E3F6EA;--warn:#8A5A00;--warnbg:#FFF3D6;--red:#B3261E}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Roboto,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:880px;margin:0 auto;padding:18px 14px 90px}
 .mu{color:var(--muted)}.nw{white-space:nowrap}.b{font-weight:600;color:var(--ink)}
