@@ -71,3 +71,4 @@ h1{text-align:left;font-size:20px;margin:16px 0 10px}
 .pdfmode{border:0!important;border-radius:0!important;padding:0 4px!important;width:780px;max-width:none}
 .pdfmode .two{grid-template-columns:1fr 1fr!important}.pdfmode .ft .to{text-align:right!important}.pdfmode .meta{grid-template-columns:repeat(4,1fr)!important}
 .pdfmode .qt{font-size:13px!important}.pdfmode .qt th,.pdfmode .qt td{padding:7px 6px!important}
+.brand .logoimg{height:46px;width:auto;display:block}.brand{align-items:flex-end}

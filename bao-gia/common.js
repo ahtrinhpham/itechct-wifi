@@ -73,7 +73,7 @@ function renderQuote(q, el) {
   const rows = q.items.map((it, i) => `<tr><td class="c">${i + 1}</td><td><b>${esc(it.ten)}</b>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} ${esc(it.dvt)}</td><td class="r">${vnd(+it.dg || 0)}</td><td class="c">10%</td><td class="r">${vnd((+it.sl || 0) * (+it.dg || 0))}</td></tr>`).join('');
   const kh = q.kh || {}, sk = q.sk || {};
   el.innerHTML = `
-  <div class="brand"><span class="logo">ITECHCT</span><span class="tag">Wifi sự kiện · Cần Thơ</span></div>
+  <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">Wifi sự kiện · Cần Thơ</span></div>
   <h1>BÁO GIÁ ${esc(q.so)}</h1>
   <section class="two ft">
     <div><div class="lbl">Từ</div>
