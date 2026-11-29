@@ -86,6 +86,13 @@ a{color:inherit}
 .cancel{margin-top:24px;padding:20px 24px;background:#fff;border:1px solid var(--rule);border-radius:8px}.cancel h3{font-size:19px;margin:0 0 8px}.cancel ul{margin:0 0 10px;padding-left:20px}.cancel li{margin:4px 0}.cancel p{margin:0}.cancel .lead2{margin:0 0 8px;color:var(--muted)}.cancel a{color:var(--red)}
 .gear{margin-top:28px}.gear h3{font-size:19px;margin:0 0 10px}.gear-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.gear figure{margin:0}.gear img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.gear figcaption{font-size:14px;color:var(--muted);margin-top:6px}
 .p2{margin-top:28px}.gal.g2{grid-template-columns:1fr 1fr}.gal.g2 img{object-position:50% 50%}
+.g5{background:linear-gradient(135deg,#0D2240,#123A73);color:#C8D4E6}
+.g5-in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.g5 h2{color:#fff;font-size:clamp(26px,3.2vw,38px);line-height:1.2;margin:6px 0 12px}
+.g5-k{display:inline-block;background:#7EE2A8;color:#0D2240;font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin:0}
+.g5-l{list-style:none;padding:0;margin:16px 0 0}.g5-l li{padding:6px 0 6px 28px;position:relative}.g5-l li:before{content:"✓";position:absolute;left:0;color:#7EE2A8;font-weight:700}.g5-l b{color:#fff}
+.g5-d{width:100%;height:auto}
+@media(max-width:760px){.g5-in{grid-template-columns:1fr;gap:20px}}
 .also{margin-top:20px;color:var(--muted);font-size:16px}.also b{color:var(--ink);font-weight:500}
 @media(max-width:760px){.proj{grid-template-columns:1fr;gap:16px}}
 .feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:32px;border-top:2px solid var(--ink)}
@@ -224,6 +231,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     <a class="logo" href="#"><b>ITECHCT</b><span>Wifi sự kiện</span></a>
     <nav>
       <a href="#dich-vu">Dịch vụ</a>
+      <a href="#du-phong-5g">Dự phòng 5G</a>
       <a href="#su-kien">Sự kiện</a>
       <a href="#tinh-gia">Tính giá</a>
       <a href="#quy-trinh">Quy trình</a>
@@ -237,7 +245,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   <div class="in">
     <h1>Hội trường kín chỗ. <em>Wifi vẫn chạy.</em></h1>
     <div class="hero-row">
-      <p>Cho thuê wifi sự kiện trọn gói, trong nhà và ngoài trời, tại Cần Thơ và ĐBSCL. Xuất hóa đơn VAT đầy đủ — ban tổ chức chỉ việc lo chương trình.</p>
+      <p>Cho thuê wifi sự kiện trọn gói, trong nhà và ngoài trời, tại Cần Thơ và ĐBSCL. Có <b style="color:var(--red)">dự phòng 5G tự động</b> — rớt cáp, mạng vẫn chạy. Xuất hóa đơn VAT đầy đủ — ban tổ chức chỉ việc lo chương trình.</p>
       <div class="acts">
         <a class="btn" href="#lien-he">Gửi thông tin sự kiện</a>
         <a class="link" href="tel:0939787870">Gọi 0939 78 78 70</a>
@@ -309,7 +317,33 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   </div></div>
 </section>
 
-<section class="band" id="su-kien" style="padding-top:0">
+<section class="band g5" id="du-phong-5g">
+  <div class="in g5-in">
+    <div>
+      <p class="g5-k">Dự phòng 5G – ITECHCT hỗ trợ miễn phí</p>
+      <h2>Đứt cáp quang giữa chương trình? Mạng tự chuyển sang 5G.</h2>
+      <p>Sự cố đường truyền là điều ban tổ chức sợ nhất: livestream đứng hình, check-in tắc, khách than phiền. Mỗi hệ thống ITECHCT đều chạy song song đường 5G dự phòng — router tự phát hiện mất cáp và chuyển sang 5G trong vài giây, không cần ai thao tác. Cáp quang có lại, hệ thống tự quay về.</p>
+      <ul class="g5-l">
+        <li><b>Tự động</b> — không phải chờ kỹ thuật cắm lại dây</li>
+        <li><b>Không gián đoạn livestream</b> — khách vẫn lướt, check-in vẫn chạy</li>
+        <li><b>Được kiểm tra khi bàn giao</b> — hai bên cùng rút cáp thử trước giờ diễn</li>
+      </ul>
+    </div>
+    <svg class="g5-d" viewBox="0 0 420 300" role="img" aria-label="Sơ đồ: cáp quang chính bị đứt, router tự chuyển sang đường 5G dự phòng, wifi sự kiện vẫn hoạt động">
+      <g font-family="Roboto,Arial,sans-serif" font-size="14" text-anchor="middle">
+        <rect x="10" y="40" width="120" height="54" rx="8" fill="#13305A" stroke="#4C7BD0"/><text x="70" y="64" fill="#C8D4E6">Cáp quang</text><text x="70" y="82" fill="#FF8A80" font-size="12">mất kết nối</text>
+        <rect x="10" y="200" width="120" height="54" rx="8" fill="#13305A" stroke="#7EE2A8"/><text x="70" y="224" fill="#fff">5G dự phòng</text><text x="70" y="242" fill="#7EE2A8" font-size="12">đang chạy</text>
+        <line x1="130" y1="67" x2="230" y2="140" stroke="#FF8A80" stroke-width="3" stroke-dasharray="7 6"/><text x="182" y="92" fill="#FF8A80" font-size="20">✕</text>
+        <line x1="130" y1="227" x2="230" y2="160" stroke="#7EE2A8" stroke-width="4"/>
+        <rect x="230" y="122" width="80" height="56" rx="8" fill="#1F5FD6"/><text x="270" y="155" fill="#fff">Router</text>
+        <line x1="310" y1="150" x2="345" y2="150" stroke="#7EE2A8" stroke-width="4"/>
+        <circle cx="378" cy="150" r="32" fill="#13305A" stroke="#7EE2A8"/><text x="378" y="148" fill="#fff" font-size="13">Wifi</text><text x="378" y="164" fill="#7EE2A8" font-size="11">bình thường</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="band" id="su-kien">
   <div class="in">
     <div class="sh">
       <h2>Sự kiện đã triển khai</h2>
