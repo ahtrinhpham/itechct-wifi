@@ -15,6 +15,8 @@
 .presets button{background:#EEF3FB;border:1px solid var(--rule);border-radius:99px;padding:5px 10px;font:13px Roboto,Arial,sans-serif;cursor:pointer;color:var(--ink)}
 .pill{border-radius:99px;padding:1px 8px;background:#EEF3FB;color:var(--ink)}.pill.ok{background:#DDF6E8;color:#0E7A3E}.pill.warn{background:#FFF4D6;color:#8A5A00}
 .rc{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}.btn.sm{padding:6px 12px;font-size:13px}
+.lp{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end}.lp label{margin:0}
+@media(max-width:620px){.lp{grid-template-columns:1fr 1fr}}
 .sum{font-size:17px;color:var(--ink);font-weight:700;margin-top:8px}
 #link{font-size:12.5px;word-break:break-all;background:#F3F7FE;padding:10px;border-radius:6px}
 @media(max-width:620px){.rc{grid-template-columns:1fr 1fr 1fr}.rc>div{grid-column:1/-1}.it{grid-template-columns:1fr 60px 60px;}.it .dg{grid-column:1/3}.it .x{grid-column:3}}
@@ -28,20 +30,17 @@
   </div>
 
   <div class="box">
-    <h2>Sửa báo giá đã gửi</h2>
-    <p style="margin:0 0 8px;color:var(--muted)">Dán <b>Link sửa</b> (Google Sheet tab <b>QuanLyBaoGia</b>) rồi bấm <b>Mở để sửa</b>. Sửa xong bấm <b>Lưu cập nhật</b> — khách dùng link cũ là thấy bản mới.</p>
-    <div class="row2" style="grid-template-columns:1fr auto;align-items:end">
-      <label style="margin:0">Link báo giá cũ<input id="old" placeholder="https://itechct-wifi.pages.dev/bao-gia/?q=..."></label>
-      <button class="btn ghost" type="button" id="load">Mở để sửa</button>
-    </div>
-    <p class="msg" id="lmsg"></p>
-  </div>
-
-  <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Quản lý báo giá</h2><button class="btn ghost sm" type="button" onclick="document.getElementById('new').click();window.scrollTo({top:document.getElementById('f').offsetTop-10,behavior:'smooth'})">+ Báo giá mới</button></div>
     <p class="gc" id="rsrc" style="margin:6px 0">Đang tải danh sách...</p>
     <input id="rq" placeholder="Tìm theo số báo giá, khách hàng, sự kiện..." oninput="window.__sr && window.__sr()" style="margin-bottom:6px">
     <div id="recent" style="max-height:420px;overflow:auto"></div>
+    <details style="margin-top:8px"><summary class="gc" style="cursor:pointer">Mở báo giá bằng link (Link sửa trong Google Sheet, hoặc link kiểu cũ)</summary>
+      <div class="row2" style="grid-template-columns:1fr auto;align-items:end;margin-top:6px">
+        <label style="margin:0">Link<input id="old" placeholder="https://itechct-wifi.pages.dev/bao-gia/tao.html?id=...&amp;k=..."></label>
+        <button class="btn ghost" type="button" id="load">Mở để sửa</button>
+      </div>
+    </details>
+    <p class="msg" id="lmsg"></p>
   </div>
 
   <form id="f">
@@ -57,16 +56,16 @@
     </div>
     <div class="box">
       <h2>Khách hàng</h2>
-      <label>Tên đơn vị *<input name="kh_dv" required></label>
+      <label>Tên công ty (theo đăng ký thuế) *<input name="kh_dv" required></label>
       <div class="row2">
         <label>Người liên hệ<input name="kh_ten"></label>
         <label>Số điện thoại<input name="kh_sdt" type="tel"></label>
       </div>
       <div class="row2">
         <label>Email khách (nhận bản xác nhận)<input name="kh_email" type="email"></label>
-        <label>Mã số thuế<input name="kh_mst"></label>
+        <label>Mã số thuế (xuất hóa đơn)<input name="kh_mst"></label>
       </div>
-      <label>Địa chỉ<input name="kh_dc"></label>
+      <label>Địa chỉ xuất hóa đơn (đúng theo đăng ký thuế)<input name="kh_dc"></label>
     </div>
     <div class="box">
       <h2>Sự kiện</h2>
@@ -82,6 +81,13 @@
     </div>
     <div class="box">
       <h2>Hạng mục</h2>
+      <div class="lp">
+        <label>Đường truyền cáp quang<select id="lp-g"></select></label>
+        <label>Số ngày sự kiện<input id="lp-d" type="number" min="1" value="1"></label>
+        <label>Số đường<input id="lp-n" type="number" min="1" value="1"></label>
+        <button class="btn ghost sm" type="button" id="lp-apply">Áp dụng</button>
+      </div>
+      <p class="gc" style="margin:-4px 0 8px">Chọn gói rồi bấm Áp dụng — dòng đường truyền tự cập nhật đơn giá/ngày và số ngày (sự kiện + 1 ngày bàn giao), số đường nhân vào số lượng.</p>
       <div class="presets" id="pre"></div>
       <div class="it hd"><span>Hạng mục / ghi chú</span><span>ĐVT</span><span>SL</span><span>Đơn giá</span><span></span></div>
       <div id="items"></div>
@@ -110,9 +116,9 @@
   const f = document.getElementById('f'), box = document.getElementById('items');
   // Mẫu hạng mục (giá bán ITECHCT, chỉnh lại khi cần)
   const PRE = [
-    ['Đường truyền cáp quang riêng – gói …', 'ngày', 1, 0, 'Cước theo gói, tính số ngày sự kiện + 1 ngày bàn giao'],
+    ['Đường truyền cáp quang riêng – 80 Mbps · IP động', 'ngày', 2, 70400, 'Tính số ngày sự kiện + 1 ngày bàn giao'],
     ['Phí lắp đặt đường truyền', 'lần', 1, 300000, ''],
-    ['Bộ phát wifi Aruba (40 người/bộ)', 'bộ×ngày', 1, 300000, ''],
+    ['Bộ phát wifi Aruba (30 người/bộ)', 'bộ×ngày', 1, 300000, ''],
     ['Switch PoE Cisco/Aruba', 'cái×ngày', 1, 300000, ''],
     ['Router MikroTik', 'cái×ngày', 1, 1000000, ''],
     ['Router DrayTek', 'cái×ngày', 1, 300000, ''],
@@ -141,6 +147,23 @@
       items: [...box.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dvt: d.querySelector('.dvt').value.trim(), sl: +d.querySelector('.sl').value || 0, dg: +d.querySelector('.dg').value || 0 })).filter(i => i.ten)
     };
   }
+  // chọn gói đường truyền
+  const LINES = [['80 Mbps · IP động',70400],['120 Mbps · IP động',83600],['300 Mbps · IP tĩnh',110000],['500 Mbps · IP tĩnh',352000],['800 Mbps · IP tĩnh',1100000],['1000 Mbps · IP tĩnh',1760000],['500 Mbps · quốc tế 32 Mbps',1980000],['1000 Mbps · quốc tế 80 Mbps',5500000]];
+  const lpg = document.getElementById('lp-g');
+  lpg.innerHTML = LINES.map((l, i) => '<option value="' + i + '">' + l[0] + ' — ' + vnd(l[1]) + '/ngày</option>').join('');
+  document.getElementById('lp-apply').onclick = () => {
+    const l = LINES[+lpg.value], d = Math.max(1, +document.getElementById('lp-d').value || 1), n = Math.max(1, +document.getElementById('lp-n').value || 1);
+    let row = [...box.children].find(r => /^Đường truyền cáp quang/.test(r.querySelector('.ten').value));
+    if (!row) { add({ ten: '', dvt: 'ngày', sl: 1, dg: 0, gc: '' }); row = box.lastElementChild; box.prepend(row); }
+    row.querySelector('.ten').value = 'Đường truyền cáp quang riêng – ' + l[0] + (n > 1 ? ' (' + n + ' đường)' : '');
+    row.querySelector('.dvt').value = n > 1 ? 'đường×ngày' : 'ngày';
+    row.querySelector('.sl').value = n * (d + 1);
+    row.querySelector('.dg').value = l[1];
+    row.querySelector('.gc').value = d + ' ngày sự kiện + 1 ngày bàn giao' + (n > 1 ? ', ' + n + ' đường' : '');
+    const inst = [...box.children].find(r => /Phí lắp đặt đường truyền/.test(r.querySelector('.ten').value));
+    if (inst) inst.querySelector('.sl').value = n;
+    calc();
+  };
   let cur = null; // {id, key, ver} khi đang sửa báo giá đã gửi
   function calc() {
     const q = read(), t = totals(q);

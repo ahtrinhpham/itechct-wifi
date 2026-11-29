@@ -65,12 +65,13 @@ function confirm_(p) {
   else { try { q = b64d_(p.q); } catch (err) { return ContentService.createTextOutput('bad'); } }
   const ss = getSheet_().ss;
   let sh = ss.getSheetByName('XacNhanBaoGia');
-  if (!sh) { sh = ss.insertSheet('XacNhanBaoGia'); sh.appendRow(['Thời gian', 'Số báo giá', 'Khách hàng', 'Sự kiện', 'Tổng (đ)', 'Người ký', 'Chức vụ', 'Email', 'Link báo giá']); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet('XacNhanBaoGia'); sh.appendRow(['Thời gian', 'Số báo giá', 'Khách hàng', 'Sự kiện', 'Tổng (đ)', 'Người ký', 'Chức vụ', 'Email', 'Link báo giá', 'HĐ – Tên công ty', 'HĐ – MST', 'HĐ – Địa chỉ', 'HĐ – Email']); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < 13) sh.getRange(1, 10, 1, 4).setValues([['HĐ – Tên công ty', 'HĐ – MST', 'HĐ – Địa chỉ', 'HĐ – Email']]);
   let sub = 0; (q.items || []).forEach(function (it) { sub += (+it.sl || 0) * (+it.dg || 0); });
   q.vat = 10; const vat = Math.round(sub * 10 / 100), total = sub + vat;
   const link = rec ? SITE + '/bao-gia/?id=' + p.id : SITE + '/bao-gia/?q=' + p.q;
   const ver = rec ? rec.row[COL.ver - 1] : '';
-  sh.appendRow([new Date(), q.so + (ver > 1 ? ' (bản ' + ver + ')' : ''), (q.kh || {}).dv, (q.sk || {}).ten, total, p.ten, p.cv, p.email, link]);
+  sh.appendRow([new Date(), q.so + (ver > 1 ? ' (bản ' + ver + ')' : ''), (q.kh || {}).dv, (q.sk || {}).ten, total, p.ten, p.cv, p.email, link, p.hd_ten || '', p.hd_mst || '', p.hd_dc || '', p.hd_email || '']);
   if (rec) { rec.sh.getRange(rec.r, COL.st).setValue('Đã ký – bản ' + ver + ' – ' + p.ten); rec.sh.getRange(rec.r, COL.cver).setValue(ver); rec.sh.getRange(rec.r, COL.cinfo).setValue(JSON.stringify({ ten: p.ten, cv: p.cv, at: p.at, sig: String(p.sig || '').slice(0, 45000) })); }
 
   const rows = (q.items || []).map(function (it, i) {
@@ -84,6 +85,7 @@ function confirm_(p) {
     + '<tr><td colspan="4" style="text-align:right">Cộng</td><td style="text-align:right">' + vnd_(sub) + '</td></tr>'
     + '<tr><td colspan="4" style="text-align:right">VAT ' + (+q.vat || 0) + '%</td><td style="text-align:right">' + vnd_(vat) + '</td></tr>'
     + '<tr><td colspan="4" style="text-align:right"><b>TỔNG CỘNG</b></td><td style="text-align:right"><b>' + vnd_(total) + '</b></td></tr></table>'
+    + '<p style="background:#F3F7FE;padding:8px 10px"><b>Thông tin xuất hóa đơn VAT</b><br>Tên công ty: ' + esc_(p.hd_ten || (q.kh || {}).dv) + '<br>MST: ' + esc_(p.hd_mst || (q.kh || {}).mst || '-') + '<br>Địa chỉ: ' + esc_(p.hd_dc || (q.kh || {}).dc || '-') + (p.hd_email ? '<br>Email nhận HĐ: ' + esc_(p.hd_email) : '') + '</p>'
     + '<p>Người xác nhận: <b>' + esc_(p.ten) + '</b>' + (p.cv ? ' – ' + esc_(p.cv) : '') + '<br>Thời gian: ' + esc_(p.at) + '</p>'
     + '<p>Chữ ký:<br><img src="cid:sig" style="max-width:260px;border:1px solid #C3D3EA"></p>'
     + '<p><a href="' + link + '">Xem lại báo giá</a></p>'

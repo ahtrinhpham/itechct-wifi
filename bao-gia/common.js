@@ -66,6 +66,7 @@ const DIEU_KHOAN = [
 
 const LUU_Y = [
   'Vui lòng kiểm tra kỹ thông tin sự kiện, thời gian setup – bàn giao – kết thúc trước khi xác nhận.',
+  'Tên công ty, mã số thuế và địa chỉ phải đúng theo đăng ký thuế để ITECHCT xuất hóa đơn VAT chính xác.',
   'Giá thiết bị là tạm tính theo số khách; số lượng chính xác được chốt sau khảo sát địa điểm.',
   'Kỹ thuật trực tại chỗ được khuyến nghị cho sự kiện quan trọng, có livestream.'
 ];

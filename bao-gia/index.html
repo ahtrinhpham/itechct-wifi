@@ -27,6 +27,16 @@
       <label>Họ tên người xác nhận *<input name="ten" required></label>
       <label>Chức vụ<input name="cv" placeholder="VD: Trưởng ban tổ chức"></label>
     </div>
+    <fieldset class="hd">
+      <legend>Thông tin xuất hóa đơn VAT</legend>
+      <p class="gc" style="margin:0 0 8px">Vui lòng ghi <b>đúng tên công ty, mã số thuế và địa chỉ theo đăng ký thuế</b> để hóa đơn chính xác.</p>
+      <label>Tên công ty *<input name="hd_ten" required></label>
+      <div class="row2">
+        <label>Mã số thuế *<input name="hd_mst" required inputmode="numeric" pattern="[0-9\- ]{10,14}" title="Mã số thuế 10 hoặc 13 số"></label>
+        <label>Email nhận hóa đơn<input name="hd_email" type="email"></label>
+      </div>
+      <label>Địa chỉ xuất hóa đơn *<input name="hd_dc" required></label>
+    </fieldset>
     <label>Email nhận bản xác nhận<input name="email" type="email" placeholder="email@congty.com"></label>
     <label>Chữ ký *<canvas id="pad"></canvas></label>
     <div class="acts" style="margin-top:0"><button class="btn ghost" type="button" id="clr">Ký lại</button></div>
@@ -83,6 +93,7 @@ async function downloadPdf(btn) {
   const f = document.getElementById('cf'); f.hidden = false;
   if (q.kh && q.kh.email) f.email.value = q.kh.email;
   if (q.kh && q.kh.ten) f.ten.value = q.kh.ten;
+  if (q.kh) { f.hd_ten.value = q.kh.dv || ''; f.hd_mst.value = q.kh.mst || ''; f.hd_dc.value = q.kh.dc || ''; f.hd_email.value = q.kh.email || ''; }
   const today = new Date().toISOString().slice(0,10);
   if (q.hl && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; setSt('Hết hạn', 'ex'); document.getElementById('tb-ok').hidden = true; }
   const key = 'bg-ok-' + (id ? id + '-v' + ver : q.so);
@@ -118,7 +129,7 @@ async function downloadPdf(btn) {
     const sig = sm.toDataURL('image/png');
     const at = new Date().toLocaleString('vi-VN');
     const ten = f.ten.value, cvv = f.cv.value, email = f.email.value;
-    const body = new URLSearchParams({ action: 'confirm', so: q.so, ten, cv: cvv, email, sig, at });
+    const body = new URLSearchParams({ action: 'confirm', so: q.so, ten, cv: cvv, email, sig, at, hd_ten: f.hd_ten.value.trim(), hd_mst: f.hd_mst.value.trim(), hd_dc: f.hd_dc.value.trim(), hd_email: f.hd_email.value.trim() });
     if (id) body.set('id', id); else body.set('q', raw);
     try {
       await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body });
