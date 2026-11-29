@@ -32,6 +32,7 @@ function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.website) return ContentService.createTextOutput('ok'); // bẫy spam
   if (p.action === 'confirm') return confirm_(p);
+  if (p.action === 'create') return logQuote_(p);
   const t = getSheet_();
   const vals = FIELDS.map(k => fmt_(String(p[k] || '').slice(0, 1000)));
   const row = [new Date()].concat(vals);
@@ -91,5 +92,16 @@ function confirm_(p) {
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
     MailApp.sendEmail(to, 'Xác nhận báo giá ' + q.so + ' – ITECHCT', 'Quý khách đã xác nhận báo giá ' + q.so, { htmlBody: html, name: 'ITECHCT', replyTo: NOTIFY_EMAIL, inlineImages: blob ? { sig: blob } : {} });
   }
+  return ContentService.createTextOutput('ok');
+}
+
+/* Lưu danh sách báo giá đã tạo (tab BaoGia) */
+function logQuote_(p) {
+  const ss = getSheet_().ss;
+  let sh = ss.getSheetByName('BaoGia');
+  if (!sh) { sh = ss.insertSheet('BaoGia'); sh.appendRow(['Thời gian tạo', 'Số báo giá', 'Khách hàng', 'Sự kiện', 'Tổng (đ)', 'Link gửi khách', 'Link sửa']); sh.setFrozenRows(1); }
+  const link = String(p.link || '');
+  if (link.indexOf('https://itechct-wifi.pages.dev/bao-gia/?q=') !== 0) return ContentService.createTextOutput('bad');
+  sh.appendRow([new Date(), p.so, p.kh, p.sk, +p.total || 0, link, link.replace('/bao-gia/?q=', '/bao-gia/tao.html?q=')]);
   return ContentService.createTextOutput('ok');
 }

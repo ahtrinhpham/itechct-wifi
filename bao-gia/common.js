@@ -95,7 +95,7 @@ function renderQuote(q, el) {
   ${q.gc ? `<p class="note">Ghi chú: ${esc(q.gc)}</p>` : ''}
   <h3>Điều khoản</h3>
   <ol class="dk">${DIEU_KHOAN.map(d => `<li>${d}</li>`).join('')}<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li></ol>
-  <div class="sign"><div><b>ĐẠI DIỆN ITECHCT</b><div class="who">${CTY.dd}<br>${CTY.cv}</div></div>
-  <div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><div id="sig-slot" class="who">(Ký xác nhận online bên dưới)</div></div></div>`;
+  <div class="sign"><div><b>ĐẠI DIỆN ITECHCT</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="who"><b>${CTY.dd}</b></div></div>
+  <div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who">(Ký xác nhận online bên dưới)</div></div></div>`;
   return t;
 }

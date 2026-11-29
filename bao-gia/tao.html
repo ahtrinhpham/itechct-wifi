@@ -25,6 +25,16 @@
     <p style="margin:0;color:var(--muted)">Điền thông tin, bấm <b>Tạo link</b> rồi gửi link qua Zalo. Khách mở link xem báo giá, ký và xác nhận online; ITECHCT và khách đều nhận email xác nhận.</p>
   </div>
 
+  <div class="box">
+    <h2>Sửa báo giá đã gửi</h2>
+    <p style="margin:0 0 8px;color:var(--muted)">Dán link báo giá cũ (từ Zalo hoặc Google Sheet tab <b>BaoGia</b>) rồi bấm <b>Mở để sửa</b>. Sửa xong bấm <b>Tạo link</b> và gửi link mới cho khách.</p>
+    <div class="row2" style="grid-template-columns:1fr auto;align-items:end">
+      <label style="margin:0">Link báo giá cũ<input id="old" placeholder="https://itechct-wifi.pages.dev/bao-gia/?q=..."></label>
+      <button class="btn ghost" type="button" id="load">Mở để sửa</button>
+    </div>
+    <p class="msg" id="lmsg"></p>
+  </div>
+
   <form id="f">
     <div class="box">
       <h2>Thông tin báo giá</h2>
@@ -142,8 +152,25 @@
     [0,1,2,3,4,6,7].forEach(i => add({ ten: PRE[i][0], dvt: PRE[i][1], sl: PRE[i][2], dg: PRE[i][3], gc: PRE[i][4] }));
     document.getElementById('out').hidden = true; calc();
   }
+  function nextRev(so) { const m = so.match(/^(.*)-R(\d+)$/); return m ? m[1] + '-R' + (+m[2] + 1) : so + '-R1'; }
+  function openOld(link) {
+    const lm = document.getElementById('lmsg');
+    try {
+      const qs = link.includes('?') ? link.slice(link.indexOf('?')) : '?q=' + link;
+      const q = b64d(new URLSearchParams(qs).get('q'));
+      if (!q.items) throw 0;
+      const d = new Date(), p2 = n => String(n).padStart(2, '0'), iso = x => x.getFullYear() + '-' + p2(x.getMonth()+1) + '-' + p2(x.getDate());
+      const h = new Date(d); h.setDate(h.getDate() + 7);
+      q.so = nextRev(q.so); q.ngay = iso(d); q.hl = iso(h);
+      fill(q); document.getElementById('out').hidden = true;
+      lm.className = 'msg ok'; lm.textContent = 'Đã mở báo giá — số mới ' + q.so + ', ngày lập và hiệu lực đã cập nhật. Sửa rồi bấm Tạo link.';
+      window.scrollTo({ top: document.getElementById('f').offsetTop - 10, behavior: 'smooth' });
+    } catch (e) { lm.className = 'msg err'; lm.textContent = 'Link không đúng định dạng báo giá.'; }
+  }
+  document.getElementById('load').onclick = () => openOld(document.getElementById('old').value.trim());
   let draft = null; try { draft = JSON.parse(localStorage.getItem('bg-draft') || 'null'); } catch(e) {}
-  draft && draft.items ? fill(draft) : fresh();
+  if (new URLSearchParams(location.search).get('q')) openOld(location.href);
+  else draft && draft.items ? fill(draft) : fresh();
   document.getElementById('new').onclick = () => { if (confirm('Xoá nội dung đang soạn và lập báo giá mới?')) fresh(); };
   f.addEventListener('input', calc);
   f.addEventListener('submit', e => {
@@ -155,6 +182,8 @@
     document.getElementById('view').href = url;
     document.getElementById('out').hidden = false;
     document.getElementById('cmsg').textContent = '';
+    const t = totals(q);
+    fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ action: 'create', so: q.so, kh: q.kh.dv, sk: q.sk.ten, total: String(t.total), link: url }) }).catch(() => {});
   });
   document.getElementById('copy').onclick = async () => {
     const t = document.getElementById('link').textContent;

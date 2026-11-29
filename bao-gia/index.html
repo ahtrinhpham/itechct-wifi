@@ -49,11 +49,12 @@
   const today = new Date().toISOString().slice(0,10);
   if (q.hl && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; }
   const key = 'bg-ok-' + q.so;
-  const showDone = (name, img, at) => {
+  const showDone = (name, img, at, cvv) => {
+    if (cvv) document.getElementById('sig-cv').textContent = cvv.toUpperCase();
     const s = document.getElementById('sig-slot');
-    s.innerHTML = (img ? '<img src="' + img + '" alt="Chữ ký">' : '') + esc(name) + '<br><span class="badge">Đã xác nhận ' + esc(at) + '</span>';
+    s.innerHTML = (img ? '<img src="' + img + '" alt="Chữ ký">' : '') + '<b>' + esc(name) + '</b>' + '<br><span class="badge">Đã xác nhận ' + esc(at) + '</span>';
   };
-  try { const d = JSON.parse(localStorage.getItem(key) || 'null'); if (d) { showDone(d.ten, d.sig, d.at); f.innerHTML = '<h2>Đã xác nhận</h2><p class="ok">Báo giá này đã được ký xác nhận lúc ' + esc(d.at) + '. ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p>'; return; } } catch(e) {}
+  try { const d = JSON.parse(localStorage.getItem(key) || 'null'); if (d) { showDone(d.ten, d.sig, d.at, d.cv); f.innerHTML = '<h2>Đã xác nhận</h2><p class="ok">Báo giá này đã được ký xác nhận lúc ' + esc(d.at) + '. ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p>'; return; } } catch(e) {}
 
   // chữ ký
   const cv = document.getElementById('pad'), ctx = cv.getContext('2d'); let drawing = false, signed = false;
@@ -79,8 +80,8 @@
     const body = new URLSearchParams({ action: 'confirm', so: q.so, q: raw, ten: f.ten.value, cv: f.cv.value, email: f.email.value, sig, at, total: String(t.total) });
     try {
       await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body });
-      try { localStorage.setItem(key, JSON.stringify({ ten: f.ten.value, sig, at })); } catch(e) {}
-      showDone(f.ten.value, sig, at);
+      try { localStorage.setItem(key, JSON.stringify({ ten: f.ten.value, sig, at, cv: f.cv.value })); } catch(e) {}
+      showDone(f.ten.value, sig, at, f.cv.value);
       f.innerHTML = '<h2>Đã xác nhận</h2><p class="ok">Cảm ơn quý khách. Báo giá ' + esc(q.so) + ' đã được ký xác nhận lúc ' + esc(at) + '. ' + (f.email.value ? 'Bản xác nhận được gửi tới ' + esc(f.email.value) + '. ' : '') + 'ITECHCT sẽ liên hệ để hoàn tất đặt cọc.</p><div class="acts"><button class="btn ghost" type="button" onclick="window.print()">In / Lưu PDF bản đã ký</button></div>';
     } catch (err) {
       btn.disabled = false; msg.className = 'msg err'; msg.textContent = 'Chưa gửi được. Vui lòng thử lại hoặc gọi 0939 78 78 70.';
