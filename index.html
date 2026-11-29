@@ -16,6 +16,9 @@
 "address":{"@type":"PostalAddress","streetAddress":"191T/6A Trần Vĩnh Kiết","addressLocality":"An Bình","addressRegion":"Cần Thơ","addressCountry":"VN"},
 "areaServed":["Cần Thơ","Đồng bằng sông Cửu Long"]}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Cần chuẩn bị thông tin gì để được báo giá wifi sự kiện?", "acceptedAnswer": {"@type": "Answer", "text": "Quý khách cho ITECHCT biết: số khách truy cập cùng lúc, địa điểm (trong nhà hay ngoài trời, diện tích), ngày giờ setup – bàn giao – kết thúc, và nhu cầu đặc biệt như livestream, máy POS thanh toán hay WiFi Marketing. Có thể gọi 0939 78 78 70 hoặc điền form trên trang này."}}, {"@type": "Question", "name": "Bao nhiêu khách thì cần mấy bộ phát wifi?", "acceptedAnswer": {"@type": "Answer", "text": "ITECHCT tính khoảng 30 người truy cập cùng lúc cho mỗi bộ phát Aruba chuyên dụng. Ví dụ 300 khách cần khoảng 10 bộ. Số lượng chính xác được chốt sau khi khảo sát mặt bằng, vì tường, mái tôn và khán đài ngoài trời ảnh hưởng tới vùng phủ sóng."}}, {"@type": "Question", "name": "Mất mạng giữa chương trình thì sao?", "acceptedAnswer": {"@type": "Answer", "text": "Hệ thống của ITECHCT có dự phòng 5G tự động: khi đường cáp quang chính gặp sự cố, router tự động chuyển sang 5G, khách và livestream vẫn tiếp tục dùng mạng. Đây là phần ITECHCT hỗ trợ miễn phí trong mọi gói."}}, {"@type": "Question", "name": "Có làm đường truyền riêng cho livestream và máy POS không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. ITECHCT tách mạng riêng (VLAN/SSID riêng, ưu tiên băng thông) cho livestream, ban tổ chức và máy POS thanh toán, để khách tham dự dùng đông cũng không làm chậm phần quan trọng của chương trình."}}, {"@type": "Question", "name": "Có làm WiFi Marketing (trang chào, thu thập thông tin khách) không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Khi khách kết nối wifi sẽ hiện trang chào mang logo nhà tài trợ hoặc ban tổ chức, có thể yêu cầu khách nhập số điện thoại/email trước khi dùng mạng. Dữ liệu được gửi lại cho ban tổ chức sau sự kiện."}}, {"@type": "Question", "name": "Nên liên hệ trước sự kiện bao lâu?", "acceptedAnswer": {"@type": "Answer", "text": "Càng sớm càng tốt. Nếu địa điểm chưa có hạ tầng cáp quang, ITECHCT cần khảo sát thực địa và đăng ký kéo đường truyền với nhà mạng, nên hãy liên hệ ngay khi chốt địa điểm. Địa điểm đã có sẵn hạ tầng thì triển khai nhanh hơn."}}, {"@type": "Question", "name": "ITECHCT phục vụ những khu vực nào?", "acceptedAnswer": {"@type": "Answer", "text": "ITECHCT ở Cần Thơ, nhận lắp wifi sự kiện tại Cần Thơ và các tỉnh Đồng bằng sông Cửu Long. Nhiều chương trình do công ty sự kiện ở TP.HCM tổ chức tại Cần Thơ cũng thuê ITECHCT làm đơn vị wifi tại chỗ."}}, {"@type": "Question", "name": "Có xuất hóa đơn VAT không?", "acceptedAnswer": {"@type": "Answer", "text": "Có. Giá trên báo giá đã gồm VAT 10%, ITECHCT xuất hóa đơn điện tử theo đúng tên công ty, mã số thuế và địa chỉ quý khách cung cấp."}}]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -35,6 +38,7 @@ a{color:inherit}
 .in{max-width:1240px;margin:0 auto;padding:0 max(4vw,20px)}
 .band{padding:clamp(32px,4.5vw,56px) 0}
 .tint{background:var(--tint)}
+.qas{display:grid;gap:10px;max-width:900px}.qa{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:0 18px}.qa summary{cursor:pointer;font-weight:700;color:var(--ink);padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}.qa summary::-webkit-details-marker{display:none}.qa summary::after{content:"+";color:var(--red);font-size:22px;line-height:1}.qa[open] summary::after{content:"–"}.qa p{padding:0 0 16px;color:var(--text)}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;background:var(--red);color:#fff;font:700 17px/1 Roboto,'Segoe UI',Arial,sans-serif;text-decoration:none;border:0;border-radius:4px;cursor:pointer}
 .btn:hover{background:var(--red-d)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -265,6 +269,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       <a href="#tinh-gia">Tính giá</a>
       <a href="#quy-trinh">Quy trình</a>
       <a href="#thanh-toan">Thanh toán</a>
+      <a href="#hoi-dap">Hỏi đáp</a>
       <a class="btn" href="#lien-he">Nhận báo giá</a>
     </nav>
   </div>
@@ -545,6 +550,25 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
         <li><b>Không tự di chuyển, tháo dây hay rút điện</b> thiết bị; cần thay đổi vị trí xin báo kỹ thuật ITECHCT.</li>
       </ul>
       <p>Trường hợp thiết bị bị mất hoặc hư hỏng do bảo quản, hai bên phối hợp xử lý theo hợp đồng.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="hoi-dap">
+  <div class="in">
+    <div class="sh">
+      <h2>Hỏi đáp về wifi sự kiện</h2>
+      <p>Những câu ban tổ chức hay hỏi trước khi thuê wifi cho chương trình.</p>
+    </div>
+    <div class="qas">
+      <details class="qa"><summary>Cần chuẩn bị thông tin gì để được báo giá wifi sự kiện?</summary><p>Quý khách cho ITECHCT biết: số khách truy cập cùng lúc, địa điểm (trong nhà hay ngoài trời, diện tích), ngày giờ setup – bàn giao – kết thúc, và nhu cầu đặc biệt như livestream, máy POS thanh toán hay WiFi Marketing. Có thể gọi 0939 78 78 70 hoặc điền form trên trang này.</p></details>
+      <details class="qa"><summary>Bao nhiêu khách thì cần mấy bộ phát wifi?</summary><p>ITECHCT tính khoảng 30 người truy cập cùng lúc cho mỗi bộ phát Aruba chuyên dụng. Ví dụ 300 khách cần khoảng 10 bộ. Số lượng chính xác được chốt sau khi khảo sát mặt bằng, vì tường, mái tôn và khán đài ngoài trời ảnh hưởng tới vùng phủ sóng.</p></details>
+      <details class="qa"><summary>Mất mạng giữa chương trình thì sao?</summary><p>Hệ thống của ITECHCT có dự phòng 5G tự động: khi đường cáp quang chính gặp sự cố, router tự động chuyển sang 5G, khách và livestream vẫn tiếp tục dùng mạng. Đây là phần ITECHCT hỗ trợ miễn phí trong mọi gói.</p></details>
+      <details class="qa"><summary>Có làm đường truyền riêng cho livestream và máy POS không?</summary><p>Có. ITECHCT tách mạng riêng (VLAN/SSID riêng, ưu tiên băng thông) cho livestream, ban tổ chức và máy POS thanh toán, để khách tham dự dùng đông cũng không làm chậm phần quan trọng của chương trình.</p></details>
+      <details class="qa"><summary>Có làm WiFi Marketing (trang chào, thu thập thông tin khách) không?</summary><p>Có. Khi khách kết nối wifi sẽ hiện trang chào mang logo nhà tài trợ hoặc ban tổ chức, có thể yêu cầu khách nhập số điện thoại/email trước khi dùng mạng. Dữ liệu được gửi lại cho ban tổ chức sau sự kiện.</p></details>
+      <details class="qa"><summary>Nên liên hệ trước sự kiện bao lâu?</summary><p>Càng sớm càng tốt. Nếu địa điểm chưa có hạ tầng cáp quang, ITECHCT cần khảo sát thực địa và đăng ký kéo đường truyền với nhà mạng, nên hãy liên hệ ngay khi chốt địa điểm. Địa điểm đã có sẵn hạ tầng thì triển khai nhanh hơn.</p></details>
+      <details class="qa"><summary>ITECHCT phục vụ những khu vực nào?</summary><p>ITECHCT ở Cần Thơ, nhận lắp wifi sự kiện tại Cần Thơ và các tỉnh Đồng bằng sông Cửu Long. Nhiều chương trình do công ty sự kiện ở TP.HCM tổ chức tại Cần Thơ cũng thuê ITECHCT làm đơn vị wifi tại chỗ.</p></details>
+      <details class="qa"><summary>Có xuất hóa đơn VAT không?</summary><p>Có. Giá trên báo giá đã gồm VAT 10%, ITECHCT xuất hóa đơn điện tử theo đúng tên công ty, mã số thuế và địa chỉ quý khách cung cấp.</p></details>
     </div>
   </div>
 </section>
