@@ -654,7 +654,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       if(o[0]*nl < n*0.5){ W.hidden=false; W.textContent='Băng thông có thể không đủ cho '+n+' khách — nên chọn gói lớn hơn hoặc thêm đường truyền.'; }
       const equip=(ap*AP+sw24*SW24+sw8*SW8+router)*d + labor;
       const line=nl*(o[2]*(d+1)+INSTALL), total=equip+line;
-      T.textContent=f(total); V.textContent='Đã gồm VAT 8%: '+f(total*1.08);
+      T.textContent=f(total); V.textContent='Đã gồm VAT 10%: '+f(total*1.1);
       document.getElementById('c-line').textContent=f(line); document.getElementById('c-eq').textContent=f(equip);
       cfg.splice(3,0,nl+' đường truyền '+o[1]);
     }
