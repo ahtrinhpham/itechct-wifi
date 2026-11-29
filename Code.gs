@@ -4,8 +4,8 @@
  * Deploy: Web app | Execute as: Me | Who has access: Anyone
  */
 const NOTIFY_EMAIL = 'itechct@gmail.com';
-const FIELDS = ['ten', 'sdt', 'ngay', 'diadiem', 'noidung', 'setup', 'bangiao', 'ketthuc', 'sokhach', 'dientich', 'livestream', 'ip', 'ghichu'];
-const HEADERS = ['Thời gian gửi', 'Tên / đơn vị', 'Số điện thoại', 'Ngày sự kiện', 'Địa điểm', 'Nội dung sự kiện', 'Bắt đầu setup', 'Bàn giao', 'Kết thúc – thu hồi', 'Số khách', 'Diện tích (m²)', 'Livestream', 'Loại IP', 'Ghi chú'];
+const FIELDS = ['ten', 'sdt', 'ngay', 'diadiem', 'noidung', 'setup', 'bangiao', 'ketthuc', 'sokhach', 'dientich', 'livestream', 'ip', 'tructai', 'ghichu'];
+const HEADERS = ['Thời gian gửi', 'Tên / đơn vị', 'Số điện thoại', 'Ngày sự kiện', 'Địa điểm', 'Nội dung sự kiện', 'Bắt đầu setup', 'Bàn giao', 'Kết thúc – thu hồi', 'Số khách', 'Diện tích (m²)', 'Livestream', 'Loại IP', 'Kỹ thuật trực', 'Ghi chú'];
 
 function getSheet_() {
   const props = PropertiesService.getScriptProperties();
