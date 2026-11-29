@@ -4,8 +4,8 @@
  * Deploy: Web app | Execute as: Me | Who has access: Anyone
  */
 const NOTIFY_EMAIL = 'itechct@gmail.com';
-const FIELDS = ['ten', 'sdt', 'ngay', 'diadiem', 'setup', 'bangiao', 'ketthuc', 'sokhach', 'dientich', 'livestream', 'ip', 'ghichu'];
-const HEADERS = ['Thời gian gửi', 'Tên / đơn vị', 'Số điện thoại', 'Ngày sự kiện', 'Địa điểm', 'Bắt đầu setup', 'Bàn giao', 'Kết thúc – thu hồi', 'Số khách', 'Diện tích (m²)', 'Livestream', 'Loại IP', 'Ghi chú'];
+const FIELDS = ['ten', 'sdt', 'ngay', 'diadiem', 'noidung', 'setup', 'bangiao', 'ketthuc', 'sokhach', 'dientich', 'livestream', 'ip', 'ghichu'];
+const HEADERS = ['Thời gian gửi', 'Tên / đơn vị', 'Số điện thoại', 'Ngày sự kiện', 'Địa điểm', 'Nội dung sự kiện', 'Bắt đầu setup', 'Bàn giao', 'Kết thúc – thu hồi', 'Số khách', 'Diện tích (m²)', 'Livestream', 'Loại IP', 'Ghi chú'];
 
 function getSheet_() {
   const props = PropertiesService.getScriptProperties();
@@ -18,6 +18,7 @@ function getSheet_() {
   }
   const sh = ss.getSheets()[0];
   if (sh.getLastRow() === 0) { sh.appendRow(HEADERS); sh.setFrozenRows(1); }
+  else if (sh.getRange(1, 1, 1, HEADERS.length).getValues()[0].join('|') !== HEADERS.join('|')) sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   return { ss: ss, sh: sh };
 }
 
