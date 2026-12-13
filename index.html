@@ -20,7 +20,7 @@
 {"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://itechct-wifi.pages.dev/#itechct","name":"ITECHCT – Wifi sự kiện Cần Thơ",
 "legalName":"Công ty TNHH Công nghệ ITECHCT","taxID":"1801610697",
 "description":"Cho thuê wifi sự kiện tại Cần Thơ và Miền Tây: tiệc tất niên, Year End Party, hội nghị, lễ ra mắt, livestream. Cáp quang riêng, bộ phát Aruba, dự phòng 5G tự động, kỹ thuật trực tại chỗ, hóa đơn VAT. Giải pháp hạ tầng CNTT cho doanh nghiệp.",
-"url":"https://itechct-wifi.pages.dev/","telephone":"+84939787870","email":"itechct@gmail.com",
+"url":"https://itechct-wifi.pages.dev/","telephone":"+84939787870","contactPoint":[{"@type":"ContactPoint","telephone":"+84939787870","contactType":"sales","areaServed":"VN","availableLanguage":"vi"},{"@type":"ContactPoint","telephone":"+84363754095","contactType":"customer support","areaServed":"VN","availableLanguage":"vi"}],"email":"itechct@gmail.com",
 "image":["https://itechct-wifi.pages.dev/img/og-wifi-su-kien-can-tho.jpg","https://itechct-wifi.pages.dev/img/hoi-nghi-bhxh-can-tho.jpg"],
 "logo":"https://itechct-wifi.pages.dev/img/logo-itechct.png","priceRange":"3.300.000 ₫ – 50.000.000 ₫",
 "address":{"@type":"PostalAddress","streetAddress":"191T/6A Trần Vĩnh Kiết, KV2","addressLocality":"Phường An Bình","addressRegion":"Cần Thơ","addressCountry":"VN"},
@@ -201,6 +201,7 @@ a{color:inherit}
 .contact{background:var(--ink);color:#C8D4E6}
 .contact .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 48px}
 .contact h2{color:#fff;font-size:clamp(28px,3.6vw,40px)}
+.phone.p2{margin-top:0;font-size:clamp(24px,3vw,32px)}
 .phone{display:block;margin:14px 0 6px;font:700 clamp(32px,4vw,44px)/1 Roboto,'Segoe UI',Arial,sans-serif;color:#8DB8FF;text-decoration:none;white-space:nowrap}
 .contact dl{margin:18px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 20px;font-size:16px}
 .contact dt{color:#8BA0BF}
@@ -322,6 +323,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
         <a class="btn" href="#goi-tat-nien">Xem gói tiệc tất niên</a>
         <a class="btn zl" href="https://zalo.me/0939787870" target="_blank" rel="noopener">Nhắn Zalo</a>
         <a class="link" href="tel:0939787870">Gọi 0939 78 78 70</a>
+        <a class="link" href="tel:0363754095">0363 754 095</a>
       </div>
     </div>
 
@@ -706,9 +708,10 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     <div>
       <h2>Có sự kiện sắp tới?</h2>
       <a class="phone" href="tel:0939787870">0939 78 78 70</a>
+      <a class="phone p2" href="tel:0363754095">0363 754 095</a>
       <p><strong style="color:#fff">Gọi hoặc nhắn Zalo 0939 78 78 70 là nhanh nhất.</strong> Chỉ cần tên và số điện thoại. Hoặc gửi mail tới <a href="mailto:itechct@gmail.com" style="color:#fff">itechct@gmail.com</a>, hay điền thông tin bên cạnh — ITECHCT liên hệ lại kèm phương án và báo giá.</p>
       <dl>
-        <dt>Điện thoại</dt><dd><a href="tel:0939787870">0939 78 78 70</a> (gọi là nhanh nhất)</dd>
+        <dt>Điện thoại</dt><dd><a href="tel:0939787870">0939 78 78 70</a> · <a href="tel:0363754095">0363 754 095</a> (gọi là nhanh nhất)</dd>
         <dt>Hóa đơn</dt><dd>Xuất hóa đơn GTGT (VAT) đầy đủ cho dịch vụ</dd>
         <dt>Email</dt><dd><a href="mailto:itechct@gmail.com">itechct@gmail.com</a></dd>
         <dt>Văn phòng</dt><dd>191T/6A, Trần Vĩnh Kiết, KV2, Phường An Bình, Thành phố Cần Thơ</dd>
@@ -749,7 +752,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   </div>
 </section>
 
-<footer><div class="in"><span>CÔNG TY TNHH CÔNG NGHỆ ITECHCT · MST 1801610697</span><span>Wifi sự kiện · Cần Thơ &amp; ĐBSCL</span></div></footer>
+<footer><div class="in"><span>CÔNG TY TNHH CÔNG NGHỆ ITECHCT · MST 1801610697</span><span>Hotline <a href="tel:0939787870">0939 78 78 70</a> · <a href="tel:0363754095">0363 754 095</a></span><span>Wifi sự kiện · Cần Thơ &amp; ĐBSCL</span></div></footer>
 
 <div class="fab">
   <a href="https://zalo.me/0939787870" target="_blank" rel="noopener" style="background:#0068FF" aria-label="Nhắn Zalo 0939 78 78 70">Zalo</a>
@@ -770,11 +773,11 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     btn.disabled = true; msg.style.color = '#C8D4E6'; msg.textContent = 'Đang gửi...';
     try {
       await fetch(ENDPOINT, {method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(f))});
-      ok('Đã gửi yêu cầu. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.');
+      ok('Đã gửi yêu cầu. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70 / 0363 754 095.');
       f.reset();
     } catch (err) {
       msg.style.color = '#FFB4A8';
-      msg.textContent = 'Chưa gửi được. Vui lòng gọi 0939 78 78 70.';
+      msg.textContent = 'Chưa gửi được. Vui lòng gọi 0939 78 78 70 hoặc 0363 754 095.';
     }
     btn.disabled = false;
   });
