@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://itechct-wifi.pages.dev/</loc><lastmod>2026-11-29</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://itechct-wifi.pages.dev/</loc><lastmod>2026-12-13</lastmod>
+    <image:image><image:loc>https://itechct-wifi.pages.dev/img/og-wifi-su-kien-can-tho.jpg</image:loc></image:image>
+    <image:image><image:loc>https://itechct-wifi.pages.dev/img/hoi-nghi-bhxh-can-tho.jpg</image:loc></image:image>
+  </url>
 </urlset>
