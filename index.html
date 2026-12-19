@@ -239,6 +239,11 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 .qe-l{font-size:14px;color:var(--muted);width:100%}
 .qest b{font-size:28px;color:var(--red)}
 .qe-n{font-size:13.5px;color:var(--muted);width:100%}
+.qsec{border-top:1px solid rgba(255,255,255,.15);margin-top:10px;padding-top:12px}
+.qsec-t{color:#fff;font-weight:700;font-size:17px;margin:0 0 6px}
+.qchk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:15px;margin:4px 0 8px}
+.qchk input{width:18px;height:18px;margin:0}
+#q-hd[hidden]{display:none}
 .qmore{margin:6px 0 10px}.qmore summary{cursor:pointer;color:#8DB8FF;font-weight:600;padding:6px 0}
 .qmore[open] summary{margin-bottom:8px}
 .qpriv{font-size:13.5px;color:#8BA0BF;margin:10px 0 0}
@@ -742,7 +747,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
         <label for="f-ten">Tên đơn vị / người liên hệ *<input id="f-ten" name="ten" required></label>
         <label for="f-sdt">Số điện thoại / Zalo *<input id="f-sdt" name="sdt" type="tel" required pattern="[0-9 +.]{9,15}"></label>
       </div>
-      <label for="f-em">Email – nhận báo giá tham khảo qua mail<input id="f-em" name="email" type="email" autocomplete="email" placeholder="VD: hanhchinh@congty.vn"></label>
+      <label for="f-em">Email – nhận báo giá tham khảo *<input id="f-em" name="email" type="email" required autocomplete="email" placeholder="VD: hanhchinh@congty.vn"></label>
       <div class="two">
         <label for="f-sk">Số khách dự kiến<input id="f-sk" name="sokhach" type="number" min="1" inputmode="numeric" placeholder="VD: 300"></label>
         <label for="f-sn">Số ngày sự kiện<input id="f-sn" name="songay" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
@@ -757,29 +762,39 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
         <b id="q-est-v">—</b>
         <span class="qe-n" id="q-est-n"></span>
       </div>
-      <details class="qmore" id="q-more">
-        <summary>Thêm chi tiết (không bắt buộc)</summary>
-        <label for="f-dd">Địa điểm<input id="f-dd" name="diadiem"></label>
-        <label for="f-nd">Nội dung sự kiện<textarea id="f-nd" name="noidung" rows="3" placeholder="VD: Tiệc tất niên công ty, bốc thăm trúng thưởng, check-in QR…"></textarea></label>
-        <p class="fhint">Kế hoạch chương trình – chưa rõ thì để trống, ITECHCT gọi lại hỏi:</p>
-        <div class="three">
-          <label for="f-su">Bắt đầu setup<input id="f-su" name="setup" type="datetime-local"></label>
-          <label for="f-bg">Bàn giao<input id="f-bg" name="bangiao" type="datetime-local"></label>
-          <label for="f-kt">Kết thúc – thu hồi<input id="f-kt" name="ketthuc" type="datetime-local"></label>
+      <div class="qsec" id="q-more">
+        <p class="qsec-t">Địa điểm triển khai &amp; xuất hóa đơn</p>
+        <label for="f-dd">Địa chỉ triển khai *<input id="f-dd" name="diadiem" required placeholder="VD: Sảnh tiệc A, khách sạn…, số nhà, đường, phường"></label>
+        <label class="qchk"><input type="checkbox" id="f-nohd" name="khonghoadon" value="Có"> Cá nhân / không cần hóa đơn VAT</label>
+        <div id="q-hd">
+          <label for="f-cty">Tên công ty xuất hóa đơn *<input id="f-cty" name="cty_hd" required></label>
+          <div class="two">
+            <label for="f-mst">Mã số thuế *<input id="f-mst" name="mst" required pattern="[0-9\- ]{10,16}" inputmode="numeric"></label>
+            <label for="f-dchd">Địa chỉ xuất hóa đơn *<input id="f-dchd" name="dc_hd" required></label>
+          </div>
         </div>
-        <div class="two">
-          <label for="f-dt">Diện tích (m²)<input id="f-dt" name="dientich" type="number" min="1" inputmode="numeric"></label>
-          <label for="f-ip">Loại IP<select id="f-ip" name="ip"><option>IP động</option><option>IP tĩnh</option><option>Chưa rõ, cần tư vấn</option></select></label>
-        </div>
-        <label for="f-gc">Ghi chú<textarea id="f-gc" name="ghichu" rows="3"></textarea></label>
-      </details>
+        <label for="f-nd">Nội dung sự kiện<textarea id="f-nd" name="noidung" rows="2" placeholder="VD: Tiệc tất niên công ty, bốc thăm trúng thưởng, check-in QR…"></textarea></label>
+        <details class="qmore">
+          <summary>Kế hoạch setup, diện tích, ghi chú (không bắt buộc)</summary>
+          <div class="three">
+            <label for="f-su">Bắt đầu setup<input id="f-su" name="setup" type="datetime-local"></label>
+            <label for="f-bg">Bàn giao<input id="f-bg" name="bangiao" type="datetime-local"></label>
+            <label for="f-kt">Kết thúc – thu hồi<input id="f-kt" name="ketthuc" type="datetime-local"></label>
+          </div>
+          <div class="two">
+            <label for="f-dt">Diện tích (m²)<input id="f-dt" name="dientich" type="number" min="1" inputmode="numeric"></label>
+            <label for="f-ip">Loại IP<select id="f-ip" name="ip"><option>IP động</option><option>IP tĩnh</option><option>Chưa rõ, cần tư vấn</option></select></label>
+          </div>
+          <label for="f-gc">Ghi chú<textarea id="f-gc" name="ghichu" rows="2"></textarea></label>
+        </details>
+      </div>
       <input type="hidden" name="giathamkhao" id="f-gtk">
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
         <button class="btn" type="submit" id="sendBtn">Nhận báo giá miễn phí</button>
         <span id="msg" role="status"></span>
       </div>
-      <p class="qpriv">Chỉ cần tên và số điện thoại; để lại email để nhận ngay báo giá tham khảo. Thông tin chỉ dùng để báo giá, không gửi quảng cáo.</p>
+      <p class="qpriv">Thông tin xuất hóa đơn giúp ITECHCT làm báo giá và hóa đơn VAT chính xác ngay từ đầu. Thông tin chỉ dùng để báo giá, không gửi quảng cáo.</p>
     </form>
   </div>
 </section>
@@ -799,7 +814,9 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw4Ub-2l_p1Bvj1JLMNX4j3lMG1RQC6d8ABe40up3jWEy7KK3v2W_7R-flgW7uVtYiQCg/exec';
   const f = document.getElementById('quote'), msg = document.getElementById('msg'), btn = document.getElementById('sendBtn');
   const ok = (t) => { msg.style.color = '#7EE2A8'; msg.textContent = t; };
-  const more=document.getElementById('q-more');
+  const more={};
+  const nohd=document.getElementById('f-nohd'),qhd=document.getElementById('q-hd');
+  nohd.addEventListener('change',()=>{qhd.hidden=nohd.checked;qhd.querySelectorAll('input').forEach(x=>{x.required=!nohd.checked;if(nohd.checked)x.value='';});});
   document.querySelectorAll('[data-goi]').forEach(a=>a.addEventListener('click',()=>{const n=document.getElementById('f-nd');n.value='Quan tâm: '+a.dataset.goi+(n.value?'\n'+n.value:'');more.open=true;const m=a.dataset.goi.match(/(\d+) khách/);if(m){document.getElementById('f-sk').value=m[1];qest();}}));
   const qest=()=>{
     const box=document.getElementById('q-est'),n=parseInt(document.getElementById('f-sk').value)||0;
@@ -827,7 +844,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       fd.set('ghichu',[fd.get('ghichu'),sn?'Số ngày: '+sn:'',gtk?'Giá tham khảo trên web: '+gtk:''].filter(Boolean).join('\n'));
       await fetch(ENDPOINT, {method: 'POST', mode: 'no-cors', body: new URLSearchParams(fd)});
       ok(fd.get('email') ? 'Đã gửi yêu cầu! Vui lòng kiểm tra email (cả mục Spam/Quảng cáo) để nhận báo giá tham khảo. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.' : 'Đã gửi yêu cầu! ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70 / 0363 754 095.');
-      f.reset(); qest();
+      f.reset(); qhd.hidden=false; qhd.querySelectorAll('input').forEach(x=>x.required=true); qest();
     } catch (err) {
       msg.style.color = '#FFB4A8';
       msg.textContent = 'Chưa gửi được. Vui lòng gọi 0939 78 78 70 hoặc 0363 754 095.';
