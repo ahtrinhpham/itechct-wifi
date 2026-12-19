@@ -9,13 +9,13 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar noprint" id="tb" hidden><span class="st" id="st">Chờ xác nhận</span><span class="sp"></span><a class="btn" href="#cf" id="tb-ok">Chấp nhận &amp; ký</a><button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải xuống PDF</button></div>
+  <div class="topbar noprint" id="tb" hidden><span class="st" id="st">Chờ xác nhận</span><span class="sp"></span><a class="btn" href="#cf" id="tb-ok">Chấp nhận &amp; ký</a><button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải xuống PDF</button><button class="btn ghost" type="button" onclick="shareQuote(this)">Chia sẻ</button></div>
   <div id="err" class="box noprint" hidden><h2>Không mở được báo giá</h2><p>Đường link không đầy đủ. Vui lòng liên hệ ITECHCT: <a href="tel:0939787870">0939 78 78 70</a>.</p></div>
   <article class="paper" id="q"></article>
 
   <div class="box noprint" id="acts" hidden>
     <div class="acts">
-      <button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải PDF</button> <button class="btn ghost" type="button" onclick="window.print()">In</button>
+      <button class="btn ghost" type="button" onclick="downloadPdf(this)">Tải PDF</button> <button class="btn ghost" type="button" onclick="window.print()">In</button> <button class="btn ghost" type="button" onclick="shareQuote(this)">Chia sẻ báo giá (gửi duyệt chi phí)</button> <a class="btn ghost" id="zl-share" target="_blank" rel="noopener" href="#">Gửi qua Zalo</a>
       <a class="btn ghost" href="tel:0939787870">Gọi ITECHCT 0939 78 78 70</a>
     </div>
   </div>
@@ -48,6 +48,15 @@
 </div>
 <script src="/bao-gia/common.js"></script>
 <script>
+/* Chia sẻ link báo giá cho người duyệt */
+function shareUrl() { const u = new URL(location.href); return location.origin + location.pathname + '?id=' + (u.searchParams.get('id') || ''); }
+async function shareQuote(btn) {
+  const url = shareUrl(), title = document.title;
+  if (navigator.share) { try { await navigator.share({ title: title, text: title + ' – xem và duyệt chi phí:', url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); } catch (e) { prompt('Sao chép link báo giá:', url); return; }
+  const old = btn.textContent; btn.textContent = 'Đã sao chép link ✓'; setTimeout(() => btn.textContent = old, 2200);
+}
+document.addEventListener('DOMContentLoaded', () => { const z = document.getElementById('zl-share'); if (z) z.href = 'https://zalo.me/share?url=' + encodeURIComponent(shareUrl()); });
 /* Tạo file PDF thật từ báo giá (tải thư viện khi cần) */
 function loadLib(src, test) { return new Promise((ok, no) => { if (test()) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 async function buildPdf() {
