@@ -252,6 +252,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 .qpriv{font-size:13.5px;color:#8BA0BF;margin:10px 0 0}
 .goq{position:fixed;left:16px;bottom:16px;z-index:40;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 8px 22px rgba(16,40,80,.3);transition:opacity .2s}
 .goq.hide{opacity:0;pointer-events:none}
+.goq{display:flex;align-items:center}.gq-t{display:flex;flex-direction:column;line-height:1.2}.gq-t small{font-weight:500;font-size:12.5px;opacity:.9}
 .goq .gq-d{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7EE2A8;margin-right:8px;vertical-align:1px;animation:gqp 1.6s infinite}
 @keyframes gqp{0%{box-shadow:0 0 0 0 rgba(126,226,168,.8)}70%{box-shadow:0 0 0 9px rgba(126,226,168,0)}100%{box-shadow:0 0 0 0 rgba(126,226,168,0)}}
 @media (max-width:600px){.goq{left:12px;bottom:12px;padding:11px 16px;font-size:15px}}
@@ -730,7 +731,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 <section class="band contact" id="lien-he">
   <div class="in">
     <div>
-      <h2>Có sự kiện sắp tới?</h2>
+      <h2>Nhận báo giá wifi sự kiện, line ngắn hạn miễn phí</h2>
       <a class="phone" href="tel:0939787870">0939 78 78 70</a>
       <a class="phone p2" href="tel:0363754095">0363 754 095</a>
       <p><strong style="color:#fff">Gọi hoặc nhắn Zalo 0939 78 78 70 là nhanh nhất.</strong> Chỉ cần tên và số điện thoại. Hoặc gửi mail tới <a href="mailto:itechct@gmail.com" style="color:#fff">itechct@gmail.com</a>, hay điền thông tin bên cạnh — ITECHCT liên hệ lại kèm phương án và báo giá.</p>
@@ -743,7 +744,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     </div>
     <form id="quote">
       <div class="qhead">
-        <p class="qt">Nhận báo giá miễn phí</p>
+        <p class="qt">Nhận báo giá wifi sự kiện, line ngắn hạn – miễn phí</p>
         <ul class="qben"><li>Xem ngay giá tham khảo</li><li>Khảo sát địa điểm miễn phí</li><li>ITECHCT gọi lại trong ngày, giữ lịch mùa tất niên</li></ul>
       </div>
       <div class="two">
@@ -805,7 +806,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 
 <footer><div class="in"><span><a href="/wifi-tiec-tat-nien-can-tho/" style="color:inherit">Wifi tiệc tất niên</a> · <a href="/wifi-hoi-nghi-can-tho/" style="color:inherit">Wifi hội nghị</a> · <a href="/wifi-su-kien-mien-tay/" style="color:inherit">Wifi sự kiện Miền Tây</a></span><span>CÔNG TY TNHH CÔNG NGHỆ ITECHCT · MST 1801610697</span><span>Hotline <a href="tel:0939787870">0939 78 78 70</a> · <a href="tel:0363754095">0363 754 095</a></span><span>Wifi sự kiện · Cần Thơ &amp; ĐBSCL</span></div></footer>
 
-<a class="goq" id="goq" href="#lien-he"><span class="gq-d"></span>Nhận báo giá miễn phí</a>
+<a class="goq" id="goq" href="#lien-he"><span class="gq-d"></span><span class="gq-t"><b>Nhận báo giá miễn phí</b><small>Wifi sự kiện · Line ngắn hạn</small></span></a>
 <div class="fab">
   <a href="https://zalo.me/0939787870" target="_blank" rel="noopener" style="background:#0068FF" aria-label="Nhắn Zalo 0939 78 78 70">Zalo</a>
   <a href="mailto:itechct@gmail.com?subject=Y%C3%AAu%20c%E1%BA%A7u%20b%C3%A1o%20gi%C3%A1%20wifi%20s%E1%BB%B1%20ki%E1%BB%87n" style="background:#174AA8" aria-label="Gửi mail cho ITECHCT"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
@@ -844,7 +845,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   const calcBtn=document.querySelector('.calc-out .btn');
   if(calcBtn) calcBtn.addEventListener('click',()=>{const cn=document.getElementById('c-n'),cd=document.getElementById('c-d');if(cn&&cn.value)document.getElementById('f-sk').value=cn.value;if(cd&&cd.value)document.getElementById('f-sn').value=cd.value;qest();});
   const goq=document.getElementById('goq'),hero=document.querySelector('.hero'),ct=document.getElementById('lien-he');
-  if(goq&&'IntersectionObserver' in window){let hv=true,cv=false;const upd=()=>goq.classList.toggle('hide',cv);
+  if(goq&&'IntersectionObserver' in window){let hv=true,cv=false;const upd=()=>{};
     new IntersectionObserver(e=>{hv=e[0].isIntersecting;upd();}).observe(hero);
     new IntersectionObserver(e=>{cv=e[0].isIntersecting;upd();}).observe(ct);}
   f.addEventListener('submit', async (e) => {
