@@ -561,14 +561,14 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   <div class="in">
     <div class="sh">
       <h2>Tính giá nhanh</h2>
-      <p>Chọn đường truyền để ra giá. Giá cước đường truyền là cố định, áp dụng khi địa điểm đã có sẵn hạ tầng cáp quang. Phần thiết bị là tạm tính. ITECHCT khảo sát thực địa để xác định việc kéo đường truyền vào địa điểm dễ hay khó, cùng địa hình và diện tích, rồi chốt giá chính xác.</p>
+      <p>Nhập số khách và số ngày là ra giá ngay. Đường truyền tự chọn theo số khách, đổi được nếu cần.</p>
     </div>
     <div class="calc">
       <div class="calc-in">
         <label for="c-n">Số khách dự kiến<input id="c-n" type="number" min="1" max="5000" value="200" inputmode="numeric"></label>
         <label for="c-d">Số ngày sự kiện<input id="c-d" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
         <label for="c-l">Đường truyền internet<select id="c-l">
-          <option value="" selected disabled>— Chọn đường truyền —</option>
+          <option value="auto" selected>Tự chọn theo số khách (khuyến nghị)</option>
           <option value="2">300 Mbps · IP tĩnh</option>
           <option value="3">500 Mbps · IP tĩnh</option>
           <option value="4">800 Mbps · IP tĩnh</option>
@@ -578,7 +578,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
         </select></label>
         <label for="c-nl" id="c-nl-w">Số đường truyền<input id="c-nl" type="number" min="1" max="10" value="1" inputmode="numeric"></label>
         <label for="c-tr">Kỹ thuật trong sự kiện<select id="c-tr"><option value="0" selected>Không trực – lắp đặt, bàn giao, thu hồi, hỗ trợ từ xa</option><option value="1">Thêm IT trực tại chỗ (+1 triệu/người/ngày)</option></select></label>
-        <p class="warn" id="c-trw" hidden>Hỗ trợ từ xa: khi có sự cố cần xử lý tại chỗ, kỹ thuật cần thời gian di chuyển nên có thể không kịp trong lúc chương trình đang diễn ra. Sự kiện quan trọng, có livestream nên chọn trực tại chỗ.</p>
+        <p class="warn" id="c-trw" hidden>Sự kiện quan trọng hoặc có livestream nên thêm IT trực tại chỗ.</p>
         <p class="warn" id="c-warn" hidden></p>
       </div>
       <div class="calc-out" aria-live="polite">
@@ -591,8 +591,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       </div>
     </div>
     <p class="note">* Đã gồm phí lắp đặt đường truyền <strong>từ 450.000đ</strong>, áp dụng khi địa điểm có sẵn hạ tầng cáp quang. Địa điểm chưa có hạ tầng hoặc phải <strong>kéo thêm cáp quang</strong> (bãi đất trống, khu ngoài trời, xa trục cáp…) tính thêm theo số mét cáp và độ khó thi công, báo sau khảo sát.</p>
-    <p class="note">** Lắp đặt thêm điểm phát wifi ngoài cấu hình trên, hoặc thiết bị chuyên dụng (wifi ngoài trời tầm xa, cầu nối không dây, đường truyền riêng cho livestream, tủ rack, UPS…) <strong>tính thêm</strong> theo khảo sát.</p>
-    <p class="note"><strong>Xuất hóa đơn VAT đầy đủ cho dịch vụ.</strong> Đã gồm thiết bị, đường truyền cáp quang riêng, phí lắp đặt, dự phòng 5G (hỗ trợ miễn phí), kỹ thuật lắp đặt – trực – thu hồi và bàn giao trước sự kiện nửa ngày. Giá chính xác tùy địa hình và diện tích khu vực (trong nhà, ngoài trời, nhiều tầng, khoảng cách kéo cáp) — ITECHCT khảo sát rồi báo giá chính thức.</p>
+    <p class="note">** Lắp thêm điểm phát wifi hoặc thiết bị chuyên dụng (wifi ngoài trời tầm xa, cầu nối không dây, đường riêng cho livestream…) tính thêm. Có xuất hóa đơn VAT. Giá chính xác chốt sau khảo sát địa điểm.</p>
   </div>
 </section>
 
@@ -870,7 +869,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
       T.textContent='Chọn đường truyền'; V.textContent='Chọn đường truyền internet để xem giá.';
       document.getElementById('c-line').textContent='—'; document.getElementById('c-eq').textContent='—';
     } else {
-      const o=ALL[+L.value], nl=Math.max(1,Math.min(10,parseInt(NL.value)||1));
+      const o=ALL[L.value==='auto'?(n<=300?2:n<=1000?3:5):+L.value], nl=Math.max(1,Math.min(10,parseInt(NL.value)||1));
       if(o[0]*nl < n*0.5){ W.hidden=false; W.textContent='Băng thông có thể không đủ cho '+n+' khách — nên chọn gói lớn hơn hoặc thêm đường truyền.'; }
       const equip=(ap*AP+sw24*SW24+sw8*SW8+router)*d + labor + ap*CABLE;
       const line=nl*(o[2]*(d+1)+INSTALL), total=equip+line;
