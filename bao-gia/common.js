@@ -99,7 +99,8 @@ function bankBlock(q, t) {
   return `<div class="bank"><div><div class="bk-t">Chuyển khoản ${q.loai === 'ht' ? 'tạm ứng' : 'đặt cọc'} 50%</div><div class="bk-a">${vnd(coc)}</div>
     <p>Ngân hàng: <b>${b.ten}</b></p><p>Số tài khoản: <b class="stk">${b.stk}</b></p><p>Chủ tài khoản: <b>${b.chu}</b></p>
     <p>Nội dung: <b>${esc(nd)}</b></p>
-    <p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p></div>
+    <p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p>
+    <p class="bk-warn"><b>Lưu ý:</b> Trước khi chuyển khoản, Quý khách vui lòng <b>gọi xác nhận với người phụ trách ITECHCT – Phạm Trường Trinh, 0939 78 78 70</b>. ITECHCT chỉ nhận thanh toán vào đúng tài khoản công ty ghi trên báo giá này.</p></div>
     <div class="qrbox"><img class="qr" id="qrimg" alt="Mã VietQR chuyển khoản đặt cọc ${esc(q.so)}"><div class="gc" style="text-align:center">VietQR · Napas 247</div></div></div>`;
 }
 function drawQR(text) {
