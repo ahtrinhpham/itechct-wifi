@@ -244,6 +244,9 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
 .qchk{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:15px;margin:4px 0 8px}
 .qchk input{width:18px;height:18px;margin:0}
 #q-hd[hidden]{display:none}
+.qlink{background:#fff;color:var(--ink);border-radius:10px;padding:14px 16px;margin:10px 0;border:2px solid #7EE2A8}
+.qlink[hidden]{display:none}.ql-t{margin:0 0 8px;font-size:17px}.ql-a{display:flex;flex-wrap:wrap;gap:10px}
+.qlink .btn.ghost{background:#fff;color:var(--red);border:2px solid var(--red)}.ql-u{font-size:12.5px;color:var(--muted);word-break:break-all;margin:8px 0 0}
 .qmore{margin:6px 0 10px}.qmore summary{cursor:pointer;color:#8DB8FF;font-weight:600;padding:6px 0}
 .qmore[open] summary{margin-bottom:8px}
 .qpriv{font-size:13.5px;color:#8BA0BF;margin:10px 0 0}
@@ -788,6 +791,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
           <label for="f-gc">Ghi chú<textarea id="f-gc" name="ghichu" rows="2"></textarea></label>
         </details>
       </div>
+      <div class="qlink" id="q-link" hidden></div>
       <input type="hidden" name="giathamkhao" id="f-gtk">
       <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
@@ -818,6 +822,14 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
   const nohd=document.getElementById('f-nohd'),qhd=document.getElementById('q-hd');
   nohd.addEventListener('change',()=>{qhd.hidden=nohd.checked;qhd.querySelectorAll('input').forEach(x=>{x.required=!nohd.checked;if(nohd.checked)x.value='';});});
   document.querySelectorAll('[data-goi]').forEach(a=>a.addEventListener('click',()=>{const n=document.getElementById('f-nd');n.value='Quan tâm: '+a.dataset.goi+(n.value?'\n'+n.value:'');more.open=true;const m=a.dataset.goi.match(/(\d+) khách/);if(m){document.getElementById('f-sk').value=m[1];qest();}}));
+  const showQ=(r)=>{
+    const b=document.getElementById('q-link'); if(!b||!r||!r.link) return;
+    b.hidden=false;
+    b.innerHTML='<p class="ql-t">Báo giá <b>'+r.so+'</b> của Quý khách đã sẵn sàng</p><div class="ql-a"><a class="btn" href="'+r.link+'" target="_blank" rel="noopener">Xem báo giá</a><button class="btn ghost" type="button" id="ql-sh">Chia sẻ / sao chép link</button></div><p class="ql-u">'+r.link+'</p>';
+    document.getElementById('ql-sh').onclick=async(ev)=>{const u=r.link;if(navigator.share){try{await navigator.share({title:'Báo giá wifi sự kiện '+r.so,url:u});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(u);ev.target.textContent='Đã sao chép ✓';}catch(e){prompt('Sao chép link báo giá:',u);}};
+    b.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  try{const o=JSON.parse(localStorage.getItem('itc-bg')||'null'); if(o&&o.link&&Date.now()-o.t<30*864e5) showQ(o);}catch(e){}
   const qest=()=>{
     const box=document.getElementById('q-est'),n=parseInt(document.getElementById('f-sk').value)||0;
     if(!window.itcEstimate||n<1){box.hidden=true;document.getElementById('f-gtk').value='';return;}
@@ -842,8 +854,10 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24p
     try {
       const fd=new FormData(f), gtk=fd.get('giathamkhao'), sn=fd.get('songay');
       fd.set('ghichu',[fd.get('ghichu'),sn?'Số ngày: '+sn:'',gtk?'Giá tham khảo trên web: '+gtk:''].filter(Boolean).join('\n'));
-      await fetch(ENDPOINT, {method: 'POST', mode: 'no-cors', body: new URLSearchParams(fd)});
-      ok(fd.get('email') ? 'Đã gửi yêu cầu! Vui lòng kiểm tra email (cả mục Spam/Quảng cáo) để nhận báo giá tham khảo. ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.' : 'Đã gửi yêu cầu! ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70 / 0363 754 095.');
+      const res = await fetch(ENDPOINT, {method: 'POST', body: new URLSearchParams(fd)});
+      let r = {}; try { r = await res.json(); } catch (e2) {}
+      if (r.link) { try { localStorage.setItem('itc-bg', JSON.stringify({so: r.so, link: r.link, t: Date.now()})); } catch (e3) {} showQ(r); }
+      ok(r.link ? 'Đã gửi yêu cầu! Báo giá cũng đã gửi vào email của Quý khách (kiểm tra cả mục Spam).' : 'Đã gửi yêu cầu! Vui lòng kiểm tra email (cả mục Spam). ITECHCT sẽ gọi lại sớm — cần nhanh: 0939 78 78 70.');
       f.reset(); qhd.hidden=false; qhd.querySelectorAll('input').forEach(x=>x.required=true); qest();
     } catch (err) {
       msg.style.color = '#FFB4A8';
