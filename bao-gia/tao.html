@@ -470,7 +470,7 @@ details summary{cursor:pointer}
     el.innerHTML = l.length ? l.slice(0, 50).map(r => '<div class="rc"><div><div class="h">' + esc(r.kh || '(chưa có tên khách)') + '</div><div class="s">' + esc(r.so) + (r.sk ? ' · ' + esc(r.sk) : '') + '</div><div class="s">bản ' + r.ver + (r.upd ? ' · ' + new Date(r.upd).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '') + (r.st ? ' · <span class="pill ' + stc(r.st) + '">' + esc(r.st) + '</span>' : '') + '</div></div><b style="color:var(--ink);font-size:14px;white-space:nowrap">' + vnd(r.total) + '</b><div class="a"><button type="button" class="btn sm" data-id="' + r.id + '" data-k="' + esc(r.key) + '">Sửa</button><a class="btn ghost sm" target="_blank" rel="noopener" href="/bao-gia/?id=' + r.id + '">Xem</a><button type="button" class="btn ghost sm" data-cp="' + r.id + '">Chép link</button><button type="button" class="btn ghost sm" data-qdel="' + r.id + '" title="Xóa báo giá nháp / thử">🗑</button></div></div>').join('') : '<p class="gc">' + (kw ? 'Không tìm thấy.' : 'Chưa có báo giá nào.') + '</p>';
     el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => openId(b.dataset.id, b.dataset.k));
     el.querySelectorAll('[data-qdel]').forEach(b => b.onclick = async () => { const r = l.find(x => String(x.id) === b.dataset.qdel); if (!confirm('Xóa báo giá ' + (r ? r.so + ' – ' + (r.kh || '') : '') + '?\nBáo giá sẽ ẩn khỏi danh sách và trang Quản lý; link khách vẫn còn trong Google Sheet (cột Trạng thái = "Đã xóa") nếu cần khôi phục.')) return; b.disabled = true; try { const x = await (await fetch('/ve-so-do/api', { method: 'POST', body: new URLSearchParams({ action: 'q_del', id: b.dataset.qdel }), credentials: 'same-origin' })).json(); if (!x.ok) throw new Error(x.err); if (server) server = server.filter(y => String(y.id) !== b.dataset.qdel); try { localStorage.setItem('bg-recent', JSON.stringify(recent().filter(y => String(y.id) !== b.dataset.qdel))); } catch (e) {} showRecent(); } catch (e) { alert('Không xóa được: ' + e.message); b.disabled = false; } });
-    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const u = location.origin + '/bao-gia/?id=' + b.dataset.cp; try { await navigator.clipboard.writeText(u); b.textContent = 'Đã chép'; setTimeout(() => b.textContent = 'Chép link', 1500); } catch(e) { prompt('Link gửi khách:', u); } });
+    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { const u = location.origin + '/bao-gia/?id=' + b.dataset.cp + '&z=' + Date.now().toString(36).slice(-4); try { await navigator.clipboard.writeText(u); b.textContent = 'Đã chép'; setTimeout(() => b.textContent = 'Chép link', 1500); } catch(e) { prompt('Link gửi khách:', u); } });
   }
   async function openId(id, key) {
     const lm = document.getElementById('lmsg'); lm.className = 'msg'; lm.textContent = 'Đang mở báo giá...';
@@ -535,7 +535,7 @@ details summary{cursor:pointer}
   };
   function showLink(id) {
     try { const e = f.kh_email && f.kh_email.value.trim(); if (e && !document.getElementById('m-to').value) document.getElementById('m-to').value = e; } catch (_) {}
-    const url = location.origin + '/bao-gia/?id=' + id;
+    const url = location.origin + '/bao-gia/?id=' + id + '&z=' + Date.now().toString(36).slice(-4);
     document.getElementById('link').textContent = url;
     document.getElementById('view').href = url;
     document.getElementById('out').hidden = false;
