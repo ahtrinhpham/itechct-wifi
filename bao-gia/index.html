@@ -144,7 +144,7 @@ async function downloadPdf(btn) {
   qel.addEventListener('change', e => { if (!e.target.classList.contains('optck')) return; window.__optPick = [...qel.querySelectorAll('.optck:checked')].map(x => +x.dataset.i); const tmp = document.createElement('div'); renderQuote(q, tmp, window.__optPick); ['.tot', '.bank'].forEach(sel => { const a = qel.querySelector(sel), b = tmp.querySelector(sel); if (a && b) a.replaceWith(b); }); });
   if (id && !pv && localStorage.getItem('itc-admin') !== '1') { try { fetch(ENDPOINT + '?action=qview&id=' + encodeURIComponent(id)); } catch (e) {} }
   document.title = (q.loai === 'tb' ? 'Báo giá thiết bị ' : q.loai === 'ht' ? 'Báo giá hạ tầng CNTT ' : 'Báo giá wifi sự kiện ') + q.so + ' – ITECHCT';
-  if (ver > 1 && localStorage.getItem('itc-admin') === '1') document.getElementById('qver').textContent = '(bản ' + ver + ' – chỉ anh thấy)';
+  
   document.getElementById('acts').hidden = false;
   document.getElementById('tb').hidden = false;
   if (old) { document.getElementById('qver').textContent = 'Bản ' + ver + ' (bản cũ)'; const n = document.createElement('p'); n.className = 'note noprint'; n.style.marginBottom = '12px'; n.innerHTML = 'Đây là <b>bản ' + ver + '</b> (lưu trữ). Bản hiện hành là bản ' + old + ' — <a href="/bao-gia/?id=' + encodeURIComponent(id) + '">mở bản hiện hành</a>.'; qel.before(n); document.getElementById('tb-ok').hidden = true; document.getElementById('st').textContent = 'Bản lưu trữ'; return; }
