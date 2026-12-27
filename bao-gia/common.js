@@ -110,12 +110,12 @@ function vietqr(bin, stk, amount, info) {
 function bankBlock(q, t) {
   if (q.coc === 'none') return '';
   const pb = q.bank && q.bank.stk ? q.bank : null, b = pb || CTY.bank, tb = q.loai === 'tb', noDep = q.coc === 'khong', pct = noDep ? 100 : payPct(q);
-  const coc = Math.round(t.total * pct / 100), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (pct >= 100 ? ' THANHTOAN' : tb ? ' TAMUNG' : q.loai === 'ht' ? ' TAMUNG THICONG' : ' COC WIFI SUKIEN')).trim().slice(0, 25);
+  const coc = Math.round(t.total * pct / 100), nd = q.ndck === false ? '' : (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (pct >= 100 ? ' THANHTOAN' : tb ? ' TAMUNG' : q.loai === 'ht' ? ' TAMUNG THICONG' : ' COC WIFI SUKIEN')).trim().slice(0, 25);
   if (b.bin && b.stk) setTimeout(() => drawQR(vietqr(b.bin, b.stk, coc, nd)), 0);
   const title = noDep ? 'Thông tin thanh toán (không đặt cọc – thanh toán khi hoàn thành)' : pct >= 100 ? 'Chuyển khoản thanh toán' : 'Chuyển khoản ' + (q.loai === 'sk' || !q.loai ? 'đặt cọc' : 'tạm ứng') + ' ' + pct + '%';
   return `<div class="bank"><div><div class="bk-t">${title}</div><div class="bk-a">${vnd(coc)}</div>
     <p>Ngân hàng: <b>${esc(b.ten)}</b></p><p>Số tài khoản: <b class="stk">${esc(b.stk)}</b></p><p>Chủ tài khoản: <b>${esc(b.chu)}</b></p>
-    <p>Nội dung: <b>${esc(nd)}</b></p>
+    ${nd ? `<p>Nội dung: <b>${esc(nd)}</b></p>` : ''}
     ${b.bin ? '<p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p>' : ''}
     <p class="bk-warn"><b>Lưu ý:</b> Sau khi chuyển khoản, Quý khách vui lòng <b>gọi xác nhận với người phụ trách ITECHCT – Phạm Trường Trinh, 0939 78 78 70</b>. ${pb ? 'Tài khoản trên là tài khoản được ITECHCT chỉ định cho báo giá này.' : 'ITECHCT chỉ nhận thanh toán vào đúng tài khoản công ty ghi trên báo giá này.'}</p></div>
     ${b.bin ? `<div class="qrbox"><img class="qr" id="qrimg" alt="Mã VietQR ${esc(q.so)}"><div class="gc" style="text-align:center">VietQR · Napas 247</div></div>` : ''}</div>`;
@@ -174,9 +174,9 @@ function payPct(q) { const k = q.ttk; if (k === 'pct') return Math.min(100, Math
 
 /* ===== Mẫu báo giá chuẩn văn bản Việt Nam (A4, Times New Roman) ===== */
 function vnBank(q, t, pb, pct) {
-  const amt = Math.round(t.total * pct / 100), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (pct >= 100 ? ' THANHTOAN' : ' TAMUNG')).trim().slice(0, 25);
+  const amt = Math.round(t.total * pct / 100), nd = q.ndck === false ? '' : (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (pct >= 100 ? ' THANHTOAN' : ' TAMUNG')).trim().slice(0, 25);
   const acc = []; if (q.qrc) acc.push(['c', CTY.bank, 'Tài khoản công ty']); if (q.qrp) acc.push(['p', BANK_TN, 'Tài khoản cá nhân Giám đốc']);
-  const head = `<b>Chuyển khoản${pct < 100 ? ' (tạm ứng ' + pct + '%)' : ''}: ${(amt || 0).toLocaleString('vi-VN')} đ</b><br>Nội dung: <b>${esc(nd)}</b>`;
+  const head = `<b>Chuyển khoản${pct < 100 ? ' (tạm ứng ' + pct + '%)' : ''}: ${(amt || 0).toLocaleString('vi-VN')} đ</b>${nd ? `<br>Nội dung: <b>${esc(nd)}</b>` : ''}`;
   if (!acc.length) return `<p style="margin:6px 0 0">${head}<br>${esc(pb.chu)} · STK <b>${esc(pb.stk)}</b> · ${esc(pb.ten)}. <i>Chuyển xong vui lòng gọi xác nhận.</i></p>`;
   acc.forEach(a => { if (a[1].bin) setTimeout(() => drawQRto('vqr-' + a[0], vietqr(a[1].bin, a[1].stk, amt, nd)), 0); });
   return `<div style="margin:6px 0 0;page-break-inside:avoid;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:190px;font-size:14px">${head}<br><i>Chuyển xong vui lòng gọi xác nhận: ${esc(String(q.nv || CTY.dt).replace(/^.*?(\d[\d .]{8,})$/, '$1'))}</i></div>${acc.map(a => `<div style="display:flex;gap:6px;align-items:center;border:1px solid #999;border-radius:6px;padding:3px 6px"><img id="vqr-${a[0]}" alt="VietQR" style="width:78px;height:78px"><div style="font-size:13px;line-height:1.3;max-width:150px"><b>${esc(a[1].chu)}</b><br>STK <b>${esc(a[1].stk)}</b><br>${esc(String(a[1].ten).split(/\s[–-]\s/)[0])}</div></div>`).join('')}</div>`;
