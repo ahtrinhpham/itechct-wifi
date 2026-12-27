@@ -54,7 +54,8 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--ln);bo
 </main>
 <div class="bar"><button id="b-clear">Phiếu mới</button><button class="p" id="b-send">📤 Gửi về hệ thống</button></div>
 <script>
-const $=id=>document.getElementById(id),DK='itc-ks-draft';let D={mode:'new',types:['lan'],v:{}},PJS=[];
+const PUB=!!window.KS_PUBLIC,QS=new URLSearchParams(location.search),GAS='https://script.google.com/macros/s/AKfycbw4Ub-2l_p1Bvj1JLMNX4j3lMG1RQC6d8ABe40up3jWEy7KK3v2W_7R-flgW7uVtYiQCg/exec';
+const $=id=>document.getElementById(id),DK=PUB?'itc-ks-pub':'itc-ks-draft';var D={mode:'new',types:['lan'],v:{}},PJS=[];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 try{const x=JSON.parse(localStorage.getItem(DK));if(x&&x.v)D=x;}catch(e){}
 const today=()=>new Date().toISOString().slice(0,10);
@@ -66,10 +67,10 @@ function q(k,l,kind,opts,unit){const key=k,val=D.v[key]??'';
  if(kind==='num')return `<label class="f"><span>${l}</span><div class="num"><button type="button" data-step="-1" data-k="${key}">−</button><input data-in="${key}" type="number" inputmode="numeric" min="0" value="${esc(val)}"><button type="button" data-step="1" data-k="${key}">+</button><span class="u">${unit||''}</span></div></label>`;
  if(kind==='area')return `<label class="f"><span>${l}</span><textarea data-in="${key}">${esc(val)}</textarea></label>`;
  return `<label class="f"><span>${l}</span><input data-in="${key}" value="${esc(val)}"></label>`;}
-function render(){$('types').innerHTML=Object.entries(KSDEF).map(([k,[l]])=>`<button type="button" class="chip${D.types.includes(k)?' on':''}" data-t="${k}">${l}</button>`).join('');
+var render=function(){$('types').innerHTML=Object.entries(KSDEF).map(([k,[l]])=>`<button type="button" class="chip${D.types.includes(k)?' on':''}" data-t="${k}">${l}</button>`).join('');
  $('groups').innerHTML=D.types.filter(t=>KSDEF[t]).map(t=>`<div class="card grp"><h2>${KSDEF[t][0]}</h2>${KSDEF[t][1].map(([k,l,kind,o,u])=>q(t+'_'+k,l,kind,o,u)).join('')}</div>`).join('');
- META.forEach(k=>{$('m_'+k).value=D.m?.[k]||'';});SF.forEach(k=>{$('s_'+k).value=D.v[k]||(k==='ngay'?today():k==='nguoiks'?(localStorage.getItem('itc-ks-nguoi')||''):'');});
- $('m-new').classList.toggle('on',D.mode==='new');$('m-old').classList.toggle('on',D.mode==='old');$('newbox').hidden=D.mode!=='new';$('oldbox').hidden=D.mode!=='old';}
+ META.forEach(k=>{$('m_'+k).value=D.m?.[k]||'';});SF.forEach(k=>{const el=$('s_'+k);if(el)el.value=D.v[k]||(k==='ngay'?today():k==='nguoiks'?(localStorage.getItem('itc-ks-nguoi')||''):'');});
+ if($('m-new')){$('m-new').classList.toggle('on',D.mode==='new');$('m-old').classList.toggle('on',D.mode==='old');}$('newbox').hidden=D.mode!=='new';$('oldbox').hidden=D.mode!=='old';}
 document.addEventListener('click',e=>{const t=e.target;
  const ty=t.closest('[data-t]');if(ty){const k=ty.dataset.t;D.types=D.types.includes(k)?D.types.filter(x=>x!==k):[...D.types,k];if(!D.types.length)D.types=[k];persist();render();return;}
  const c=t.closest('.chip[data-o]');if(c){const box=c.closest('[data-q]'),k=box.dataset.q;let sel=String(D.v[k]||'').split(', ').filter(Boolean);const o=c.dataset.o;if(box.dataset.kind==='radio')sel=sel[0]===o?[]:[o];else sel=sel.includes(o)?sel.filter(x=>x!==o):[...sel,o];D.v[k]=sel.join(', ');box.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',sel.includes(b.dataset.o)));persist();return;}
@@ -78,7 +79,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.in){D.v[t.da
 $('m-new').onclick=()=>{D.mode='new';persist();render();};$('m-old').onclick=()=>{D.mode='old';persist();render();loadPj();};
 async function loadPj(){try{const r=await api({action:'pj_list'});PJS=r.items||[];$('pjsel').innerHTML='<option value="">— Chọn dự án —</option>'+PJS.map(x=>`<option value="${x.id}"${x.id===D.pj?' selected':''}>${esc(x.ma)} · ${esc(x.ten)}${x.cty?' – '+esc(x.cty):''}</option>`).join('');}catch(e){$('pjsel').innerHTML='<option>Không tải được – kiểm tra mạng</option>';}}
 $('pjsel').onchange=e=>{D.pj=e.target.value;persist();};
-function survey(){const s={types:D.types};SF.forEach(k=>s[k]=$('s_'+k).value.trim());if(!s.ngay)s.ngay=today();Object.entries(D.v).forEach(([k,v])=>{if(k.includes('_')&&D.types.includes(k.split('_')[0])&&v!=='')s[k]=String(v);});return s;}
+function survey(){const s={types:D.types};SF.forEach(k=>{const el=$('s_'+k);s[k]=el?el.value.trim():'';});if(!s.ngay)s.ngay=today();Object.entries(D.v).forEach(([k,v])=>{if(k.includes('_')&&D.types.includes(k.split('_')[0])&&v!=='')s[k]=String(v);});return s;}
 function b64e(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 /* Báo giá sơ bộ từ phiếu khảo sát */
 function quoteFrom(s,m){const n=k=>+s[k]||0,has=(k,o)=>String(s[k]||'').includes(o),items=[];const onlySk=s.types.length===1&&s.types[0]==='wifisk';
@@ -107,7 +108,20 @@ $('b-send').onclick=async()=>{const s=survey(),btn=$('b-send');let meta={},id=nu
  catch(e){if(e.message!=='auth')alert('Chưa gửi được ('+e.message+'). Phiếu vẫn được giữ trên điện thoại – có sóng thì bấm Gửi lại.');}
  finally{btn.disabled=false;btn.textContent='📤 Gửi về hệ thống';}};
 $('b-clear').onclick=()=>{if(confirm('Xóa phiếu đang nhập và làm phiếu mới?')){localStorage.removeItem(DK);D={mode:'new',types:['lan'],v:{}};render();scrollTo(0,0);}};
-render();if(D.mode==='old')loadPj();
+if(PUB){document.querySelector('header a').remove();document.querySelector('header h1').textContent='📝 Phiếu khảo sát nhu cầu – ITECHCT';document.querySelector('.seg').remove();$('s_nguoiks').closest('label').remove();$('s_daidien').closest('label').querySelector('span').textContent='Người điền phiếu / chức vụ';D.mode='new';
+ document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="card" style="background:#eef4ff;border-color:#c7dafe"><b>Xin chào!</b> Quý khách vui lòng chọn nhu cầu và bấm chọn các thông tin phù hợp (chỉ mất 2–3 phút). ITECHCT sẽ liên hệ tư vấn và gửi báo giá. Hotline/Zalo: <a href="tel:0939787870">0939 78 78 70</a> · <a href="https://zalo.me/0363754095">0363 754 095</a></div>');
+ document.querySelector('main').insertAdjacentHTML('beforeend','<input id="hp" style="display:none" tabindex="-1" autocomplete="off">');
+ if(QS.get('id')&&QS.get('k')){$('newbox').hidden=true;fetch(GAS+'?action=pj_view&id='+encodeURIComponent(QS.get('id'))+'&k='+encodeURIComponent(QS.get('k'))).then(r=>r.json()).then(r=>{if(r.ok){$('newbox').insertAdjacentHTML('beforebegin',`<p><b>Dự án:</b> ${esc(r.meta.ma)} · ${esc(r.meta.ten||'')}<br><span class="mu">${esc(r.meta.cty||r.meta.kh||'')}</span></p>`);if(r.data&&r.data.doc&&r.data.doc.survey){const sv=r.data.doc.survey;if(sv.types&&!D.touched){D.types=sv.types;Object.assign(D.v,sv);render();}}}}).catch(()=>{});}
+ const _r=render;render=function(){_r();if(QS.get('id'))$('newbox').hidden=true;};
+ $('b-send').onclick=async()=>{const s=survey(),btn=$('b-send'),meta={};META.forEach(k=>meta[k]=$('m_'+k).value.trim());const old=QS.get('id')&&QS.get('k');
+  if(!old){if(!meta.ten)return alert('Vui lòng nhập tên công trình / nhu cầu.');if(!meta.sdt&&!meta.email)return alert('Vui lòng nhập số điện thoại hoặc email để ITECHCT liên hệ.');meta.loai=s.types.length>1?'Tổng hợp (mạng + camera + âm thanh)':({wifisk:'Wifi sự kiện',lan:'Mạng LAN / Wifi',cam:'Camera',audio:'Âm thanh / hội nghị'}[s.types[0]]||'Khác');}
+  btn.disabled=true;btn.textContent='⏳ Đang gửi…';
+  try{const b=new URLSearchParams({action:'ks_pub',meta:JSON.stringify(meta),survey:JSON.stringify(s),website:$('hp').value});if(old){b.set('id',QS.get('id'));b.set('k',QS.get('k'));}
+   const r=await (await fetch(GAS,{method:'POST',body:b})).json();if(!r.ok)throw new Error(r.err==='wait'?'Vừa gửi xong, vui lòng đợi 1–2 phút':r.err||'lỗi');localStorage.removeItem(DK);
+   document.querySelector('main').innerHTML=`<div class="card ok" style="text-align:center;padding:28px"><h2 style="font-size:20px">✅ Cảm ơn Quý khách!</h2><p>Phiếu khảo sát đã được gửi tới ITECHCT${r.ma?' (mã '+esc(r.ma)+')':''}.<br>Chúng tôi sẽ liên hệ tư vấn và gửi báo giá trong thời gian sớm nhất.</p><a class="p" href="https://zalo.me/0363754095">Nhắn Zalo ITECHCT</a><a href="tel:0939787870">Gọi 0939 78 78 70</a><a href="/">Về trang ITECHCT</a></div>`;document.querySelector('.bar').remove();scrollTo(0,0);}
+  catch(e){alert('Chưa gửi được: '+e.message+'. Phiếu vẫn được giữ, vui lòng thử lại hoặc gọi 0939 78 78 70.');}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent='📤 Gửi phiếu khảo sát';}}};
+ $('b-send').textContent='📤 Gửi phiếu khảo sát';}
+render();if(!PUB&&D.mode==='old')loadPj();
 </script>
 </body>
 </html>

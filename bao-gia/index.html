@@ -45,6 +45,20 @@
     <button class="btn" id="go">Ký và xác nhận</button>
     <p class="msg" id="msg"></p>
   </form>
+  <div class="box noprint" id="fb" hidden>
+    <h2>💬 Góp ý / yêu cầu chỉnh sửa báo giá</h2>
+    <p class="gc" style="margin-top:0">Cần thêm/bớt hạng mục, đổi thời gian, xin giá tốt hơn…? Gửi ở đây, ITECHCT sẽ cập nhật báo giá mới và gửi lại link.</p>
+    <div class="row2"><label>Họ tên *<input id="fb-ten"></label><label>Số điện thoại / Zalo<input id="fb-sdt" type="tel"></label></div>
+    <label>Nội dung *<textarea id="fb-msg" rows="3" style="width:100%" placeholder="VD: Bỏ hạng mục livestream, thêm 2 bộ phát wifi khu sảnh…"></textarea></label>
+    <input id="fb-web" style="display:none" tabindex="-1" autocomplete="off">
+    <button class="btn" type="button" id="fb-go">Gửi góp ý</button> <span id="fb-msg2" class="gc"></span>
+  </div>
+  <script>
+  (function(){const fb=document.getElementById('fb'),P=new URLSearchParams(location.search);if(P.get('id')||P.get('q'))fb.hidden=false;
+   document.getElementById('fb-go').onclick=async()=>{const ten=document.getElementById('fb-ten').value.trim(),msg=document.getElementById('fb-msg').value.trim(),o=document.getElementById('fb-msg2');if(!ten||!msg){o.textContent='Vui lòng nhập họ tên và nội dung.';return;}
+    const b=new URLSearchParams({action:'qfb',id:P.get('id')||'',so:(document.querySelector('[data-so]')||{}).textContent||'',ten,sdt:document.getElementById('fb-sdt').value.trim(),msg,website:document.getElementById('fb-web').value,url:location.href});
+    document.getElementById('fb-go').disabled=true;o.textContent='Đang gửi…';try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:b});o.textContent='✅ Đã gửi. ITECHCT sẽ phản hồi sớm qua điện thoại/Zalo hoặc gửi lại báo giá cập nhật.';document.getElementById('fb-msg').value='';}catch(e){o.textContent='Chưa gửi được – vui lòng gọi 0939 78 78 70.';document.getElementById('fb-go').disabled=false;}};})();
+  </script>
 </div>
 <script src="/bao-gia/common.js"></script>
 <script>

@@ -154,6 +154,11 @@ details summary{cursor:pointer}
         <p id="link"></p>
         <div class="acts"><button class="btn" type="button" id="copy">Sao chép link</button><a class="btn ghost" id="view" target="_blank" rel="noopener">Xem như khách</a></div>
         <p class="msg ok" id="cmsg"></p>
+        <div id="mailbox" style="margin-top:10px;padding:10px;border:1px dashed #c7d2e4;border-radius:10px">
+          <label style="margin:0 0 6px">📧 Gửi email cho khách<input id="m-to" type="email" placeholder="email@khachhang.vn (nhiều email cách nhau dấu phẩy)"></label>
+          <label style="margin:0 0 6px">Lời nhắn (tuỳ chọn)<textarea id="m-msg" rows="2" placeholder="VD: Kính gửi anh Nam, ITECHCT gửi báo giá đã cập nhật theo góp ý…"></textarea></label>
+          <button class="btn" type="button" id="m-send">Gửi email</button> <span id="m-st" class="gc"></span>
+        </div>
       </div>
       <button class="btn ghost" type="button" id="new" hidden>Báo giá mới</button>
     </div>
@@ -389,7 +394,17 @@ details summary{cursor:pointer}
       lm.className = 'msg ok'; lm.textContent = 'Đã mở báo giá kiểu cũ — số mới ' + q.so + '. Sửa rồi bấm Tạo link (sẽ ra link mới dạng ngắn).';
     } catch (e) { lm.className = 'msg err'; lm.textContent = 'Link không đúng định dạng báo giá.'; }
   }
+  document.getElementById('m-send').onclick = async () => {
+    const st = document.getElementById('m-st'), to = document.getElementById('m-to').value.trim();
+    if (!cur || !cur.id) { st.textContent = 'Bấm "Tạo link" / lưu báo giá trước.'; return; }
+    if (!to) { st.textContent = 'Nhập email người nhận.'; return; }
+    const b = document.getElementById('m-send'); b.disabled = true; st.textContent = 'Đang gửi…';
+    try { const r = await (await fetch('/ve-so-do/api', { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'qsend', id: cur.id, to, msg: document.getElementById('m-msg').value }) })).json();
+      st.textContent = r.ok ? '✅ Đã gửi tới ' + r.to.join(', ') + ' (bản sao về itechct@gmail.com). Khách bấm link để xem, ký, góp ý.' : 'Lỗi: ' + (r.err === 'email' ? 'email không hợp lệ' : r.err); }
+    catch (e) { st.textContent = 'Chưa gửi được – thử lại.'; } finally { b.disabled = false; }
+  };
   function showLink(id) {
+    try { const e = f.kh_email && f.kh_email.value.trim(); if (e && !document.getElementById('m-to').value) document.getElementById('m-to').value = e; } catch (_) {}
     const url = location.origin + '/bao-gia/?id=' + id;
     document.getElementById('link').textContent = url;
     document.getElementById('view').href = url;
@@ -399,7 +414,8 @@ details summary{cursor:pointer}
   let draft = null; try { draft = JSON.parse(localStorage.getItem('bg-draft') || 'null'); } catch(e) {}
   const P = new URLSearchParams(location.search);
   window.__sr = showRecent; showRecent(); loadServer();
-  if (P.get('id')) openOld(location.href);
+  if (P.get('mau')) { openId(P.get('mau'), P.get('k')).then(() => { cur = null; f.so.value = ''; nextNo(); const d = new Date(), p2 = n => String(n).padStart(2, '0'), iso = x => x.getFullYear() + '-' + p2(x.getMonth()+1) + '-' + p2(x.getDate()); f.ngay.value = iso(d); const h = new Date(d); h.setDate(h.getDate() + 7); f.hl.value = iso(h); ['kh_dv','kh_ten','kh_sdt','kh_email','kh_mst','kh_dc'].forEach(n => { if (f[n]) f[n].value = ''; }); document.getElementById('out').hidden = true; const lm = document.getElementById('lmsg'); lm.className = 'msg ok'; lm.textContent = 'Đã tạo báo giá MỚI từ mẫu – nhập thông tin khách rồi bấm Tạo link.'; calc(); }); }
+  else if (P.get('id')) openOld(location.href);
   else if (P.get('q')) openOld(location.href);
   else if (draft && draft.q && draft.q.items) { cur = draft.cur || null; fill(draft.q); nextNo(); }
   else fresh();
