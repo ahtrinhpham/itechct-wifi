@@ -117,9 +117,11 @@ function bankBlock(q, t) {
     <p>Ngân hàng: <b>${esc(b.ten)}</b></p><p>Số tài khoản: <b class="stk">${esc(b.stk)}</b></p><p>Chủ tài khoản: <b>${esc(b.chu)}</b></p>
     <p>Nội dung: <b>${esc(nd)}</b></p>
     ${b.bin ? '<p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p>' : ''}
-    <p class="bk-warn"><b>Lưu ý:</b> Trước khi chuyển khoản, Quý khách vui lòng <b>gọi xác nhận với người phụ trách ITECHCT – Phạm Trường Trinh, 0939 78 78 70</b>. ${pb ? 'Tài khoản trên là tài khoản được ITECHCT chỉ định cho báo giá này.' : 'ITECHCT chỉ nhận thanh toán vào đúng tài khoản công ty ghi trên báo giá này.'}</p></div>
+    <p class="bk-warn"><b>Lưu ý:</b> Sau khi chuyển khoản, Quý khách vui lòng <b>gọi xác nhận với người phụ trách ITECHCT – Phạm Trường Trinh, 0939 78 78 70</b>. ${pb ? 'Tài khoản trên là tài khoản được ITECHCT chỉ định cho báo giá này.' : 'ITECHCT chỉ nhận thanh toán vào đúng tài khoản công ty ghi trên báo giá này.'}</p></div>
     ${b.bin ? `<div class="qrbox"><img class="qr" id="qrimg" alt="Mã VietQR ${esc(q.so)}"><div class="gc" style="text-align:center">VietQR · Napas 247</div></div>` : ''}</div>`;
 }
+const BANK_TN = { bin: '970436', ten: 'Vietcombank', stk: '0111000219967', chu: 'PHAM TRUONG TRINH' };
+function drawQRto(id, text) { const go = () => { const img = document.getElementById(id); if (!img) return; const qr = qrcode(0, 'M'); qr.addData(text); qr.make(); img.src = qr.createDataURL(5, 2); }; if (window.qrcode) go(); else { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = go; document.head.appendChild(s); } }
 function drawQR(text) {
   const go = () => { const qr = qrcode(0, 'M'); qr.addData(text); qr.make(); const img = document.getElementById('qrimg'); if (img) img.src = qr.createDataURL(6, 2); };
   if (window.qrcode) return go();
@@ -171,6 +173,14 @@ const PAYX = { '50-50': ['Tạm ứng 50% khi xác nhận báo giá; 50% còn l�
 function payPct(q) { const k = q.ttk; if (k === 'pct') return Math.min(100, Math.max(1, +q.ttp || 50)); if (k === '100' || k === '100tr' || k === 'cong30') return 100; if (k === '30-70') return 30; if (k === '50-50' || k === '50-40-10') return 50; const m = String(q.tt || '').match(/(\d{1,3})\s*%/); if (m) return Math.min(100, +m[1]); return q.loai === 'tb' ? 100 : 50; }
 
 /* ===== Mẫu báo giá chuẩn văn bản Việt Nam (A4, Times New Roman) ===== */
+function vnBank(q, t, pb, pct) {
+  const amt = Math.round(t.total * pct / 100), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (pct >= 100 ? ' THANHTOAN' : ' TAMUNG')).trim().slice(0, 25);
+  const acc = []; if (q.qrc) acc.push(['c', CTY.bank, 'Tài khoản công ty']); if (q.qrp) acc.push(['p', BANK_TN, 'Tài khoản cá nhân Giám đốc']);
+  const head = `<b>Chuyển khoản${pct < 100 ? ' (tạm ứng ' + pct + '%)' : ''}: ${(amt || 0).toLocaleString('vi-VN')} đ</b><br>Nội dung: <b>${esc(nd)}</b>`;
+  if (!acc.length) return `<p style="margin:6px 0 0">${head}<br>${esc(pb.chu)} · STK <b>${esc(pb.stk)}</b> · ${esc(pb.ten)}. <i>Sau khi chuyển khoản, vui lòng gọi xác nhận (${esc(q.nv || CTY.dd)}).</i></p>`;
+  acc.forEach(a => { if (a[1].bin) setTimeout(() => drawQRto('vqr-' + a[0], vietqr(a[1].bin, a[1].stk, amt, nd)), 0); });
+  return `<div style="margin:6px 0 0;page-break-inside:avoid;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:190px;font-size:14px">${head}<br><i>Chuyển xong vui lòng gọi xác nhận: ${esc(String(q.nv || CTY.dt).replace(/^.*?(\d[\d .]{8,})$/, '$1'))}</i></div>${acc.map(a => `<div style="display:flex;gap:6px;align-items:center;border:1px solid #999;border-radius:6px;padding:3px 6px"><img id="vqr-${a[0]}" alt="VietQR" style="width:78px;height:78px"><div style="font-size:13px;line-height:1.3;max-width:150px"><b>${esc(a[1].chu)}</b><br>STK <b>${esc(a[1].stk)}</b><br>${esc(String(a[1].ten).split(/\s[–-]\s/)[0])}</div></div>`).join('')}</div>`;
+}
 function renderVN(q, el, pick) {
   pick = pick || window.__optPick || [];
   if (!q._view) q = custView(q, pick);
@@ -211,7 +221,7 @@ function renderVN(q, el, pick) {
   const dkl = dk.filter(Boolean);
   const d = q.ngay ? new Date(q.ngay) : new Date(), ds = q.nodate ? 'ngày ...... tháng ...... năm ' + d.getFullYear() : `ngày ${String(d.getDate()).padStart(2, '0')} tháng ${String(d.getMonth() + 1).padStart(2, '0')} năm ${d.getFullYear()}`;
   const svcTitle = tb ? 'cung cấp thiết bị' : ht ? 'giải pháp hạ tầng công nghệ thông tin' : 'dịch vụ wifi sự kiện';
-  el.innerHTML = `<style>.vn{font:14.5px/1.38 "Times New Roman",Times,serif;color:#000}.vn p{margin:3px 0}.vn table.vt{width:100%;border-collapse:collapse;margin:4px 0}.vn .vt th,.vn .vt td{border:1px solid #000;padding:3px 5px;vertical-align:top}.vn .vt th{background:#f2f2f2;text-align:center;font-weight:bold}.vn .lh{display:flex;gap:12px;align-items:center;border-bottom:2px solid #000;padding-bottom:5px;font-size:13.5px;line-height:1.35}.vn .lh img{height:46px}.vn h1{text-align:center;font-size:20px;margin:8px 0 0;letter-spacing:.5px}.vn .sig{display:flex;justify-content:space-between;text-align:center;margin-top:10px;page-break-inside:avoid}.vn .sig>div{width:46%}.vn .sig .seal{min-height:84px}.vn .sig .cv{min-height:0}.vn ol{margin:2px 0 2px 18px;padding:0}.vn ol li{margin:0}.vn .dk{columns:2;column-gap:22px}.vn .dk li{break-inside:avoid}@media (max-width:640px){.vn .dk{columns:1}}.vn .sign{margin-top:8px!important;padding-top:2px!important;border-top:0!important;page-break-inside:avoid;break-inside:avoid}.vn .sign .who{margin-top:56px!important}.vn .sign.sealed .ct .who{margin-top:96px!important}.vn .sign .seal{top:30px!important}.vn .sign .seal img{height:96px!important}@media print{@page{size:A4;margin:10mm 12mm}.vn .vt tr{page-break-inside:avoid}}</style>
+  el.innerHTML = `<style>.vn{font:14.5px/1.38 "Times New Roman",Times,serif;color:#000}.vn p{margin:3px 0}.vn table.vt{width:100%;border-collapse:collapse;margin:4px 0}.vn .vt th,.vn .vt td{border:1px solid #000;padding:3px 5px;vertical-align:top}.vn .vt th{background:#f2f2f2;text-align:center;font-weight:bold}.vn .lh{display:flex;gap:12px;align-items:center;border-bottom:2px solid #000;padding-bottom:5px;font-size:13.5px;line-height:1.35}.vn .lh img{height:46px}.vn h1{text-align:center;font-size:20px;margin:8px 0 0;letter-spacing:.5px}.vn .sig{display:flex;justify-content:space-between;text-align:center;margin-top:10px;page-break-inside:avoid}.vn .sig>div{width:46%}.vn .sig .seal{min-height:84px}.vn .sig .cv{min-height:0}.vn ol{margin:2px 0 2px 18px;padding:0}.vn ol li{margin:0}.vn .dk{columns:2;column-gap:22px}.vn .dk li{break-inside:avoid}@media (max-width:640px){.vn .dk{columns:1}}.vn .sign{margin-top:8px!important;padding-top:2px!important;border-top:0!important;page-break-inside:avoid;break-inside:avoid}.vn .sign .who{margin-top:50px!important}@media print{.vn #sig-slot.mu{visibility:hidden}}.vn .sign.sealed .ct .who{margin-top:96px!important}.vn .sign .seal{top:30px!important}.vn .sign .seal img{height:96px!important}@media print{@page{size:A4;margin:10mm 12mm}.vn .vt tr{page-break-inside:avoid}}</style>
   <div class="vn">
     <div class="lh"><img src="/img/logo-itechct.png" alt="ITECHCT"><div><b style="font-size:16px">${CTY.ten}</b><br>Địa chỉ: ${CTY.dc}<br>MST: ${CTY.mst} · ĐT: ${CTY.dt} · ${CTY.email} · ${CTY.web || 'itechct-wifi.pages.dev'}</div></div>
     ${!q.noqh ? '<div style="text-align:center;margin-top:4px;line-height:1.3"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u style="text-underline-offset:5px;text-decoration-thickness:1px">Độc lập – Tự do – Hạnh phúc</u></b></div>' : ''}
@@ -230,8 +240,8 @@ function renderVN(q, el, pick) {
     ${q.gc ? `<p style="margin:8px 0"><b>Ghi chú:</b> ${esc(q.gc)}</p>` : ''}
     <p style="margin:6px 0 0"><b>ĐIỀU KHOẢN THƯƠNG MẠI${L2 ? ` / ${I18N.terms[LI[L2]].toUpperCase()}` : ''}</b></p>
     <ol class="${dkl.length > 4 ? 'dk' : ''}">${dkl.map(([a, b]) => `<li><b>${a}:</b> ${b}</li>`).join('')}</ol>
-    ${q.coc === 'none' ? '' : `<p style="margin:6px 0 0"><b>Chuyển khoản${pct < 100 ? ' (tạm ứng ' + pct + '%: ' + nf(Math.round(t.total * pct / 100)) + ' đ)' : ''}:</b> ${esc(pb.chu)} · STK <b>${esc(pb.stk)}</b> · ${esc(pb.ten)}. <i>Vui lòng gọi xác nhận (${esc(q.nv || CTY.dd)}) trước khi chuyển.</i></p>`}
-    <p style="margin:4px 0">Rất mong nhận được sự hợp tác của Quý khách. Liên hệ: <b>${esc(q.nv || CTY.dd + ' – ' + CTY.dt)}</b>.</p>
+    ${q.coc === 'none' ? '' : vnBank(q, t, pb, pct)}
+    ${q.coc !== 'none' && (q.qrc || q.qrp) ? '' : `<p style="margin:4px 0">Rất mong nhận được sự hợp tác của Quý khách. Liên hệ: <b>${esc(q.nv || CTY.dd + ' – ' + CTY.dt)}</b>.</p>`}
     <div class="sign sig"><div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><br><i>(Ký, ghi rõ họ tên, đóng dấu)</i><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">${T('signHint', 1)}</div></div>
     <div class="ct"><b>${CTY.ten}</b><br><b>${CTY.cv.toUpperCase()}</b><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div></div>
   </div>`;

@@ -11,7 +11,7 @@ window.tplHTML = function (t, x, f, opt) {
   const A = `<p><b>BÊN A (Khách hàng):</b> ${e(x.cty || x.kh || '………………………………')}<br>Địa chỉ: ${e(x.dc || '………………………………')}<br>Mã số thuế: …………………… &nbsp; Điện thoại: ${e(x.sdt || '…………')}<br>Đại diện: ${e(x.kh || '……………………')} &nbsp; Chức vụ: ……………</p>`;
   const B = `<p><b>BÊN B (Nhà thầu):</b> ${C.ten}<br>Địa chỉ: ${C.dc}<br>Mã số thuế: ${C.mst} &nbsp; Điện thoại: ${C.dt}<br>Tài khoản: ${C.bank}<br>Đại diện: Ông ${C.dd} &nbsp; Chức vụ: ${C.cv}</p>`;
   const ref = `Căn cứ Hợp đồng số <b>${e(hd.so || '…………')}</b> ký ngày ${dt(hd.date)} về việc thực hiện <b>${e(x.ten || '')}</b>${val ? ', giá trị hợp đồng: <b>' + v(val) + '</b>' : ''}.`;
-  const pay = `<p>Thông tin chuyển khoản: ${C.bank}.<br><i>Vui lòng gọi xác nhận với người phụ trách (${C.dd} – ${C.dt}) trước khi chuyển khoản.</i></p>`;
+  const pay = `<p>Thông tin chuyển khoản: ${C.bank}.<br><i>Sau khi chuyển khoản, vui lòng gọi xác nhận với người phụ trách (${C.dd} – ${C.dt}).</i></p>`;
   const rows = (n, cols) => [...Array(n)].map((_, i) => `<tr><td style="text-align:center">${i + 1}</td>${cols.map(c => `<td>${c}</td>`).join('')}</tr>`).join('');
   let body = '';
   if (t === 'hd') body = `<p><i>- Căn cứ Bộ luật Dân sự số 91/2015/QH13 và Luật Thương mại số 36/2005/QH11;<br>- Căn cứ nhu cầu và khả năng của hai bên${s('bg').so ? '; căn cứ báo giá số ' + e(s('bg').so) : ''}.</i></p><p>Hôm nay, ngày ${dt(hd.date)}, chúng tôi gồm:</p>${A}${B}<p>Hai bên thống nhất ký hợp đồng với các điều khoản sau:</p>
