@@ -28,15 +28,19 @@ const fdate = s => { if (!s) return ''; const [y, m, d] = s.slice(0, 10).split('
 const fdt = s => s ? (s.length > 10 ? s.slice(11, 16) + ' ngày ' : '') + fdate(s) : '';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+/* Giá bán cuối cùng từng dòng (đã trừ giảm giá dòng + giảm giá chung) – khách chỉ thấy giá này, không thấy chữ "chiết khấu" */
+function gfac(q, pick) { pick = pick || []; const g = (q.items || []).reduce((a, it, i) => a + (!it.opt || pick.includes(i) ? Math.round((+it.sl || 0) * (+it.dg || 0) * (1 - (+it.ck || 0) / 100)) : 0), 0); const ck = q.ckt === 'vnd' ? Math.min(g, +q.ckv || 0) : g * (+q.ckv || 0) / 100; return { g, f: g ? 1 - ck / g : 1 }; }
+function unitP(it, f) { return Math.round((+it.dg || 0) * (1 - (+it.ck || 0) / 100) * (f == null ? 1 : f)); }
 function totals(q, pick) {
   pick = pick || [];
-  const la = it => Math.round((+it.sl || 0) * (+it.dg || 0) * (1 - (+it.ck || 0) / 100));
-  const gross = (q.items || []).reduce((a, it, i) => a + (!it.opt || pick.includes(i) ? la(it) : 0), 0);
-  const ck = q.ckt === 'vnd' ? Math.min(gross, +q.ckv || 0) : Math.round(gross * (+q.ckv || 0) / 100);
-  const sub = gross - ck, r = q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10); q.vat = r;
+  const G = gfac(q, pick);
+  const sub = (q.items || []).reduce((a, it, i) => a + (!it.opt || pick.includes(i) ? Math.round((+it.sl || 0) * unitP(it, G.f)) : 0), 0);
+  const r = q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10); q.vat = r;
   const vat = Math.round(sub * r / 100);
-  return { gross, ck, sub, vat, total: sub + vat };
+  return { gross: G.g, ck: G.g - sub, sub, vat, total: sub + vat };
 }
+/* Bản sao báo giá để hiển thị cho khách: đơn giá đã gồm mọi giảm giá */
+function custView(q, pick) { pick = pick || []; const G = gfac(q, pick); const c = JSON.parse(JSON.stringify(q)); c.items = c.items.map((it, i) => Object.assign(it, { dg: unitP(it, it.opt && !pick.includes(i) ? 1 : G.f), ck: 0 })); c.ckv = 0; c._view = 1; return c; }
 
 /* Đọc số thành chữ tiếng Việt */
 function docSo(n) {
@@ -164,9 +168,79 @@ const PAYX = { '50-50': ['Tạm ứng 50% khi xác nhận báo giá; 50% còn l�
   'cong30': ['Thanh toán 100% trong vòng 30 ngày kể từ ngày nghiệm thu và nhận hóa đơn.', '100% payment within 30 days after acceptance and invoice.', '검수 및 세금계산서 수령 후 30일 이내 100% 결제.'] };
 function payPct(q) { const k = q.ttk; if (k === 'pct') return Math.min(100, Math.max(1, +q.ttp || 50)); if (k === '100' || k === '100tr' || k === 'cong30') return 100; if (k === '30-70') return 30; if (k === '50-50' || k === '50-40-10') return 50; const m = String(q.tt || '').match(/(\d{1,3})\s*%/); if (m) return Math.min(100, +m[1]); return q.loai === 'tb' ? 100 : 50; }
 
+/* ===== Mẫu báo giá chuẩn văn bản Việt Nam (A4, Times New Roman) ===== */
+function renderVN(q, el, pick) {
+  pick = pick || window.__optPick || [];
+  if (!q._view) q = custView(q, pick);
+  const t = totals(q, pick), T = (k, p) => tr(q, k, p), ls = langs(q), fo = ls.length === 1 && ls[0] !== 'vi', L2 = ls[1] || (ls[0] !== 'vi' ? ls[0] : '');
+  const kh = q.kh || {}, sk = q.sk || {}, tb = q.loai === 'tb', ht = q.loai === 'ht' || tb, tg = !!q.tg, sp = !!q.showspec && (q.items || []).some(x => x.hang || x.xx || x.bh);
+  const lamt = it => Math.round((+it.sl || 0) * (+it.dg || 0) * (1 - (+it.ck || 0) / 100)), up = it => Math.round((+it.dg || 0) * (1 - (+it.ck || 0) / 100));
+  const nf = n => (+n || 0).toLocaleString('vi-VN');
+  const nm = it => (fo && it.ten2 ? esc(it.ten2) : esc(it.ten)) + (ls.length > 1 && it.ten2 ? `<br><i style="color:#555">${esc(it.ten2)}</i>` : '') + (it.gc ? `<br><i style="font-size:12px;color:#444">${esc(it.gc)}</i>` : '') + (+it.ck ? `<br><span style="font-size:12px">(giá gốc ${nf(it.dg)}, CK ${it.ck}%)</span>` : '');
+  const GN = { tb: 'Thiết bị', vt: 'Dây cáp & vật tư phụ', nc: 'Nhân công lắp đặt', dv: 'Dịch vụ / khác' }, gname = x => GN[x.nh] || x.nh || 'Thiết bị', isNC = x => x.nh === 'nc' || /^nhân công/i.test(x.nh || '');
+  const all = q.items.map((it, i) => Object.assign({ _i: i }, it)), main = all.filter(x => !x.opt), opts = all.filter(x => x.opt);
+  let view = main;
+  if (q.ncmode === 'chung') { const lab = view.filter(isNC).reduce((a, x) => a + lamt(x), 0), base = view.filter(x => !isNC(x)).reduce((a, x) => a + lamt(x), 0); if (lab && base) view = view.filter(x => !isNC(x)).map(x => Object.assign(x, { dg: Math.round((+x.dg || 0) * (1 + lab / base)), gc: (x.gc ? x.gc + ' · ' : '') + 'đã gồm nhân công lắp đặt' })); }
+  const rk = s => /vật tư/i.test(s) ? 1 : /^nhân công/i.test(s) ? 2 : /dịch vụ/i.test(s) ? 3 : 0, grouped = q.kieu === 'duan' && new Set(view.map(gname)).size > 1;
+  const names = [...new Set(view.map(gname))].sort((a, b) => rk(a) - rk(b)), secs = grouped ? names.map(g => [g, view.filter(x => gname(x) === g)]) : [['', view]];
+  const cols = 6 + (sp ? 3 : 0), RM = 'IVXLCDM';
+  const roman = n => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || n + 1;
+  let n = 0;
+  const tdr = 'style="text-align:right;white-space:nowrap"', tdc = 'style="text-align:center"';
+  const row = it => `<tr><td ${tdc}>${++n}</td><td>${nm(it)}</td>${sp ? `<td>${esc(it.hang || '')}</td><td ${tdc}>${esc(it.xx || '')}</td><td ${tdc}>${esc(it.bh || '')}</td>` : ''}<td ${tdc}>${esc(it.dvt)}</td><td ${tdc}>${esc(it.sl)}</td>${tg ? '' : `<td ${tdr}>${nf(up(it))}</td><td ${tdr}>${nf(lamt(it))}</td>`}</tr>`;
+  const head = `<tr><th style="width:38px">STT</th><th>${fo ? T('items', 1) : 'Tên hàng hóa, dịch vụ' + (L2 ? `<br><i>${I18N.items[LI[L2]]}</i>` : '')}</th>${sp ? `<th>${T('brand', 1)}</th><th>${T('origin', 1)}</th><th>${T('wty', 1)}</th>` : ''}<th style="width:58px">ĐVT</th><th style="width:52px">${T('qty', 1)}</th>${tg ? '' : `<th style="width:110px">${T('price', 1)}<br>(VNĐ)</th><th style="width:120px">${T('amount', 1)}<br>(VNĐ)</th>`}</tr>`;
+  const ncol = tg ? cols - 2 : cols;
+  const body = secs.map(([g, arr], si) => (g ? `<tr><td ${tdc}><b>${roman(si)}</b></td><td colspan="${ncol - 1}"><b>${esc(g).toUpperCase()}</b></td></tr>` : '') + arr.map(row).join('') + (g && secs.length > 1 && !tg ? `<tr><td></td><td colspan="${ncol - 2}" style="text-align:right"><i>Cộng ${esc(g.toLowerCase())}</i></td><td ${tdr}><b>${nf(arr.reduce((a, x) => a + lamt(x), 0))}</b></td></tr>` : '')).join('');
+  const sumRow = (label, v, b) => `<tr><td colspan="${ncol - 1}" style="text-align:right">${b ? '<b>' + label + '</b>' : label}</td><td ${tdr}>${b ? '<b>' + v + '</b>' : v}</td></tr>`;
+  const sums = sumRow(tg ? T('lump') : 'Cộng tiền hàng' + (L2 ? ` <i>/ ${I18N.subtotal[LI[L2]]}</i>` : ''), nf(t.gross)) + (t.ck ? sumRow(T('discount') + (q.ckt !== 'vnd' && +q.ckv ? ' (' + q.ckv + '%)' : ''), '-' + nf(t.ck)) + sumRow(T('afterdisc'), nf(t.sub)) : '') + (+q.vat ? sumRow('Thuế GTGT (' + q.vat + '%)' + (L2 ? ` <i>/ ${I18N.vat[LI[L2]]}</i>` : ''), nf(t.vat)) : sumRow(T('novat'), '—')) + sumRow('TỔNG CỘNG TIỀN THANH TOÁN' + (L2 ? ` <i>/ ${I18N.total[LI[L2]]}</i>` : ''), nf(t.total), 1);
+  const optTbl = opts.length ? `<p style="margin:10px 0 4px"><b>${T('opt')}</b></p><table class="vt"><tr><th style="width:38px"></th><th>Tên hàng hóa, dịch vụ</th><th style="width:58px">ĐVT</th><th style="width:52px">SL</th><th style="width:110px">Đơn giá</th><th style="width:120px">Thành tiền</th></tr>${opts.map(it => `<tr><td ${tdc}><input type="checkbox" class="optck" data-i="${it._i}" ${pick.includes(it._i) ? 'checked' : ''}></td><td>${nm(it)}</td><td ${tdc}>${esc(it.dvt)}</td><td ${tdc}>${esc(it.sl)}</td><td ${tdr}>${nf(up(it))}</td><td ${tdr}>${nf(lamt(it))}</td></tr>`).join('')}</table>` : '';
+  const pb = q.bank && q.bank.stk ? q.bank : CTY.bank, pct = q.coc === 'khong' ? 100 : payPct(q);
+  const payTxt = q.ttk === 'trong' ? '' : q.ttk && q.ttk !== 'macdinh' ? (q.ttk === 'custom' ? esc(q.tt || '') : q.ttk === 'pct' ? (pct >= 100 ? 'Thanh toán 100% khi xác nhận báo giá / trước khi triển khai.' : 'Tạm ứng ' + pct + '% khi xác nhận báo giá; ' + (100 - pct) + '% còn lại khi nghiệm thu, bàn giao.') : PAYX[q.ttk][0]) : (tb ? 'Thanh toán 100% khi giao hàng (hoặc theo thỏa thuận).' : ht ? 'Tạm ứng 50% khi xác nhận báo giá; 50% còn lại sau khi nghiệm thu, bàn giao.' : 'Đặt cọc 50% khi xác nhận báo giá; 50% còn lại khi bàn giao, nghiệm thu.');
+  const dk = [
+    ['Giá trên', (+q.vat ? 'đã bao gồm thuế GTGT ' + q.vat + '%' : 'chưa bao gồm thuế GTGT, không xuất hóa đơn') + (tb ? ', chi phí vận chuyển giao hàng' : ht ? ', chi phí vận chuyển, lắp đặt trong phạm vi báo giá' : '') + '.'],
+    ['Chất lượng hàng hóa', tb || ht ? 'Hàng mới 100%, chính hãng, đầy đủ CO/CQ (nếu có yêu cầu), phụ kiện theo tiêu chuẩn nhà sản xuất.' : 'Thiết bị chuyên dụng, kiểm tra hoạt động trước khi bàn giao.'],
+    ['Thời gian thực hiện / giao hàng', esc(q.tgian || (tb ? '1–3 ngày làm việc kể từ khi xác nhận đặt hàng.' : ht ? 'Theo tiến độ thống nhất sau khi xác nhận báo giá.' : 'Theo lịch sự kiện đã thống nhất.'))],
+    ['Địa điểm', esc(sk.dd || kh.dc || 'Theo yêu cầu của Quý khách')],
+    ['Bảo hành', esc(q.bhanh || (tb ? 'Theo chính sách của hãng sản xuất.' : ht ? 'Thiết bị theo chính sách hãng; thi công 12 tháng kể từ ngày nghiệm thu.' : 'Hỗ trợ kỹ thuật trong suốt thời gian sự kiện.'))],
+    payTxt ? ['Thanh toán', payTxt + ' Hình thức: chuyển khoản.'] : null,
+    ['Hiệu lực báo giá', q.nodate ? '30 ngày kể từ ngày báo giá.' : 'Đến hết ngày ' + fdate(q.hl) + '.']
+  ];
+  if (q.dkthem) String(q.dkthem).split('\n').filter(x => x.trim()).forEach(x => dk.push(['Khác', esc(x)]));
+  const dkl = dk.filter(Boolean);
+  const d = q.ngay ? new Date(q.ngay) : new Date(), ds = q.nodate ? 'ngày ...... tháng ...... năm ' + d.getFullYear() : `ngày ${String(d.getDate()).padStart(2, '0')} tháng ${String(d.getMonth() + 1).padStart(2, '0')} năm ${d.getFullYear()}`;
+  const svcTitle = tb ? 'cung cấp thiết bị' : ht ? 'giải pháp hạ tầng công nghệ thông tin' : 'dịch vụ wifi sự kiện';
+  el.innerHTML = `<style>.vn{font:14.5px/1.5 "Times New Roman",Times,serif;color:#000}.vn table.vt{width:100%;border-collapse:collapse;margin:6px 0}.vn .vt th,.vn .vt td{border:1px solid #000;padding:5px 6px;vertical-align:top}.vn .vt th{background:#f2f2f2;text-align:center;font-weight:bold}.vn .lh{display:flex;gap:14px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px}.vn .lh img{height:58px}.vn h1{text-align:center;font-size:21px;margin:14px 0 2px;letter-spacing:.5px}.vn .sig{display:flex;justify-content:space-between;text-align:center;margin-top:22px}.vn .sig>div{width:46%}.vn ol{margin:4px 0 4px 18px;padding:0}.vn .bk td{border:0;padding:1px 6px}</style>
+  <div class="vn">
+    <div class="lh"><img src="/img/logo-itechct.png" alt="ITECHCT"><div><b style="font-size:16px">${CTY.ten}</b><br>Địa chỉ: ${CTY.dc}<br>MST: ${CTY.mst} · ĐT: ${CTY.dt} · Email: ${CTY.email}<br>Website: ${CTY.web || 'itechct-wifi.pages.dev'}</div></div>
+    ${q.qh ? '<div style="text-align:center;margin-top:8px"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập – Tự do – Hạnh phúc</u></b></div>' : ''}
+    <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Số: <b>${esc(q.so)}</b><span id="qver" style="font-size:12px;color:#555;margin-left:6px"></span></span><i>Cần Thơ, ${ds}</i></div>
+    <h1>BẢNG BÁO GIÁ${L2 ? ` <span style="font-size:16px;font-weight:normal">/ ${I18N.quote[LI[L2]]}</span>` : ''}</h1>
+    <p style="text-align:center;margin:0 0 10px"><i>(V/v: ${esc(sk.ten || svcTitle)})</i></p>
+    <p style="margin:4px 0"><b>Kính gửi:</b> ${esc(kh.dv || 'Quý khách hàng')}${kh.ten ? ` – Người liên hệ: ${esc(kh.ten)}${kh.sdt ? ' (' + esc(kh.sdt) + ')' : ''}` : ''}</p>
+    ${kh.dc || kh.mst ? `<p style="margin:2px 0">${kh.dc ? 'Địa chỉ: ' + esc(kh.dc) : ''}${kh.mst ? ' · MST: ' + esc(kh.mst) : ''}</p>` : ''}
+    <p style="margin:8px 0">${CTY.ten} xin trân trọng cảm ơn sự quan tâm của Quý khách và gửi đến Quý khách bảng báo giá ${svcTitle} như sau:</p>
+    ${!ht && (sk.su || sk.kt) ? `<p style="margin:4px 0">Thời gian: ${sk.su ? 'setup ' + fdt(sk.su) : ''}${sk.bg ? ' · bàn giao ' + fdt(sk.bg) : ''}${sk.kt ? ' · kết thúc ' + fdt(sk.kt) : ''}</p>` : ''}
+    <table class="vt">${head}${body}${tg ? '' : sums}</table>
+    ${tg ? `<table class="vt">${sums.replace(new RegExp('colspan="' + (ncol - 1) + '"', 'g'), 'colspan="1"')}</table>` : ''}
+    ${fo ? '' : `<p style="margin:4px 0"><i><b>Số tiền bằng chữ:</b> ${docSo(t.total)}.</i></p>`}
+    ${optTbl}
+    ${(q.thang || []).filter(x => x && x.ten).length ? `<p style="margin:10px 0 4px"><b>Dịch vụ hằng tháng (tùy chọn, không cộng vào tổng)</b></p><table class="vt"><tr><th style="width:38px">STT</th><th>Dịch vụ</th><th style="width:150px">Đơn giá/tháng (VNĐ)</th></tr>${q.thang.filter(x => x && x.ten).map((x, i) => `<tr><td ${tdc}>${i + 1}</td><td>${esc(x.ten)}${x.gc ? `<br><i style="font-size:12px">${esc(x.gc)}</i>` : ''}</td><td ${tdr}>${nf(x.dg)}</td></tr>`).join('')}</table><p style="margin:2px 0;font-size:13px"><i>Chưa gồm VAT. Quý khách chọn khi ký xác nhận; có thể dừng bất cứ lúc nào, báo trước 30 ngày.</i></p>` : ''}
+    ${q.gc ? `<p style="margin:8px 0"><b>Ghi chú:</b> ${esc(q.gc)}</p>` : ''}
+    <p style="margin:10px 0 2px"><b>ĐIỀU KHOẢN THƯƠNG MẠI${L2 ? ` / ${I18N.terms[LI[L2]].toUpperCase()}` : ''}</b></p>
+    <ol>${dkl.map(([a, b]) => `<li><b>${a}:</b> ${b}</li>`).join('')}</ol>
+    ${q.coc === 'none' ? '' : `<p style="margin:8px 0 2px"><b>Thông tin chuyển khoản${pct < 100 ? ' (tạm ứng ' + pct + '%: ' + nf(Math.round(t.total * pct / 100)) + ' đ)' : ''}:</b></p><table class="bk"><tr><td>Đơn vị thụ hưởng:</td><td><b>${esc(pb.chu)}</b></td></tr><tr><td>Số tài khoản:</td><td><b>${esc(pb.stk)}</b></td></tr><tr><td>Ngân hàng:</td><td>${esc(pb.ten)}</td></tr></table><p style="margin:4px 0;font-size:13px"><i>Lưu ý: Quý khách vui lòng gọi xác nhận với người phụ trách (${esc(q.nv || CTY.dd)}) trước khi chuyển khoản.</i></p>`}
+    <p style="margin:10px 0">Rất mong nhận được sự hợp tác của Quý khách. Mọi chi tiết xin liên hệ: <b>${esc(q.nv || CTY.dd + ' – ' + CTY.dt)}</b>.</p>
+    <div class="sign sig"><div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><br><i>(Ký, ghi rõ họ tên, đóng dấu)</i><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">${T('signHint', 1)}</div></div>
+    <div class="ct"><b>${CTY.ten}</b><br><b>${CTY.cv.toUpperCase()}</b><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div></div>
+  </div>`;
+  return t;
+}
+
 function renderQuote(q, el, pick) {
   (q.items || []).forEach(it => { if (it.ten) it.ten = String(it.ten).replace('(40 người/bộ)', '(30 người/bộ)'); });
   pick = pick || window.__optPick || [];
+  if (q.mau === 'vn') return renderVN(q, el, pick);
+  if (!q._view) q = custView(q, pick);
   const t = totals(q, pick), T = (k, p) => tr(q, k, p), ls = langs(q), L2 = ls[1] || (ls[0] !== 'vi' ? ls[0] : ''), FX = L2 ? TERMS_X[L2] : null, foreignOnly = ls.length === 1 && ls[0] !== 'vi';
   const lamt = it => Math.round((+it.sl || 0) * (+it.dg || 0) * (1 - (+it.ck || 0) / 100));
   const nm = it => foreignOnly && it.ten2 ? esc(it.ten2) : esc(it.ten) + (ls.length > 1 && it.ten2 ? `<div class="l2" style="font-weight:400">${esc(it.ten2)}</div>` : '');
@@ -188,14 +262,14 @@ function renderQuote(q, el, pick) {
   const thang = (q.thang || []).filter(x => x && x.ten);
   const baseTerms = (tb ? DIEU_KHOAN_TB : ht ? DIEU_KHOAN_HT : DIEU_KHOAN).map(d => +q.vat ? d : d.replace('Xuất hóa đơn GTGT (VAT) đầy đủ.', 'Giá chưa bao gồm thuế GTGT, không xuất hóa đơn (nếu cần hóa đơn VAT vui lòng báo để điều chỉnh báo giá).'));
   const pctTxt = p => [ (p >= 100 ? 'Thanh toán 100% khi xác nhận báo giá / trước khi triển khai.' : 'Tạm ứng ' + p + '% khi xác nhận báo giá; ' + (100 - p) + '% còn lại khi nghiệm thu, bàn giao.'), (p >= 100 ? '100% payment upon confirmation / before deployment.' : p + '% advance upon confirmation; remaining ' + (100 - p) + '% upon acceptance & handover.'), (p >= 100 ? '견적 확인 시 / 시공 전 100% 결제.' : '견적 확인 시 ' + p + '% 선급, 검수·인도 시 잔금 ' + (100 - p) + '%.') ];
-  const payTxt = q.ttk && q.ttk !== 'macdinh' ? (q.ttk === 'custom' ? esc(q.tt || '') : q.ttk === 'pct' ? pctTxt(payPct(q))[0] : PAYX[q.ttk][0]) : '';
-  let terms = baseTerms.slice(); if (payTxt) terms[0] = '<b class="dk-b">' + payTxt + '</b>';
+  const payTxt = q.ttk === 'trong' ? '' : q.ttk && q.ttk !== 'macdinh' ? (q.ttk === 'custom' ? esc(q.tt || '') : q.ttk === 'pct' ? pctTxt(payPct(q))[0] : PAYX[q.ttk][0]) : '';
+  let terms = baseTerms.slice(); if (payTxt) terms[0] = '<b class="dk-b">' + payTxt + '</b>'; else if (q.ttk === 'trong') terms.shift();
   if (q.bank && q.bank.stk) terms = terms.map(d => d.replace(/tài khoản công ty ITECHCT/g, 'tài khoản ghi trên báo giá này'));
   if (q.tgian) terms.push('<b>' + T('time', 1) + ':</b> ' + esc(q.tgian)); if (q.bhanh) terms.push('<b>' + T('wty', 1) + ':</b> ' + esc(q.bhanh));
   if (q.dkthem) String(q.dkthem).split('\n').filter(x => x.trim()).forEach(x => terms.push(esc(x)));
   terms.push(q.nodate ? I18N.validDays[0] : I18N.validTo[0] + ' ' + fdate(q.hl) + '.');
   let termsX = [];
-  if (FX) { termsX = [q.ttk && q.ttk !== 'macdinh' ? (q.ttk === 'custom' ? esc(q.tt || '') : q.ttk === 'pct' ? pctTxt(payPct(q))[LI[L2]] : PAYX[q.ttk][LI[L2]]) : PAYX[tb ? '100' : '50-50'][LI[L2]], +q.vat ? FX.pay[0] : FX.pay[1], ...(tb ? FX.tb : ht ? FX.ht : FX.sk)]; if (q.tgian) termsX.push(I18N.time[LI[L2]] + ': ' + esc(q.tgian)); if (q.bhanh) termsX.push(I18N.wty[LI[L2]] + ': ' + esc(q.bhanh)); termsX.push(q.nodate ? I18N.validDays[LI[L2]] : I18N.validTo[LI[L2]] + ' ' + fdate(q.hl) + '.'); }
+  if (FX) { termsX = [q.ttk === 'trong' ? '' : q.ttk && q.ttk !== 'macdinh' ? (q.ttk === 'custom' ? esc(q.tt || '') : q.ttk === 'pct' ? pctTxt(payPct(q))[LI[L2]] : PAYX[q.ttk][LI[L2]]) : PAYX[tb ? '100' : '50-50'][LI[L2]], +q.vat ? FX.pay[0] : FX.pay[1], ...(tb ? FX.tb : ht ? FX.ht : FX.sk)]; if (q.tgian) termsX.push(I18N.time[LI[L2]] + ': ' + esc(q.tgian)); if (q.bhanh) termsX.push(I18N.wty[LI[L2]] + ': ' + esc(q.bhanh)); termsX.push(q.nodate ? I18N.validDays[LI[L2]] : I18N.validTo[LI[L2]] + ' ' + fdate(q.hl) + '.'); termsX = termsX.filter(Boolean); }
   if (q.bank && q.bank.stk) termsX = termsX.map(d => String(d).replace('ITECHCT 법인 계좌로', '견적서에 기재된 계좌로').replace('to ITECHCT company account', 'to the account stated in this quotation'));
   const attn = (tb ? LUU_Y_TB : ht ? LUU_Y_HT : LUU_Y).filter(d => +q.vat || !/hóa đơn VAT/.test(d));
   const svc = tb ? 'svc_tb' : ht ? 'svc_ht' : 'svc_sk';

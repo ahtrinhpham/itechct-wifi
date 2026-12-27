@@ -106,10 +106,10 @@ async function buildPdf() {
   return pdf;
 }
 function dlQuote(kind) {
-  const q = window.__Q; if (!q) return; const name = 'Bao-gia-' + String(q.so || '').replace(/[^\w-]/g, '');
+  let q = window.__Q; if (!q) return; const name = 'Bao-gia-' + String(q.so || '').replace(/[^\w-]/g, '');
   const save = (data, ext, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + data], { type })); a.download = name + '.' + ext; a.click(); };
   if (kind === 'doc') { const css = [...document.styleSheets].map(ss => { try { return [...ss.cssRules].map(r => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n'); save('<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>' + css + '.noprint,.qrbox,.ql{display:none!important}</style></head><body>' + document.getElementById('q').innerHTML + '</body></html>', 'doc', 'application/msword'); return; }
-  const t = totals(q, window.__optPick || []), e = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  q = custView(q, window.__optPick || []); const t = totals(q, window.__optPick || []), e = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const rows = q.items.map((it, i) => it.opt && !(window.__optPick || []).includes(i) ? '' : `<tr><td>${i + 1}</td><td>${e(it.ten)}${it.ten2 ? ' / ' + e(it.ten2) : ''}</td><td>${e(it.hang || '')}</td><td>${e(it.xx || '')}</td><td>${e(it.dvt)}</td><td>${it.sl}</td><td>${Math.round(it.dg * (1 - (it.ck || 0) / 100))}</td><td>${Math.round(it.sl * it.dg * (1 - (it.ck || 0) / 100))}</td><td>${e(it.gc || '')}</td></tr>`).join('');
   save(`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr><th colspan="9">BÁO GIÁ ${e(q.so)} – ${e((q.kh || {}).dv || '')} – ITECHCT (MST 1801610697)</th></tr><tr><th>STT</th><th>Hạng mục</th><th>Hãng/Model</th><th>Xuất xứ</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th></tr>${rows}<tr><td colspan="7">Cộng</td><td>${t.gross}</td><td></td></tr>${t.ck ? `<tr><td colspan="7">Chiết khấu</td><td>-${t.ck}</td><td></td></tr>` : ''}<tr><td colspan="7">VAT ${q.vat}%</td><td>${t.vat}</td><td></td></tr><tr><td colspan="7"><b>Tổng thanh toán</b></td><td><b>${t.total}</b></td><td></td></tr></table></body></html>`, 'xls', 'application/vnd.ms-excel');
 }
@@ -131,11 +131,11 @@ async function downloadPdf(btn) {
 <script>
 (async function(){
   const P = new URLSearchParams(location.search), id = P.get('id'), raw = P.get('q'), pv = P.get('v');
-  let q = null, ver = 1, cver = 0, signed = null, old = null;
+  let q = null, ver = 1, cver = 0, signed = null, old = null, inv = [];
   const qel = document.getElementById('q');
   if (id) {
     qel.innerHTML = '<p>Đang tải báo giá...</p>';
-    try { const r = await (await fetch(ENDPOINT + '?action=get&id=' + encodeURIComponent(id) + (pv ? '&v=' + encodeURIComponent(pv) : ''))).json(); if (r.ok) { q = r.q; ver = r.ver; cver = r.cver; signed = r.signed || null; if (r.old) old = r.cur; } } catch(e) {}
+    try { const r = await (await fetch(ENDPOINT + '?action=get&id=' + encodeURIComponent(id) + (pv ? '&v=' + encodeURIComponent(pv) : ''))).json(); if (r.ok) { q = r.q; ver = r.ver; cver = r.cver; signed = r.signed || null; inv = r.inv || []; if (r.old) old = r.cur; } } catch(e) {}
   } else { try { q = b64d(raw); } catch(e) {} }
   if (!q || !q.items) { document.getElementById('err').hidden = false; qel.hidden = true; return; }
   document.title = (q.loai === 'ht' ? 'Báo giá hạ tầng CNTT ' : 'Báo giá wifi sự kiện ') + q.so + ' – ITECHCT';
@@ -148,6 +148,7 @@ async function downloadPdf(btn) {
   document.getElementById('acts').hidden = false;
   document.getElementById('tb').hidden = false;
   if (old) { document.getElementById('qver').textContent = 'Bản ' + ver + ' (bản cũ)'; const n = document.createElement('p'); n.className = 'note noprint'; n.style.marginBottom = '12px'; n.innerHTML = 'Đây là <b>bản ' + ver + '</b> (lưu trữ). Bản hiện hành là bản ' + old + ' — <a href="/bao-gia/?id=' + encodeURIComponent(id) + '">mở bản hiện hành</a>.'; qel.before(n); document.getElementById('tb-ok').hidden = true; document.getElementById('st').textContent = 'Bản lưu trữ'; return; }
+  if (inv.length) { const ivb = document.createElement('section'); ivb.className = 'note noprint'; ivb.style.cssText = 'margin:14px 0;background:#ecfdf5;border-color:#6ee7b7'; ivb.innerHTML = '<b>🧾 Hóa đơn GTGT</b><br>' + inv.map(v => 'Số ' + esc(v.shd) + (v.ngay ? ' – ngày ' + esc(v.ngay.split('-').reverse().join('/')) : '') + (v.amt ? ' – ' + (+v.amt).toLocaleString('vi-VN') + ' đ' : '') + ': <a href="' + esc(v.view) + '" target="_blank" rel="noopener">Xem</a> · <a href="' + esc(v.url) + '" target="_blank" rel="noopener">⬇ Tải về</a> <span style="color:#64748b">(' + esc(v.name) + ')</span>').join('<br>'); qel.after(ivb); }
   const setSt = (txt, cls) => { const s = document.getElementById('st'); s.textContent = txt; s.className = 'st ' + (cls || ''); };
   const f = document.getElementById('cf'); f.hidden = false;
   if (q.kh && q.kh.email) f.email.value = q.kh.email;
