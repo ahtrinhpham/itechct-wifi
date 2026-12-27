@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi" translate="no">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản lý khách hàng – dự án – báo giá | ITECHCT</title>
+<style>
+:root{--ink:#0B1B33;--bl:#2E7BFF;--ln:#dbe3ee;--mu:#64748b}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#f4f7fb}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}header img{height:30px;background:#fff;border-radius:6px;padding:2px 6px}header h1{font-size:17px;margin:0;flex:1}
+.b{background:#fff;color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}.b.p{background:var(--bl);color:#fff;border-color:var(--bl)}.b.g{background:#16a34a;color:#fff;border-color:#16a34a}.b.s{padding:4px 8px;font-size:12.5px}.b.r{color:#dc2626}
+nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--ln);padding:0 16px;overflow-x:auto}nav button{border:0;background:none;padding:12px 14px;font:inherit;font-weight:600;color:var(--mu);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}nav button.on{color:var(--ink);border-bottom-color:var(--bl)}nav .n{background:#eef2f7;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:4px}
+main{max-width:1320px;margin:0 auto;padding:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.tools input,.tools select{padding:8px 10px;border:1px solid var(--ln);border-radius:8px;font:inherit;background:#fff}.tools input{flex:1;min-width:220px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.st{background:#fff;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;cursor:pointer}.st b{font-size:18px;display:block}.st.on{border-color:var(--bl);box-shadow:0 0 0 2px #2e7bff33}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(11,27,51,.06)}th,td{padding:9px 10px;border-bottom:1px solid #edf1f7;text-align:left;vertical-align:top}th{background:#0B1B33;color:#fff;font-weight:600;font-size:13px}tr:hover td{background:#f8fbff}
+.ma{font-weight:700;color:var(--bl);white-space:nowrap}.mu{color:var(--mu);font-size:12.5px}.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#eef2f7;border:0}.num{text-align:right;white-space:nowrap;font-weight:600}
+.cust{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:10px}.cust h3{margin:0;font-size:15px}.cust .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer}.cust .row{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #e5eaf2;flex-wrap:wrap}.ic{width:26px;text-align:center}
+.mdl{position:fixed;inset:0;background:rgba(11,27,51,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}.mdl .bx{background:#fff;border-radius:14px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:16px}.mdl label{display:block;margin-bottom:8px}.mdl label span{font-size:12px;color:#475569;font-weight:600}.mdl input,.mdl select,.mdl textarea{width:100%;padding:8px;border:1px solid var(--ln);border-radius:7px;font:inherit}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.empty{background:#fff;border-radius:12px;padding:40px;text-align:center;color:var(--mu)}
+@media(max-width:760px){.hide-m{display:none}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><img src="/img/logo-itechct.png" alt="ITECHCT"><h1>Quản lý khách hàng · dự án · báo giá</h1><a class="b" href="/ve-so-do/">✏️ Vẽ bản vẽ</a><a class="b" href="/bao-gia/tao.html">💰 Lập báo giá</a><button class="b p" onclick="editMeta()">+ Dự án mới</button></header>
+<nav id="nav"><button data-t="kh" class="on">👥 Khách hàng<span class="n" id="n-kh"></span></button><button data-t="pj">📁 Dự án & bản vẽ<span class="n" id="n-pj"></span></button><button data-t="bg">💰 Báo giá<span class="n" id="n-bg"></span></button><button data-t="yc">📥 Yêu cầu từ web<span class="n" id="n-yc"></span></button></nav>
+<main>
+<div class="tools"><input id="q" placeholder="Tìm tên khách, công ty, SĐT, email, mã dự án, số báo giá, địa chỉ…"><select id="year"></select><select id="floai"></select></div>
+<div class="stats" id="stats"></div>
+<div id="list"><div class="empty">⏳ Đang tải…</div></div>
+</main>
+<script>
+const STS=['Khảo sát','Báo giá','Đã chốt','Đang thi công','Nghiệm thu','Bảo hành','Tạm dừng','Hủy'],LOAI=['Wifi sự kiện','Mạng LAN / Wifi','Camera','Âm thanh / hội nghị','Tổng hợp (mạng + camera + âm thanh)','Khác'];
+const STC={'Khảo sát':'#e0f2fe','Báo giá':'#fef3c7','Đã chốt':'#dcfce7','Đang thi công':'#ede9fe','Nghiệm thu':'#ccfbf1','Bảo hành':'#f1f5f9','Tạm dừng':'#fee2e2','Hủy':'#e5e7eb'};
+const BGL={sk:'Wifi sự kiện',ht:'Hạ tầng CNTT trọn gói'};
+let PJS=[],BGS=[],YCS=[],tab=(location.hash||'#kh').slice(1),fst='',open_={};
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vnd=n=>(+n||0).toLocaleString('vi-VN')+' đ',d=s=>s?new Date(s).toLocaleDateString('vi-VN'):'',yr=s=>s?String(new Date(s).getFullYear()):'';
+const ph=s=>String(s||'').replace(/\D/g,'').replace(/^84/,'0');
+function b64e(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+async function api(p,post){const r=await fetch('/ve-so-do/api'+(post?'':'?'+new URLSearchParams(p)),post?{method:'POST',body:new URLSearchParams(p),credentials:'same-origin'}:{credentials:'same-origin',cache:'no-store'});if(r.status===401){location.reload();throw 0;}return r.json();}
+async function load(){try{const [a,b,c]=await Promise.all([api({action:'pj_list'}),api({action:'list'}),api({action:'leads'})]);PJS=a.ok?a.items:[];BGS=b.ok?b.items:[];YCS=c.ok?c.items:[];
+ const ys=new Set([...PJS.map(x=>yr(x.upd||x.tao)),...BGS.map(x=>yr(x.upd)),...YCS.map(x=>yr(x.t))].filter(Boolean));const cy=String(new Date().getFullYear());ys.add(cy);$('year').innerHTML='<option value="">Tất cả các năm</option>'+[...ys].sort().reverse().map(y=>`<option>${y}</option>`).join('');render();}catch(e){$('list').innerHTML='<div class="empty">Không tải được dữ liệu.</div>';}}
+const qv=()=>$('q').value.trim().toLowerCase(),yv=()=>$('year').value;
+const has=(arr,q)=>!q||arr.join(' ').toLowerCase().includes(q)||(ph(q).length>=4&&arr.some(v=>ph(v).includes(ph(q))));
+const fPJ=()=>PJS.filter(x=>(!yv()||yr(x.upd||x.tao)===yv())&&has([x.ma,x.ten,x.cty,x.kh,x.sdt,x.email,x.dc,x.pt,x.note],qv()));
+const fBG=()=>BGS.filter(x=>(!yv()||yr(x.upd)===yv())&&has([x.so,x.kh,x.dv,x.ten,x.sdt,x.email,x.sk],qv()));
+const fYC=()=>YCS.filter(x=>(!yv()||yr(x.t)===yv())&&has([x.ten,x.sdt,x.email,x.diadiem,x.noidung,x.cty_hd,x.mst],qv()));
+/* gom khách hàng theo SĐT → công ty → tên */
+function customers(){const map={},key=(sdt,cty,ten)=>ph(sdt).length>=9?'p'+ph(sdt):cty?'c'+cty.trim().toLowerCase():'n'+String(ten||'?').trim().toLowerCase();const alias={};
+ const put=(k,info,type,it,t)=>{const kk=alias[k]||k;const c=map[kk]=map[kk]||{k:kk,name:'',cty:'',sdt:'',email:'',pj:[],bg:[],yc:[],last:''};['name','cty','sdt','email'].forEach(f=>{if(!c[f]&&info[f])c[f]=info[f];});c[type].push(it);if(t&&t>c.last)c.last=t;if(info.cty&&!alias['c'+info.cty.trim().toLowerCase()])alias['c'+info.cty.trim().toLowerCase()]=kk;};
+ fYC().forEach(x=>put(key(x.sdt,x.cty_hd,x.ten),{name:x.ten,cty:x.cty_hd,sdt:x.sdt,email:x.email},'yc',x,x.t));
+ fBG().forEach(x=>put(key(x.sdt,x.dv,x.ten||x.kh),{name:x.ten||x.kh,cty:x.dv,sdt:x.sdt,email:x.email},'bg',x,x.upd));
+ fPJ().forEach(x=>put(key(x.sdt,x.cty,x.kh),{name:x.kh,cty:x.cty,sdt:x.sdt,email:x.email},'pj',x,x.upd));
+ return Object.values(map).sort((a,b)=>b.last.localeCompare(a.last));}
+function stSel(x){return `<select data-st="${x.id}" class="tag" style="background:${STC[x.st]||'#eef2f7'};cursor:pointer">${STS.map(s=>`<option${s===x.st?' selected':''}>${s}</option>`).join('')}</select>`;}
+const pjActs=x=>`<a class="b s p" href="/ve-so-do/?pj=${x.id}">✏️ Bản vẽ</a> <button class="b s" data-copy="${esc(x.link)}">🔗 Link khách</button> <button class="b s" data-qpj="${x.id}">💰 Báo giá</button> <button class="b s" data-ed="${x.id}">ℹ</button> <button class="b s r" data-del="${x.id}">🗑</button>`;
+const bgActs=x=>`<a class="b s" href="${esc(x.link)}" target="_blank">👁 Xem</a> <a class="b s p" href="/bao-gia/tao.html?id=${x.id}&k=${x.key}">✏️ Sửa</a> <button class="b s" data-copy="${esc(x.link)}">🔗</button>`;
+const ycActs=x=>`<button class="b s g" data-ycq="${x.row}">💰 Lập báo giá</button> <button class="b s" data-ycp="${x.row}">📁 Tạo dự án</button>${x.sdt?` <a class="b s" href="https://zalo.me/${ph(x.sdt)}" target="_blank">Zalo</a>`:''}`;
+function render(){location.hash=tab;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ const C=customers(),P=fPJ(),B=fBG(),Y=fYC();$('n-kh').textContent=C.length;$('n-pj').textContent=P.length;$('n-bg').textContent=B.length;$('n-yc').textContent=Y.length;
+ $('floai').style.display=tab==='pj'||tab==='bg'?'':'none';
+ if(tab==='pj'&&!$('floai').dataset.t!=='pj'){}
+ const L=$('list'),S=$('stats');S.innerHTML='';
+ if(tab==='kh'){const tot=B.reduce((a,x)=>a+x.total,0);S.innerHTML=`<div class="st"><b>${C.length}</b>Khách hàng</div><div class="st"><b>${P.length}</b>Dự án</div><div class="st"><b>${B.length}</b>Báo giá</div><div class="st"><b>${vnd(tot)}</b>Tổng giá trị báo giá</div><div class="st"><b>${B.filter(x=>x.signed).length}</b>Báo giá khách đã ký</div>`;
+  L.innerHTML=C.length?C.map(c=>{const tv=c.bg.reduce((a,x)=>a+x.total,0),op=open_[c.k];return `<div class="cust"><div class="hd" data-op="${esc(c.k)}"><h3 style="flex:1;min-width:200px">${esc(c.cty||c.name||'(chưa có tên)')}<br><span class="mu" style="font-weight:400">${esc([c.cty?c.name:'',c.sdt,c.email].filter(Boolean).join(' · '))}</span></h3><span class="tag">📁 ${c.pj.length}</span><span class="tag">💰 ${c.bg.length}${tv?' · '+vnd(tv):''}</span><span class="tag">📥 ${c.yc.length}</span><span class="mu">${d(c.last)}</span><span>${op?'▲':'▼'}</span></div>${op?[...c.pj.map(x=>`<div class="row"><span class="ic">📁</span><span class="ma">${esc(x.ma)}</span><span style="flex:1;min-width:180px">${esc(x.ten)}<br><span class="mu">${esc(x.loai||'')} · ${d(x.upd)} · v${x.ver}</span></span>${stSel(x)} ${pjActs(x)}</div>`),...c.bg.map(x=>`<div class="row"><span class="ic">💰</span><span class="ma">${esc(x.so)}</span><span style="flex:1;min-width:180px">${esc(x.sk||BGL[x.loai]||'')}<br><span class="mu">${BGL[x.loai]||''} · ${d(x.upd)} · bản ${x.ver} · ${esc(x.st||'')}${x.signed?' · ✅ khách đã ký':''}</span></span><span class="num">${vnd(x.total)}</span> ${bgActs(x)}</div>`),...c.yc.map(x=>`<div class="row"><span class="ic">📥</span><span style="flex:1;min-width:180px">Yêu cầu web ${d(x.t)}: ${esc(x.noidung||'wifi sự kiện')}<br><span class="mu">${esc([x.ngay,x.diadiem,x.sokhach?x.sokhach+' khách':'',x.giathamkhao].filter(Boolean).join(' · '))}</span></span>${ycActs(x)}</div>`)].join(''):''}</div>`;}).join(''):'<div class="empty">Chưa có khách hàng khớp bộ lọc.</div>';}
+ if(tab==='pj'){const c={};P.forEach(x=>c[x.st]=(c[x.st]||0)+1);S.innerHTML=`<div class="st${fst?'':' on'}" data-f=""><b>${P.length}</b>Tất cả</div>`+STS.filter(s=>c[s]).map(s=>`<div class="st${fst===s?' on':''}" data-f="${s}" style="background:${STC[s]}"><b>${c[s]}</b>${s}</div>`).join('');
+  const fl=$('floai').value,R=P.filter(x=>(!fst||x.st===fst)&&(!fl||x.loai===fl));
+  L.innerHTML=R.length?`<table><thead><tr><th>Mã</th><th>Dự án / công trình</th><th class="hide-m">Khách hàng</th><th>Trạng thái</th><th class="hide-m">Cập nhật</th><th></th></tr></thead><tbody>${R.map(x=>`<tr><td class="ma">${esc(x.ma)}</td><td><b>${esc(x.ten||'(chưa đặt tên)')}</b><br><span class="mu">${esc(x.loai||'')}${x.dc?' · '+esc(x.dc):''}</span>${x.note?`<br><span class="mu">📝 ${esc(x.note)}</span>`:''}</td><td class="hide-m">${esc(x.cty||'')}<br><span class="mu">${esc([x.kh,x.sdt].filter(Boolean).join(' · '))}</span></td><td>${stSel(x)}${x.pt?`<br><span class="mu">👤 ${esc(x.pt)}</span>`:''}</td><td class="hide-m">${d(x.upd)}<br><span class="mu">v${x.ver}</span></td><td style="white-space:nowrap">${pjActs(x)}</td></tr>`).join('')}</tbody></table>`:`<div class="empty">${PJS.length?'Không có dự án khớp bộ lọc.':'Chưa có dự án. Bấm <b>+ Dự án mới</b>.'}</div>`;}
+ if(tab==='bg'){const fl=$('floai').value,R=B.filter(x=>!fl||x.loai===fl),tot=R.reduce((a,x)=>a+x.total,0);S.innerHTML=`<div class="st"><b>${R.length}</b>Báo giá</div><div class="st"><b>${vnd(tot)}</b>Tổng giá trị</div><div class="st"><b>${R.filter(x=>x.signed).length}</b>Khách đã ký</div><a class="st" style="text-decoration:none;color:inherit;background:#e8f0ff" href="/bao-gia/tao.html"><b>+</b>Lập báo giá mới</a>`;
+  L.innerHTML=R.length?`<table><thead><tr><th>Số BG</th><th>Khách hàng</th><th class="hide-m">Loại / nội dung</th><th class="num">Tổng</th><th class="hide-m">Trạng thái</th><th class="hide-m">Cập nhật</th><th></th></tr></thead><tbody>${R.map(x=>`<tr><td class="ma">${esc(x.so)}</td><td><b>${esc(x.dv||x.kh||'')}</b><br><span class="mu">${esc([x.dv?x.ten:'',x.sdt].filter(Boolean).join(' · '))}</span></td><td class="hide-m">${BGL[x.loai]||x.loai}<br><span class="mu">${esc(x.sk||'')}</span></td><td class="num">${vnd(x.total)}</td><td class="hide-m">${esc(x.st||'')}${x.signed?'<br>✅ Đã ký':''}</td><td class="hide-m">${d(x.upd)}<br><span class="mu">bản ${x.ver}</span></td><td style="white-space:nowrap">${bgActs(x)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có báo giá khớp bộ lọc.</div>';}
+ if(tab==='yc'){S.innerHTML=`<div class="st"><b>${Y.length}</b>Yêu cầu từ form web</div>`;
+  L.innerHTML=Y.length?`<table><thead><tr><th>Ngày gửi</th><th>Khách</th><th class="hide-m">Sự kiện</th><th class="hide-m">Giá tham khảo</th><th></th></tr></thead><tbody>${Y.map(x=>`<tr><td>${d(x.t)}</td><td><b>${esc(x.cty_hd||x.ten)}</b><br><span class="mu">${esc([x.cty_hd?x.ten:'',x.sdt,x.email].filter(Boolean).join(' · '))}</span></td><td class="hide-m">${esc(x.noidung||'')}<br><span class="mu">${esc([x.ngay,x.diadiem,x.sokhach?x.sokhach+' khách':''].filter(Boolean).join(' · '))}</span></td><td class="hide-m">${esc(x.giathamkhao||'')}</td><td style="white-space:nowrap">${ycActs(x)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có yêu cầu.</div>';}}
+function setLoai(){const o=tab==='bg'?Object.entries(BGL):LOAI.map(l=>[l,l]);$('floai').innerHTML='<option value="">Tất cả loại</option>'+o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');}
+$('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;fst='';setLoai();render();};
+['q','year','floai'].forEach(i=>$(i).addEventListener('input',render));
+function quoteFromLead(x){return {loai:'sk',kh:{dv:x.cty_hd||'',ten:x.ten||'',sdt:x.sdt||'',email:x.email||'',mst:x.mst||'',dc:x.dc_hd||''},sk:{ten:x.noidung||'',dd:x.diadiem||'',su:x.setup||'',bg:x.bangiao||'',kt:x.ketthuc||''},gc:'Theo yêu cầu gửi từ web ngày '+d(x.t)+(x.sokhach?' · '+x.sokhach+' khách':''),items:[]};}
+function quoteFromPj(x){return {loai:x.loai==='Wifi sự kiện'?'sk':'ht',tg:x.loai!=='Wifi sự kiện',kh:{dv:x.cty||'',ten:x.kh||'',sdt:x.sdt||'',email:x.email||'',dc:x.dc||''},sk:{ten:x.ten||'',dd:x.dc||''},gc:'Theo dự án '+x.ma+' – bản vẽ đính kèm: '+x.link,items:[]};}
+document.addEventListener('click',async e=>{const t=e.target;
+ const op=t.closest('[data-op]');if(op&&!t.closest('button,a,select')){open_[op.dataset.op]=!open_[op.dataset.op];render();return;}
+ const f=t.closest('[data-f]');if(f){fst=f.dataset.f;render();return;}
+ const cp=t.closest('[data-copy]');if(cp){await navigator.clipboard.writeText(cp.dataset.copy);const o=cp.textContent;cp.textContent='✓ Đã copy';setTimeout(()=>cp.textContent=o,1400);return;}
+ const ed=t.closest('[data-ed]');if(ed)return editMeta(PJS.find(x=>x.id===ed.dataset.ed));
+ const qp=t.closest('[data-qpj]');if(qp){const x=PJS.find(y=>y.id===qp.dataset.qpj);return open('/ve-so-do/?pj='+x.id+'#bao-gia','_self');}
+ const yq=t.closest('[data-ycq]');if(yq){const x=YCS.find(y=>String(y.row)===yq.dataset.ycq);return open('/bao-gia/tao.html?q='+b64e(quoteFromLead(x)),'_blank');}
+ const yp=t.closest('[data-ycp]');if(yp){const x=YCS.find(y=>String(y.row)===yp.dataset.ycp);return editMeta(null,{ten:(x.noidung||'Wifi sự kiện')+(x.ngay?' '+x.ngay:''),loai:'Wifi sự kiện',kh:x.ten,cty:x.cty_hd,sdt:x.sdt,email:x.email,dc:x.diadiem,st:'Báo giá',note:'Từ yêu cầu web '+d(x.t)+(x.sokhach?' · '+x.sokhach+' khách':'')});}
+ const del=t.closest('[data-del]');if(del){const x=PJS.find(y=>y.id===del.dataset.del);if(!confirm('Ẩn dự án '+x.ma+' – '+(x.ten||'')+'?\nDữ liệu vẫn còn trong Google Sheet/Drive (Trạng thái = "Đã xóa").'))return;const r=await api({action:'pj_del',id:x.id},true);if(r.ok){PJS=PJS.filter(y=>y.id!==x.id);render();}}});
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-st]');if(!s)return;const x=PJS.find(y=>y.id===s.dataset.st);const r=await api({action:'pj_save',id:x.id,meta:JSON.stringify({st:s.value})},true);if(r.ok){Object.assign(x,r.meta);render();}else alert('Lỗi lưu trạng thái');});
+function editMeta(x,pre){const m0=x||Object.assign({st:'Khảo sát',loai:LOAI[1]},pre||{});const f=(k,l)=>`<label><span>${l}</span><input data-k="${k}" value="${esc(m0[k]||'')}"></label>`,sl=(k,l,a)=>`<label><span>${l}</span><select data-k="${k}">${a.map(o=>`<option${o===m0[k]?' selected':''}>${o}</option>`).join('')}</select></label>`;
+ const m=document.createElement('div');m.className='mdl';m.innerHTML=`<div class="bx"><h3 style="margin-top:0">${x?'Sửa thông tin '+esc(x.ma):'+ Dự án mới'}</h3><div class="grid">${f('ten','Tên dự án / công trình *')}${sl('loai','Loại',LOAI)}${f('kh','Người liên hệ')}${f('cty','Công ty / đơn vị')}${f('sdt','Số điện thoại')}${f('email','Email')}<div style="grid-column:1/-1">${f('dc','Địa chỉ công trình')}</div>${sl('st','Trạng thái',STS)}${f('pt','Người phụ trách')}<div style="grid-column:1/-1"><label><span>Ghi chú nội bộ (khách không thấy)</span><textarea data-k="note" rows="3">${esc(m0.note||'')}</textarea></label></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="b" data-x>Hủy</button><button class="b p" data-ok>${x?'Lưu':'Tạo & mở bản vẽ'}</button></div></div>`;document.body.appendChild(m);
+ m.onclick=async e=>{if(e.target===m||e.target.closest('[data-x]'))return m.remove();if(!e.target.closest('[data-ok]'))return;const meta={};m.querySelectorAll('[data-k]').forEach(i=>meta[i.dataset.k]=i.value.trim());if(!meta.ten)return alert('Nhập tên dự án.');e.target.disabled=true;e.target.textContent='⏳…';
+  const p={action:'pj_save',meta:JSON.stringify(meta)};if(x)p.id=x.id;else{p.data=JSON.stringify({drawing:{name:meta.ten,floors:[{id:'f1',name:'Tầng 1',img:null,w:1600,h:1000,mpp:0}],items:[],cables:[],shapes:[],cur:0,slack:3},doc:{}});p.note='Tạo dự án';}
+  const r=await api(p,true);if(!r.ok){alert('Lỗi: '+(r.err||''));e.target.disabled=false;return;}m.remove();if(x){Object.assign(x,r.meta);render();}else location.href='/ve-so-do/?pj='+r.meta.id;};}
+setLoai();load();
+</script>
+</body>
+</html>

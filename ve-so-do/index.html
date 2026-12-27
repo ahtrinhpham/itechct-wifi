@@ -54,7 +54,7 @@ table.bom{width:100%;border-collapse:collapse;font-size:13px}table.bom td,table.
 <body>
 <header>
   <img src="/img/logo-itechct.png" alt="ITECHCT"><input id="pname" placeholder="Tên công trình"><span id="pjb" class="pjb edbtn"></span>
-  <span class="edonly"><button class="b" onclick="location.href='/ve-so-do/du-an/'" title="Danh sách dự án / khách hàng">📁 Dự án</button><button class="b p" id="btn-cloud" onclick="pjSave()" title="Ctrl+S · Ctrl+Shift+S để lưu kèm ghi chú">☁ Lưu online</button><button class="b" onclick="shareLink()">🔗 Link khách</button><button class="b" onclick="metaModal(!PJ)">ℹ Thông tin</button><button class="b" onclick="histModal()">🕘 Lịch sử</button></span><button class="b" onclick="docModal()">📄 Hồ sơ</button>
+  <span class="edonly"><button class="b" onclick="location.href='/quan-ly/'" title="Quản lý khách hàng, dự án, báo giá">📁 Quản lý</button><button class="b" onclick="quoteFromDrawing()" title="Lập báo giá từ khối lượng bản vẽ">💰 Báo giá</button><button class="b p" id="btn-cloud" onclick="pjSave()" title="Ctrl+S · Ctrl+Shift+S để lưu kèm ghi chú">☁ Lưu online</button><button class="b" onclick="shareLink()">🔗 Link khách</button><button class="b" onclick="metaModal(!PJ)">ℹ Thông tin</button><button class="b" onclick="histModal()">🕘 Lịch sử</button></span><button class="b" onclick="docModal()">📄 Hồ sơ</button>
   <span class="sp"></span>
   <span class="edbtn"><button class="b" onclick="undo()" title="Ctrl+Z">↶</button><button class="b" onclick="redo()" title="Ctrl+Y">↷</button><button class="b" onclick="newProj()">Mới</button><button class="b" onclick="openFile()">Mở file</button><button class="b" onclick="saveFile()">Lưu file</button></span>
   <button class="b" onclick="copyBOM()">Copy khối lượng</button><button class="b p" onclick="window.print()">In / PDF</button>
@@ -625,6 +625,21 @@ function printDossier(){const d=P.doc||{},s=d.survey||{},pl=d.plan||{},m=PJ?PJ.m
  <section style="break-before:page"><h3 style="font-size:15px">BẢNG KHỐI LƯỢNG VẬT TƯ – THIẾT BỊ</h3>${bomT}</section>
  <section style="break-before:page"><h3 style="font-size:15px">DANH SÁCH THIẾT BỊ – IP</h3>${ipT}</section></div>`;
  modal('🖨 Hồ sơ công trình trọn bộ (xem trước khi in)',html,[['In / Lưu PDF',mprint,1]]);}
+/* ===== Lập báo giá từ bản vẽ ===== */
+function b64e(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function quoteFromDrawing(){const B=bom(),m=PJ?PJ.meta:{};if(!P.items.length)return alert('Bản vẽ chưa có thiết bị.');const sk=m.loai==='Wifi sự kiện';
+ const items=[];if(!sk)items.push({ten:'Khảo sát hiện trạng, thiết kế sơ đồ mạng',dvt:'lần',sl:1,dg:0,gc:'Bản vẽ bố trí thiết bị, sơ đồ nguyên lý, danh sách IP'});
+ const grp={};P.items.forEach(it=>{const k=T[it.type].n+(it.model?' – '+it.model:'');grp[k]=grp[k]||{n:0,t:it.type};grp[k].n++;});
+ const DV={cam:'mắt',camptz:'mắt',ap:'bộ',rack:'bộ',ups:'bộ',outlet:'bộ'};const PS={ap:250000,switch:250000,router:500000};
+ Object.entries(grp).filter(([k,v])=>!['isp','pc','laptop','printer','tv','projector','kiosk','light','breaker','panel','socket'].includes(v.t)).forEach(([k,v])=>items.push({ten:k,dvt:DV[v.t]||'cái',sl:v.n,dg:sk?(PS[v.t]||0):0,gc:sk&&PS[v.t]?'đơn giá / ngày':''}));
+ Object.entries(B.cab).forEach(([k,v])=>items.push({ten:'Cáp '+k,dvt:'mét',sl:Math.ceil(v.m),dg:0,gc:v.n+' tuyến, đã cộng dư'}));
+ if(!sk)B.acc.forEach(x=>items.push({ten:x.n,dvt:x.u,sl:x.q,dg:0,gc:''}));
+ if(sk){const ap=P.items.filter(x=>x.type==='ap').length;if(ap)items.push({ten:'Triển khai kéo cáp mạng cho bộ phát wifi',dvt:'bộ',sl:ap,dg:250000,gc:'1 lần'});items.push({ten:'Lắp đặt đường truyền (địa điểm có sẵn hạ tầng cáp quang)',dvt:'lần',sl:1,dg:450000,gc:''});}
+ else{items.push({ten:'Nhân công thi công: đi dây, bấm đầu, lắp đặt, dán nhãn',dvt:'gói',sl:1,dg:0,gc:''});items.push({ten:'Cấu hình, đo kiểm, nghiệm thu, bàn giao sơ đồ hoàn công',dvt:'gói',sl:1,dg:0,gc:'Kèm danh sách IP, bản vẽ hoàn công'});}
+ const q={loai:sk?'sk':'ht',tg:!sk,kh:{dv:m.cty||'',ten:m.kh||'',sdt:m.sdt||'',email:m.email||'',dc:m.dc||''},sk:{ten:P.name||m.ten||'',dd:m.dc||''},gc:(m.ma?'Theo dự án '+m.ma+(m.link?' – xem bản vẽ: '+m.link:''):'Theo bản vẽ thiết kế ITECHCT'),items};
+ if(DIRTY&&PJ&&confirm('Bản vẽ có thay đổi chưa lưu online. Lưu trước để link bản vẽ trong báo giá là bản mới nhất?'))pjSave('Trước khi lập báo giá');
+ open('/bao-gia/tao.html?q='+b64e(q),'_blank');hint('💰 Đã mở trang lập báo giá với '+items.length+' hạng mục từ bản vẽ – nhập đơn giá rồi bấm Lưu & tạo link.');}
+
 /* ===== Chế độ khách xem ===== */
 async function viewLoad(){const id=qs.get('id'),k=qs.get('k');if(!id||!k){document.getElementById('cv').outerHTML='<div style="padding:40px;text-align:center">Link không hợp lệ.</div>';return;}hint('⏳ Đang tải bản vẽ…');
  try{const r=await (await fetch(GAS+'?action=pj_view&id='+encodeURIComponent(id)+'&k='+encodeURIComponent(k))).json();if(!r.ok)throw 0;PJ={id,meta:r.meta};P=(r.data&&r.data.drawing)||blank();P.doc=(r.data&&r.data.doc)||{};if(!P.shapes)P.shapes=[];P.name=P.name||r.meta.ten||'';P.ly={plan:'lock',cab:'lock',dev:'lock',lbl:'on'};refresh();fit();document.title=(r.meta.ten||'Bản vẽ')+' – ITECHCT';pn.value=(r.meta.ma?r.meta.ma+' · ':'')+(r.meta.ten||P.name||'');hint('Bản vẽ '+(r.meta.ma||'')+' · cập nhật '+(r.meta.upd?new Date(r.meta.upd).toLocaleString('vi-VN'):'')+' · kéo để di chuyển, cuộn để phóng to.');}
@@ -644,7 +659,7 @@ function refresh(){pn.value=P.name||'';floorsUI();draw();lyrUI();}
 if(innerWidth<=900)document.getElementById('btn-side').style.display='';
 if(VIEW){document.body.classList.add('view');pn.readOnly=true;}
 refresh();snap0();setMode('select');requestAnimationFrame(fit);addEventListener('resize',fit);
-if(VIEW)viewLoad();else if(qs.get('pj'))pjLoad(qs.get('pj'));pjBadge();
+if(VIEW)viewLoad();else if(qs.get('pj'))pjLoad(qs.get('pj')).then(()=>{if(location.hash==='#bao-gia'){history.replaceState(null,'',location.pathname+location.search);quoteFromDrawing();}});pjBadge();
 addEventListener('beforeunload',e=>{if(!VIEW&&PJ&&DIRTY){e.preventDefault();e.returnValue='';}});
 </script>
 </body>

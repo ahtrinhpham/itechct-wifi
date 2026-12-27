@@ -3,7 +3,7 @@
 //   ADMIN_USER (tên đăng nhập), ADMIN_PASS (mật khẩu, chọn Encrypt)
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
-  const PROTECT = ['/bao-gia/tao', '/ve-so-do', '/ban-giao'];
+  const PROTECT = ['/bao-gia/tao', '/ve-so-do', '/ban-giao', '/quan-ly'];
   if (!PROTECT.some(x => url.pathname.startsWith(x))) return next();
   const user = env.ADMIN_USER || 'itechct', pass = env.ADMIN_PASS;
   if (!pass) return new Response('Trang nội bộ: chưa cấu hình mật khẩu (ADMIN_PASS).', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
