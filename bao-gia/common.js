@@ -177,7 +177,7 @@ function vnBank(q, t, pb, pct) {
   const amt = Math.round(t.total * pct / 100), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (pct >= 100 ? ' THANHTOAN' : ' TAMUNG')).trim().slice(0, 25);
   const acc = []; if (q.qrc) acc.push(['c', CTY.bank, 'Tài khoản công ty']); if (q.qrp) acc.push(['p', BANK_TN, 'Tài khoản cá nhân Giám đốc']);
   const head = `<b>Chuyển khoản${pct < 100 ? ' (tạm ứng ' + pct + '%)' : ''}: ${(amt || 0).toLocaleString('vi-VN')} đ</b><br>Nội dung: <b>${esc(nd)}</b>`;
-  if (!acc.length) return `<p style="margin:6px 0 0">${head}<br>${esc(pb.chu)} · STK <b>${esc(pb.stk)}</b> · ${esc(pb.ten)}. <i>Sau khi chuyển khoản, vui lòng gọi xác nhận (${esc(q.nv || CTY.dd)}).</i></p>`;
+  if (!acc.length) return `<p style="margin:6px 0 0">${head}<br>${esc(pb.chu)} · STK <b>${esc(pb.stk)}</b> · ${esc(pb.ten)}. <i>Chuyển xong vui lòng gọi xác nhận.</i></p>`;
   acc.forEach(a => { if (a[1].bin) setTimeout(() => drawQRto('vqr-' + a[0], vietqr(a[1].bin, a[1].stk, amt, nd)), 0); });
   return `<div style="margin:6px 0 0;page-break-inside:avoid;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:190px;font-size:14px">${head}<br><i>Chuyển xong vui lòng gọi xác nhận: ${esc(String(q.nv || CTY.dt).replace(/^.*?(\d[\d .]{8,})$/, '$1'))}</i></div>${acc.map(a => `<div style="display:flex;gap:6px;align-items:center;border:1px solid #999;border-radius:6px;padding:3px 6px"><img id="vqr-${a[0]}" alt="VietQR" style="width:78px;height:78px"><div style="font-size:13px;line-height:1.3;max-width:150px"><b>${esc(a[1].chu)}</b><br>STK <b>${esc(a[1].stk)}</b><br>${esc(String(a[1].ten).split(/\s[–-]\s/)[0])}</div></div>`).join('')}</div>`;
 }
