@@ -50,6 +50,14 @@ window.KSDEF = {
     ['nhucau', 'Nhu cầu', 'chips', ['Họp trực tuyến Zoom/Teams', 'Micro cổ ngỗng đại biểu', 'Micro không dây', 'Loa phát thanh', 'Màn hình / máy chiếu', 'Camera hội nghị']],
     ['soloa', 'Số loa', 'num', null, 'cái'], ['somic', 'Số micro', 'num', null, 'cái'],
     ['ghichu', 'Ghi chú', 'area']]],
+  pbx: ['☎️ Tổng đài & phát thanh', [
+    ['tongdai', 'Tổng đài điện thoại', 'radio', ['Không cần', 'Tổng đài analog', 'Tổng đài IP (IP-PBX)', 'Tổng đài ảo (cloud)']],
+    ['somay', 'Số máy nhánh (điện thoại bàn / IP)', 'num', null, 'máy'], ['soline', 'Số line bưu điện / SIP trunk', 'num', null, 'line'],
+    ['tinhnang', 'Tính năng tổng đài', 'chips', ['Lời chào tự động (IVR)', 'Ghi âm cuộc gọi', 'Gọi bằng app điện thoại', 'Kết nối CRM / Zalo', 'Hàng đợi chăm sóc khách hàng']],
+    ['phatthanh', 'Hệ thống phát thanh', 'radio', ['Không cần', 'Loa analog + amply', 'Loa IP trong nhà máy', 'Loa phát thanh thông minh (4G/IP)']],
+    ['soloapt', 'Số loa phát thanh', 'num', null, 'loa'], ['sovung', 'Số vùng phát (khu vực phát riêng)', 'num', null, 'vùng'],
+    ['nhucaupt', 'Nhu cầu phát thanh', 'chips', ['Lịch phát tự động (giờ ra vào ca)', 'Phát khẩn cấp / báo cháy', 'Phát nhạc nền', 'Phát từ điện thoại / từ xa', 'Ngoài trời diện rộng']],
+    ['ghichu', 'Ghi chú', 'area']]],
   sw: ['💻 Phần mềm / ứng dụng', [
     ['nghiepvu', 'Nghiệp vụ', 'chips', ['Bán hàng', 'Kho', 'Chấm công / nhân sự', 'Quản lý xe', 'Đặt lịch', 'Website / landing page', 'Báo cáo / dashboard']],
     ['nguoidung', 'Số người dùng', 'num', null, 'người'],
