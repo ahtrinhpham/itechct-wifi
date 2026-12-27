@@ -118,6 +118,9 @@ function dlQuote(kind) {
 }
 async function downloadPdf(btn) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Đang tạo PDF...';
+  const qid = new URLSearchParams(location.search).get('id');
+  const mobile = /Android|iPhone|iPad|iPod|Zalo|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
+  if (qid && mobile) { location.href = '/bao-gia/pdf?id=' + encodeURIComponent(qid) + '&dl=1'; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); return; }
   try {
     const pdf = await buildPdf();
     const name = (document.title.replace(/ – ITECHCT$/, '').trim() || 'Bao gia') + '.pdf';
@@ -126,7 +129,7 @@ async function downloadPdf(btn) {
     else { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   } catch (e) {
     console.error(e);
-    alert('Không tạo được PDF trên trình duyệt này. Vui lòng mở link bằng Chrome/Safari hoặc dùng nút In → Lưu dưới dạng PDF.');
+    if (qid) { location.href = '/bao-gia/pdf?id=' + encodeURIComponent(qid) + '&dl=1'; } else alert('Không tạo được PDF trên trình duyệt này. Vui lòng mở link bằng Chrome/Safari hoặc dùng nút In → Lưu dưới dạng PDF.');
   }
   btn.disabled = false; btn.textContent = old;
 }
