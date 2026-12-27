@@ -573,7 +573,7 @@ function spread(msg){const f=F(),R=Math.max(f.w,f.h)/70,dmin=R*3.3,its=items();l
 /* ===== HỒ SƠ DỰ ÁN ONLINE ===== */
 const VIEW=!!window.VIEW_MODE,API='/ve-so-do/api',GAS='https://script.google.com/macros/s/AKfycbw4Ub-2l_p1Bvj1JLMNX4j3lMG1RQC6d8ABe40up3jWEy7KK3v2W_7R-flgW7uVtYiQCg/exec';
 let PJ=null,DIRTY=false;const qs=new URLSearchParams(location.search);
-const STS=['Khảo sát','Báo giá','Đã chốt','Đang thi công','Nghiệm thu','Bảo hành','Tạm dừng','Hủy'],LOAI=['Wifi sự kiện','Mạng LAN / Wifi','Camera','Âm thanh / hội nghị','Tổng hợp (mạng + camera + âm thanh)','Khác'];
+const STS=['Khảo sát','Báo giá','Đã chốt','Đang thi công','Nghiệm thu','Hoàn thành','Bảo hành','Tạm dừng','Hủy'],LOAI=['Wifi sự kiện','Mạng LAN / Wifi','Camera','Âm thanh / hội nghị','Tổng hợp (mạng + camera + âm thanh)','Khác'];
 function pjBadge(){const b=document.getElementById('pjb');if(!b)return;b.innerHTML=PJ?`<b>${esc(PJ.meta.ma)}</b> · v${PJ.meta.ver||0}${DIRTY?' · <span style="color:#fbbf24">chưa lưu</span>':' · <span style="color:#86efac">đã lưu</span>'}`:'<span style="opacity:.8">Bản nháp trên máy</span>';}
 function markDirty(){if(VIEW)return;if(!DIRTY){DIRTY=true;pjBadge();}}
 async function api(params,post){const u=API+(post?'':'?'+new URLSearchParams(params));const r=await fetch(u,post?{method:'POST',body:new URLSearchParams(params),credentials:'same-origin'}:{credentials:'same-origin',cache:'no-store'});if(r.status===401){alert('Phiên đăng nhập đã hết – tải lại trang để đăng nhập.');throw new Error('auth');}return r.json();}
