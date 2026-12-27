@@ -78,6 +78,13 @@ const LUU_Y_HT = [
   'Thời gian thi công có thể điều chỉnh theo tiến độ mặt bằng và lịch làm việc của quý khách.',
   'Sau nghiệm thu, ITECHCT bàn giao sơ đồ mạng, mật khẩu quản trị và kết quả đo kiểm.'
 ];
+const DIEU_KHOAN_TB = [
+  '<b class="dk-b">Thanh toán 100% khi giao hàng (hoặc theo thỏa thuận), chuyển khoản vào tài khoản công ty ITECHCT.</b>',
+  'Thanh toán chuyển khoản vào tài khoản công ty ITECHCT. Xuất hóa đơn GTGT (VAT) đầy đủ.',
+  'Hàng mới 100%, chính hãng, đầy đủ phụ kiện theo nhà sản xuất. Bảo hành theo chính sách hãng (ghi chú tại từng dòng).',
+  'Giao hàng tại Cần Thơ trong 1–3 ngày làm việc; khu vực khác theo thỏa thuận. Lắp đặt, cấu hình tính riêng nếu có yêu cầu.'
+];
+const LUU_Y_TB = ['Vui lòng kiểm tra kỹ chủng loại, số lượng trước khi xác nhận.', 'Tên công ty, mã số thuế và địa chỉ phải đúng theo đăng ký thuế để ITECHCT xuất hóa đơn VAT chính xác.', 'Giá có thể thay đổi theo tỷ giá / chính sách hãng sau thời hạn hiệu lực báo giá.'];
 const LUU_Y = [
   'Vui lòng kiểm tra kỹ thông tin sự kiện, thời gian setup – bàn giao – kết thúc trước khi xác nhận.',
   'Tên công ty, mã số thuế và địa chỉ phải đúng theo đăng ký thuế để ITECHCT xuất hóa đơn VAT chính xác.',
@@ -95,9 +102,9 @@ function vietqr(bin, stk, amount, info) {
   return s + crc16(s);
 }
 function bankBlock(q, t) {
-  const b = CTY.bank, coc = Math.round(t.total / 2), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (q.loai === 'ht' ? ' TAMUNG THICONG' : ' COC WIFI SUKIEN')).trim().slice(0, 25);
+  const b = CTY.bank, tb = q.loai === 'tb', coc = tb ? t.total : Math.round(t.total / 2), nd = (String(q.so).replace(/[^A-Za-z0-9]/g, '').slice(0, 9) + (tb ? ' THANHTOAN THIETBI' : q.loai === 'ht' ? ' TAMUNG THICONG' : ' COC WIFI SUKIEN')).trim().slice(0, 25);
   setTimeout(() => drawQR(vietqr(b.bin, b.stk, coc, nd)), 0);
-  return `<div class="bank"><div><div class="bk-t">Chuyển khoản ${q.loai === 'ht' ? 'tạm ứng' : 'đặt cọc'} 50%</div><div class="bk-a">${vnd(coc)}</div>
+  return `<div class="bank"><div><div class="bk-t">${tb ? 'Chuyển khoản thanh toán' : 'Chuyển khoản ' + (q.loai === 'ht' ? 'tạm ứng' : 'đặt cọc') + ' 50%'}</div><div class="bk-a">${vnd(coc)}</div>
     <p>Ngân hàng: <b>${b.ten}</b></p><p>Số tài khoản: <b class="stk">${b.stk}</b></p><p>Chủ tài khoản: <b>${b.chu}</b></p>
     <p>Nội dung: <b>${esc(nd)}</b></p>
     <p class="gc">Quét mã VietQR bằng app ngân hàng — số tiền và nội dung điền sẵn.</p>
@@ -113,14 +120,20 @@ function renderQuote(q, el) {
   (q.items || []).forEach(it => { if (it.ten) it.ten = String(it.ten).replace('(40 người/bộ)', '(30 người/bộ)'); });
   const t = totals(q);
   const amt = it => (+it.sl || 0) * (+it.dg || 0);
-  const rows = q.items.map((it, i) => `<tr><td class="c mu">${i + 1}</td><td><div class="it-n">${esc(it.ten)}</div>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} <span class="mu">${esc(it.dvt)}</span></td><td class="r nw">${vnd(+it.dg || 0)}</td><td class="r nw b">${vnd(amt(it))}</td></tr>`).join('');
-  const cards = q.items.map((it, i) => `<div class="li"><div class="li-h"><span class="it-n">${esc(it.ten)}</span><b class="nw">${vnd(amt(it))}</b></div>${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}<div class="li-d">${esc(it.sl)} ${esc(it.dvt)} × ${vnd(+it.dg || 0)}</div></div>`).join('');
-  const kh = q.kh || {}, sk = q.sk || {}, ht = q.loai === 'ht', tg = !!q.tg;
+  const meta = it => !q.showspec ? '' : [it.hang && 'Hãng/Model: ' + it.hang, it.xx && 'Xuất xứ: ' + it.xx, it.nsx && 'Năm SX: ' + it.nsx, it.bh && 'Bảo hành: ' + it.bh].filter(Boolean).join(' · ');
+  const GN = { tb: 'Thiết bị', vt: 'Dây cáp & vật tư phụ', nc: 'Nhân công lắp đặt', dv: 'Dịch vụ / khác' }, grouped = q.items.some(it => it.nh && it.nh !== 'tb') ;
+  let view = q.items.map(it => Object.assign({}, it));
+  if (q.ncmode === 'chung') { const lab = view.filter(x => x.nh === 'nc').reduce((a, x) => a + amt(x), 0), base = view.filter(x => x.nh !== 'nc').reduce((a, x) => a + amt(x), 0); if (lab && base) { view = view.filter(x => x.nh !== 'nc').map(x => Object.assign(x, { dg: Math.round((+x.dg || 0) * (1 + lab / base)), gc: (x.gc ? x.gc + ' · ' : '') + 'đã gồm nhân công lắp đặt' })); } }
+  const order = ['tb', 'vt', 'nc', 'dv'], secs = grouped ? order.map(g => [g, view.filter(x => (x.nh || 'tb') === g)]).filter(x => x[1].length) : [['', view]];
+  let n = 0; const L = 'ABCD';
+  const rows = secs.map(([g, arr], si) => (g ? `<tr class="grp"><td colspan="5" style="background:#eef4ff;font-weight:700">${L[si]}. ${GN[g]}</td></tr>` : '') + arr.map(it => `<tr><td class="c mu">${++n}</td><td><div class="it-n">${esc(it.ten)}</div>${meta(it) ? `<div class="gc" style="color:#334155">${esc(meta(it))}</div>` : ''}${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</td><td class="r nw">${esc(it.sl)} <span class="mu">${esc(it.dvt)}</span></td><td class="r nw">${vnd(+it.dg || 0)}</td><td class="r nw b">${vnd(amt(it))}</td></tr>`).join('') + (g && secs.length > 1 ? `<tr><td></td><td colspan="3" class="r mu">Cộng ${GN[g].toLowerCase()}</td><td class="r nw b">${vnd(arr.reduce((a, x) => a + amt(x), 0))}</td></tr>` : '')).join('');
+  n = 0; const cards = secs.map(([g, arr], si) => (g ? `<div class="li" style="background:#eef4ff;font-weight:700">${L[si]}. ${GN[g]}</div>` : '') + arr.map(it => `<div class="li"><div class="li-h"><span class="it-n">${esc(it.ten)}</span><b class="nw">${vnd(amt(it))}</b></div>${meta(it) ? `<div class="gc">${esc(meta(it))}</div>` : ''}${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}<div class="li-d">${esc(it.sl)} ${esc(it.dvt)} × ${vnd(+it.dg || 0)}</div></div>`).join('')).join('');
+  const kh = q.kh || {}, sk = q.sk || {}, tb = q.loai === 'tb', ht = q.loai === 'ht' || tb, tg = !!q.tg;
   const thang = (q.thang || []).filter(x => x && x.ten);
   el.innerHTML = `
   <header class="qhead">
-    <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">${ht ? 'Hạ tầng CNTT · Cần Thơ' : 'Wifi sự kiện · Cần Thơ'}</span></div>
-    <div class="qtitle"><div class="k">BÁO GIÁ</div><div class="sv">${ht ? 'Giải pháp hạ tầng CNTT' : 'Dịch vụ wifi sự kiện'}</div><div class="no">${esc(q.so)}</div><div class="qv" id="qver"></div></div>
+    <div class="brand"><img class="logoimg" src="/img/logo-itechct.png" alt="ITECHCT"><span class="tag">${tb ? 'Thiết bị CNTT · Cần Thơ' : ht ? 'Hạ tầng CNTT · Cần Thơ' : 'Wifi sự kiện · Cần Thơ'}</span></div>
+    <div class="qtitle"><div class="k">BÁO GIÁ</div><div class="sv">${tb ? 'Cung cấp thiết bị' : ht ? 'Giải pháp hạ tầng CNTT' : 'Dịch vụ wifi sự kiện'}</div><div class="no">${esc(q.so)}</div><div class="qv" id="qver"></div></div>
   </header>
   <section class="parties">
     <div class="pt"><div class="lbl">Từ</div><b>${CTY.ten}</b><span>${CTY.dc}</span><span>MST ${CTY.mst}</span><span>${CTY.dt} · ${CTY.email}</span></div>
@@ -132,11 +145,11 @@ function renderQuote(q, el) {
     <div><dt>Người phụ trách</dt><dd>${esc(q.nv || CTY.dd)}</dd></div>
   </dl>
   <section class="evc">
-    <div class="evt">${esc(sk.ten || (ht ? 'Công trình' : 'Sự kiện'))}</div>
+    <div class="evt">${esc(sk.ten || (tb ? 'Cung cấp thiết bị' : ht ? 'Công trình' : 'Sự kiện'))}</div>
     ${sk.dd ? `<div class="evr"><span>Địa điểm</span><b>${esc(sk.dd)}</b></div>` : ''}
-    ${sk.su ? `<div class="evr"><span>${ht ? 'Bắt đầu thi công' : 'Bắt đầu setup'}</span><b>${fdt(sk.su)}</b></div>` : ''}
+    ${sk.su ? `<div class="evr"><span>${tb ? 'Ngày giao hàng' : ht ? 'Bắt đầu thi công' : 'Bắt đầu setup'}</span><b>${fdt(sk.su)}</b></div>` : ''}
     ${sk.bg && !ht ? `<div class="evr"><span>Bàn giao</span><b>${fdt(sk.bg)}</b></div>` : ''}
-    ${sk.kt ? `<div class="evr"><span>${ht ? 'Dự kiến nghiệm thu' : 'Kết thúc – thu hồi'}</span><b>${fdt(sk.kt)}</b></div>` : ''}
+    ${sk.kt ? `<div class="evr"><span>${tb ? 'Hạn giao hàng' : ht ? 'Dự kiến nghiệm thu' : 'Kết thúc – thu hồi'}</span><b>${fdt(sk.kt)}</b></div>` : ''}
   </section>
   <h3 class="sec">${tg ? 'Phạm vi công việc – trọn gói' : 'Hạng mục'}</h3>
   ${tg ? `<ol class="scope">${q.items.map(it => `<li><b>${esc(it.ten)}</b>${it.sl && it.dvt ? ` <span class="mu">– ${esc(it.sl)} ${esc(it.dvt)}</span>` : ''}${it.gc ? `<div class="gc">${esc(it.gc)}</div>` : ''}</li>`).join('')}</ol>` : `<table class="qt"><thead><tr><th>#</th><th>Hạng mục</th><th class="r">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr></thead><tbody>${rows}</tbody></table>
@@ -151,9 +164,9 @@ function renderQuote(q, el) {
   ${bankBlock(q, t)}
   ${q.gc ? `<h3 class="sec">Ghi chú</h3><p class="note">${esc(q.gc)}</p>` : ''}
   <h3 class="sec">Quý khách xin lưu ý</h3>
-  <ul class="dk">${(ht ? LUU_Y_HT : LUU_Y).filter(d => +q.vat || !/hóa đơn VAT/.test(d)).map(d => `<li>${d}</li>`).join('')}</ul>
+  <ul class="dk">${(tb ? LUU_Y_TB : ht ? LUU_Y_HT : LUU_Y).filter(d => +q.vat || !/hóa đơn VAT/.test(d)).map(d => `<li>${d}</li>`).join('')}</ul>
   <h3 class="sec">Điều khoản</h3>
-  <ol class="dk">${(ht ? DIEU_KHOAN_HT : DIEU_KHOAN).map(d => +q.vat ? d : d.replace('Xuất hóa đơn GTGT (VAT) đầy đủ.', 'Giá chưa bao gồm thuế GTGT, không xuất hóa đơn (nếu cần hóa đơn VAT vui lòng báo để điều chỉnh báo giá).')).map(d => `<li>${d}</li>`).join('')}${q.nodate ? '<li>Báo giá có hiệu lực trong 30 ngày.</li>' : `<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li>`}</ol>
+  <ol class="dk">${(tb ? DIEU_KHOAN_TB : ht ? DIEU_KHOAN_HT : DIEU_KHOAN).map(d => +q.vat ? d : d.replace('Xuất hóa đơn GTGT (VAT) đầy đủ.', 'Giá chưa bao gồm thuế GTGT, không xuất hóa đơn (nếu cần hóa đơn VAT vui lòng báo để điều chỉnh báo giá).')).map(d => `<li>${d}</li>`).join('')}${q.nodate ? '<li>Báo giá có hiệu lực trong 30 ngày.</li>' : `<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li>`}</ol>
   <div class="sign"><div class="ct"><b>ĐẠI DIỆN ITECHCT</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div>
   <div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">(Ký xác nhận online bên dưới)</div></div></div>`;
   return t;

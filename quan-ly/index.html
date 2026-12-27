@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;ove
 <script>
 const STS=['Khảo sát','Báo giá','Đã chốt','Đang thi công','Nghiệm thu','Bảo hành','Tạm dừng','Hủy'],LOAI=['Wifi sự kiện','Mạng LAN / Wifi','Camera','Âm thanh / hội nghị','Tổng hợp (mạng + camera + âm thanh)','Khác'];
 const STC={'Khảo sát':'#e0f2fe','Báo giá':'#fef3c7','Đã chốt':'#dcfce7','Đang thi công':'#ede9fe','Nghiệm thu':'#ccfbf1','Bảo hành':'#f1f5f9','Tạm dừng':'#fee2e2','Hủy':'#e5e7eb'};
-const BGL={sk:'Wifi sự kiện',ht:'Hạ tầng CNTT trọn gói'};
+const BGL={sk:'Wifi sự kiện',ht:'Hạ tầng CNTT trọn gói',tb:'Thiết bị / vật tư lẻ'};
 let PJS=[],BGS=[],YCS=[],tab=(location.hash||'#kh').slice(1),fst='',open_={};
 const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const vnd=n=>(+n||0).toLocaleString('vi-VN')+' đ',d=s=>s?new Date(s).toLocaleDateString('vi-VN'):'',yr=s=>s?String(new Date(s).getFullYear()):'';
