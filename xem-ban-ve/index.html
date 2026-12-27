@@ -41,7 +41,12 @@ header .b{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,
 @media print{#lyr{display:none!important}}
 .hint{position:absolute;left:12px;bottom:12px;background:rgba(11,27,51,.88);color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;pointer-events:none;max-width:70%}
 .zt{position:absolute;right:12px;top:52px;display:flex;flex-direction:column;gap:5px}.zt .b{width:34px;padding:6px 0;font-size:16px}
-.side{width:300px;background:#fff;border-left:1px solid var(--ln);overflow:auto;padding:12px}
+.side{width:var(--sw,300px);background:#fff;border-left:1px solid var(--ln);overflow:auto;padding:12px;position:relative;flex:none}
+.side.mini{width:0!important;padding:0;border:0;overflow:hidden}
+#sgrip{position:absolute;top:0;bottom:0;right:0;width:7px;cursor:col-resize;z-index:3}.side.mini~*#sgrip{display:none}#sgrip:hover,#sgrip.on{background:rgba(46,123,255,.25)}
+#stog{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:4;background:#0B1B33;color:#fff;border:0;border-radius:8px 0 0 8px;padding:10px 5px;cursor:pointer;font:600 12px Inter,Arial;writing-mode:vertical-rl}
+.side h3.cl{cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center}.side h3.cl::after{content:'▾';color:#94a3b8;font-size:13px}.side h3.cl.x::after{content:'▸'}.side .sec.x{display:none}
+@media print{#sgrip,#stog{display:none!important}.side .sec.x{display:block!important}}
 .side h3{margin:4px 0 8px;font-size:15px;color:var(--ink)}
 .side label{display:block;font-size:12.5px;color:var(--mu);margin:6px 0}
 .side input,.side select,.side textarea{width:100%;padding:6px 8px;border:1px solid #cfdaea;border-radius:6px;font:inherit;margin-top:2px}
@@ -401,7 +406,7 @@ function side(){const s=document.getElementById('side');let h=VIEW&&PJ?`<div sty
  <label class="noprint">Dư mỗi đầu dây (m)<input id="slack" type="number" min="0" step="0.5" value="${P.slack}"></label><label class="noprint">Lên/xuống trần mỗi đầu (m)<input id="rise" type="number" min="0" step="0.5" value="${P.rise||0}" title="Đoạn cáp đi từ trần xuống thiết bị/ổ mạng, vd trần 3,5 m – ổ cao 0,3 m → 3"></label>
  <label class="noprint">Cách đi dây khi kéo dây mới<select id="lastroute">${ROUTES.map(k=>`<option ${k===lastRoute?'selected':''}>${k}</option>`).join('')}</select></label>
  <label class="noprint">Loại cáp khi kéo dây mới<select id="lastcab">${Object.keys(CABLES).map(k=>`<option ${k===lastCab?'selected':''}>${k}</option>`).join('')}</select></label>`;
- s.innerHTML=h;
+ s.innerHTML=h;sideFold(s);
  s.querySelectorAll('[data-f]').forEach(inp=>inp.oninput=()=>{const it=byId(sel.id);it[inp.dataset.f]=inp.value;save();clearTimeout(inp._t);inp._t=setTimeout(()=>{const a=document.activeElement,pos=a&&a.selectionStart;draw();const n=s.querySelector(`[data-f="${inp.dataset.f}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},500);});
  const ic=document.getElementById('icol');if(ic)ic.onchange=()=>{byId(sel.id).color=ic.value;save();draw();};
  const cc=document.getElementById('ccol');if(cc)cc.onchange=()=>{P.cables.find(x=>x.id===sel.id).color=cc.value;save();draw();};
@@ -662,6 +667,12 @@ async function viewLoad(){const id=qs.get('id'),k=qs.get('k');if(!id||!k){docume
  try{const r=await (await fetch(GAS+'?action=pj_view&id='+encodeURIComponent(id)+'&k='+encodeURIComponent(k))).json();if(!r.ok)throw 0;PJ={id,meta:r.meta};P=(r.data&&r.data.drawing)||blank();P.doc=(r.data&&r.data.doc)||{};if(!P.shapes)P.shapes=[];P.name=P.name||r.meta.ten||'';P.ly={plan:'lock',cab:'lock',dev:'lock',lbl:'on'};refresh();fit();document.title=(r.meta.ten||'Bản vẽ')+' – ITECHCT';pn.value=(r.meta.ma?r.meta.ma+' · ':'')+(r.meta.ten||P.name||'');hint('Bản vẽ '+(r.meta.ma||'')+' · cập nhật '+(r.meta.upd?new Date(r.meta.upd).toLocaleString('vi-VN'):'')+' · kéo để di chuyển, cuộn để phóng to.');}
  catch(e){hint('Không tải được bản vẽ – link đã hết hạn hoặc sai.');}}
 
+/* Thu gọn / kéo rộng bảng bên phải */
+function sideFold(s){const X=JSON.parse(localStorage.getItem('itc-sfold')||'[]');[...s.querySelectorAll(':scope>h3')].forEach(h=>{const key=h.textContent.trim().slice(0,30),sec=document.createElement('div');sec.className='sec';let n=h.nextSibling;while(n&&!(n.nodeType===1&&(n.tagName==='H3'||n.tagName==='HR'))){const nx=n.nextSibling;sec.appendChild(n);n=nx;}h.after(sec);h.classList.add('cl');if(X.includes(key)){h.classList.add('x');sec.classList.add('x');}h.onclick=()=>{const on=!h.classList.contains('x');h.classList.toggle('x',on);sec.classList.toggle('x',on);const A=JSON.parse(localStorage.getItem('itc-sfold')||'[]').filter(k=>k!==key);if(on)A.push(key);localStorage.setItem('itc-sfold',JSON.stringify(A));};});}
+(function(){const sd=document.querySelector('.side'),st=document.querySelector('.stage');const w=+localStorage.getItem('itc-sw');if(w)document.documentElement.style.setProperty('--sw',w+'px');if(localStorage.getItem('itc-smini')==='1')sd.classList.add('mini');
+ const tog=document.createElement('button');tog.id='stog';const lab=()=>tog.textContent=sd.classList.contains('mini')?'◀ Khối lượng':'▶ Thu gọn';lab();tog.title='Ẩn / hiện bảng khối lượng';tog.onclick=()=>{sd.classList.toggle('mini');localStorage.setItem('itc-smini',sd.classList.contains('mini')?'1':'0');lab();setTimeout(fit,50);};st.appendChild(tog);
+ const g=document.createElement('div');g.id='sgrip';g.title='Kéo để đổi độ rộng';st.appendChild(g);let sx=0,sw0=0;g.addEventListener('pointerdown',e=>{sx=e.clientX;sw0=sd.getBoundingClientRect().width;g.classList.add('on');g.setPointerCapture(e.pointerId);});g.addEventListener('pointermove',e=>{if(!g.classList.contains('on'))return;const nw=Math.max(220,Math.min(innerWidth*.6,sw0+(sx-e.clientX)));document.documentElement.style.setProperty('--sw',nw+'px');});g.addEventListener('pointerup',()=>{g.classList.remove('on');localStorage.setItem('itc-sw',Math.round(sd.getBoundingClientRect().width));fit();});
+ if(innerWidth<=900){tog.style.display='none';}})();
 function rotDoor(){const d=P.shapes.find(x=>x.id===sel.id);d.rot=((d.rot||0)+90)%360;save();draw();}
 function applyModel(){const it=byId(sel.id);let n=0;P.items.forEach(x=>{if(x.type===it.type&&x!==it){x.model=it.model;n++;}});save();draw();hint('Đã áp model cho '+n+' '+T[it.type].n+' khác.');}
 /* ===== File ===== */
