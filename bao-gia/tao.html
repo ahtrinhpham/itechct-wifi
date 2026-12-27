@@ -102,6 +102,7 @@ details summary{cursor:pointer}
     </div>
     <div class="box">
       <h2><span class="n">2</span>Khách hàng</h2>
+      <label style="background:#eef4ff;border:1px dashed #93c5fd;border-radius:10px;padding:8px">👤 Chọn khách hàng đã có (gõ tên công ty / người liên hệ / SĐT)<input id="khpick" list="khl" placeholder="Gõ để tìm trong danh sách khách hàng ở trang Quản lý..." autocomplete="off"><datalist id="khl"></datalist><small id="khmsg" style="color:#64748b">Chọn là tự điền đủ tên công ty, MST, địa chỉ, người liên hệ, SĐT, email. Khách mới thì bỏ qua, nhập tay bên dưới.</small></label>
       <label>Tên công ty (theo đăng ký thuế) *<input name="kh_dv" required></label>
       <div class="row2">
         <label>Người liên hệ<input name="kh_ten"></label>
@@ -532,11 +533,31 @@ details summary{cursor:pointer}
   }
   document.getElementById('load').onclick = () => openOld(document.getElementById('old').value.trim());
   let draft = null; try { draft = JSON.parse(localStorage.getItem('bg-draft') || 'null'); } catch(e) {}
+  /* ===== Liên kết dữ liệu khách hàng với trang Quản lý ===== */
+  let KHS = null;
+  async function khLoad() {
+    if (KHS) return KHS; KHS = []; const m = {}, ph = x => String(x || '').replace(/\D/g, ''), key = x => ph(x.sdt).length >= 9 ? 'p' + ph(x.sdt) : 'c' + String(x.dv || x.ten || '').trim().toLowerCase();
+    const put = x => { if (!x.dv && !x.ten) return; const k = key(x), c = m[k] = m[k] || {}; for (const f2 in x) if (x[f2] && !c[f2]) c[f2] = x[f2]; };
+    try { const [a, b] = await Promise.all([fetch('/ve-so-do/api?action=list', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()), fetch('/ve-so-do/api?action=pj_list', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json())]);
+      ((a && a.items) || []).sort((x, y) => String(y.upd).localeCompare(String(x.upd))).forEach(x => put({ dv: x.dv || '', ten: x.ten || (x.dv ? '' : x.kh) || '', sdt: x.sdt || '', email: x.email || '', qid: x.id }));
+      ((b && b.items) || []).forEach(x => put({ dv: x.cty || '', ten: x.kh || '', sdt: x.sdt || '', email: x.email || '', dc: x.dc || '' }));
+    } catch (e) { document.getElementById('khmsg').textContent = 'Không tải được danh sách khách hàng (cần đăng nhập trang Quản lý).'; }
+    KHS = Object.values(m).map(c => Object.assign(c, { lb: [c.dv, c.ten, c.sdt].filter(Boolean).join(' – ') }));
+    document.getElementById('khl').innerHTML = KHS.map(c => '<option value="' + esc(c.lb) + '">').join('');
+    document.getElementById('khmsg').textContent = KHS.length + ' khách hàng trong hệ thống. Chọn là tự điền đủ thông tin; khách mới thì nhập tay bên dưới.';
+    return KHS;
+  }
+  function khFill(c) { const S = (n, v) => { if (v != null && v !== '') f['kh_' + n].value = v; }; S('dv', c.dv); S('ten', c.ten); S('sdt', c.sdt); S('email', c.email); S('mst', c.mst); S('dc', c.dc); calc(); }
+  const kp = document.getElementById('khpick');
+  kp.addEventListener('focus', khLoad, { once: true });
+  kp.addEventListener('input', async () => { const c = (await khLoad()).find(x => x.lb === kp.value); if (!c) return; khFill(c); document.getElementById('khmsg').textContent = '✓ Đã điền thông tin ' + (c.dv || c.ten) + (c.qid ? ' – đang lấy MST, địa chỉ từ báo giá gần nhất...' : '');
+    if (c.qid) { try { const r = await (await fetch(ENDPOINT + '?action=get&id=' + encodeURIComponent(c.qid))).json(); if (r.ok && r.q && r.q.kh) { const k = r.q.kh; ['mst', 'dc', 'email', 'ten', 'dv', 'sdt'].forEach(n => { if (k[n] && !c[n]) c[n] = k[n]; }); khFill({ mst: k.mst, dc: k.dc, email: f.kh_email.value ? '' : k.email }); } } catch (e) {} document.getElementById('khmsg').textContent = '✓ Đã điền đủ thông tin ' + (c.dv || c.ten) + '. Kiểm tra lại MST, địa chỉ trước khi tạo link.'; } });
   const P = new URLSearchParams(location.search);
   window.__sr = showRecent; showRecent(); loadServer();
   if (P.get('mau')) { openId(P.get('mau'), P.get('k')).then(() => { cur = null; f.so.value = ''; nextNo(); const d = new Date(), p2 = n => String(n).padStart(2, '0'), iso = x => x.getFullYear() + '-' + p2(x.getMonth()+1) + '-' + p2(x.getDate()); f.ngay.value = iso(d); const h = new Date(d); h.setDate(h.getDate() + 7); f.hl.value = iso(h); ['kh_dv','kh_ten','kh_sdt','kh_email','kh_mst','kh_dc'].forEach(n => { if (f[n]) f[n].value = ''; }); document.getElementById('out').hidden = true; const lm = document.getElementById('lmsg'); lm.className = 'msg ok'; lm.textContent = 'Đã tạo báo giá MỚI từ mẫu – nhập thông tin khách rồi bấm Tạo link.'; calc(); }); }
   else if (P.get('id')) openOld(location.href);
   else if (P.get('q')) openOld(location.href);
+  else if (P.get('kh')) { fresh(); try { const k0 = JSON.parse(P.get('kh')); khFill(k0); khLoad().then(L => { const ph = x => String(x || '').replace(/\D/g, ''); const c = L.find(x => (ph(k0.sdt).length >= 9 && ph(x.sdt) === ph(k0.sdt)) || (k0.dv && x.dv === k0.dv)); if (c) { kp.value = c.lb; kp.dispatchEvent(new Event('input')); } }); } catch (e) {} }
   else if (draft && draft.q && draft.q.items) { cur = draft.cur || null; fill(draft.q); nextNo(); }
   else fresh();
   catList();
