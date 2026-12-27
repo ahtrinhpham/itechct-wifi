@@ -177,6 +177,7 @@ details summary{cursor:pointer}
     <div class="box tbox">
       <div class="gc">Tổng thanh toán</div>
       <div id="sum"></div>
+      <button class="btn ghost" type="button" id="pv" style="width:100%;margin-bottom:8px">👁 Xem trước báo giá (chưa lưu)</button>
       <button class="btn" type="submit" form="f" id="save">Tạo link</button>
       <div id="out" hidden style="margin-top:14px">
         <p id="link"></p>
@@ -204,7 +205,7 @@ details summary{cursor:pointer}
   </aside>
   </div>
 </div>
-<div class="mob"><div class="v" id="msum"></div><button class="btn" type="submit" form="f" id="msave">Tạo link</button></div>
+<div class="mob"><div class="v" id="msum"></div><button class="btn ghost" type="button" onclick="document.getElementById('pv').click()">Xem trước</button><button class="btn" type="submit" form="f" id="msave">Tạo link</button></div>
 <script src="/bao-gia/common.js"></script>
 <script>
 (function(){
@@ -480,6 +481,16 @@ details summary{cursor:pointer}
       lm.className = 'msg ok'; lm.textContent = 'Đã mở báo giá kiểu cũ — số mới ' + q.so + '. Sửa rồi bấm Tạo link (sẽ ra link mới dạng ngắn).';
     } catch (e) { lm.className = 'msg err'; lm.textContent = 'Link không đúng định dạng báo giá.'; }
   }
+  document.getElementById('pv').onclick = () => {
+    const q = read(); if (!q.items.length) { alert('Chưa có hạng mục nào.'); return; } if (!q.so) q.so = f.so.value || 'BG-xxxx';
+    let m = document.getElementById('pvm'); if (m) m.remove(); m = document.createElement('div'); m.id = 'pvm';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(11,27,51,.6);overflow:auto;padding:16px';
+    m.innerHTML = '<div style="max-width:900px;margin:0 auto"><div style="position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:#0B1B33;color:#fff;padding:10px 14px;border-radius:10px 10px 0 0"><b style="flex:1">👁 Xem trước – đúng như khách sẽ thấy (chưa lưu, chưa có link)</b><button class="btn ghost" type="button" id="pv-x" style="background:#fff">Sửa tiếp</button><button class="btn" type="button" id="pv-ok">✔ Đúng rồi – Tạo link</button></div><article class="paper" id="pv-q" style="margin:0;border-radius:0 0 10px 10px"></article></div>';
+    document.body.appendChild(m); window.__optPick = []; renderQuote(q, document.getElementById('pv-q'));
+    const sl = document.getElementById('sig-slot'); if (sl) sl.textContent = '(Khách ký online trên link)';
+    m.querySelector('#pv-x').onclick = () => m.remove(); m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+    m.querySelector('#pv-ok').onclick = () => { m.remove(); document.getElementById('save').click(); };
+  };
   document.getElementById('addblank').onclick = () => { add({ ten: '', dvt: 'cái', sl: 1, dg: 0, gc: '' }); box.lastElementChild.querySelector('.ten').focus(); calc(); };
   document.getElementById('ipanel').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { document.getElementById('kx').value = b.dataset.k; calc(); } if (e.target.id === 'applyk') { [...box.children].forEach(d => { const g = +d.querySelector('.gv').value; if (g) { d.dataset.manual = ''; d.querySelector('.dg').value = Math.round(g * (d._rk ? d._rk() : kx()) / 1000) * 1000; } }); calc(); } });
   ['kx', 'hh', 'hht', 'vin', 'tndn', 'chh', 'ctax'].forEach(id => document.getElementById(id).addEventListener('input', calc));
