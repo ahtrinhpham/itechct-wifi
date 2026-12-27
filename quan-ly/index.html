@@ -122,7 +122,7 @@ const FLOW=[['ks','Khảo sát',[]],['bg','Gửi báo giá',[['so','Số báo gi
 const STMAP={ks:'Khảo sát',bg:'Báo giá',duyet:'Báo giá',hd:'Đã chốt',tu:'Đã chốt',tc:'Đang thi công',nt:'Nghiệm thu',bgiao:'Nghiệm thu',hdon:'Nghiệm thu',tt:'Nghiệm thu',tl:'Hoàn thành',bh:'Bảo hành'};
 if(!STS.includes('Hoàn thành'))STS.splice(5,0,'Hoàn thành');STC['Hoàn thành']='#bbf7d0';
 /* ===== Hồ sơ khách hàng: thông tin + mọi việc đã làm (tự động + ghi tay) ===== */
-window.GMAIL_ON=false;
+window.GMAIL_ON=true;
 const KHLOAI=['Gọi điện / Zalo','Gặp trực tiếp','Khảo sát','Gửi báo giá','Giao hàng','Lắp đặt / thi công','Bảo trì định kỳ','Sửa chữa / xử lý sự cố','Hỗ trợ từ xa','Wifi sự kiện','Thanh toán','Xuất hóa đơn','Khác'],KHTT=['Xong','Đang làm','Chờ khách','Hẹn lại','Cần xử lý'];
 function khModal(c){c=c||{k:'',name:'',cty:'',sdt:'',email:'',pj:[],bg:[],yc:[]};let r=c.rec||{k:c.k,ten:c.name,cty:c.cty,sdt:c.sdt,email:c.email,mst:'',dc:'',note:'',tag:'',log:[]};
  const m=document.createElement('div');m.className='mdl';document.body.appendChild(m);let edit=null;
