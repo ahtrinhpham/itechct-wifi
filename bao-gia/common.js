@@ -146,6 +146,8 @@ const I18N = {
   place: ['Địa điểm', 'Location', '장소']
 };
 const LI = { vi: 0, en: 1, ko: 2 };
+/* Hiệu lực báo giá: theo ngày / N ngày / không ghi */
+function hlText(q, li) { li = li || 0; if (q.hlk === 'an') return ''; if (q.hlk === 'n' && +q.hln) return [`Báo giá có hiệu lực trong ${+q.hln} ngày kể từ ngày báo giá.`, `This quotation is valid for ${+q.hln} days from the quotation date.`, `본 견적은 견적일로부터 ${+q.hln}일간 유효합니다.`][li]; return q.nodate || !q.hl ? I18N.validDays[li] : I18N.validTo[li] + ' ' + fdate(q.hl) + '.'; }
 function langs(q) { const l = q.lang || 'vi'; return l === 'vi-en' ? ['vi', 'en'] : l === 'vi-ko' ? ['vi', 'ko'] : [l]; }
 function tr(q, k, plain) { const a = I18N[k]; if (!a) return k; const ls = langs(q); if (ls.length === 1) return a[LI[ls[0]]]; return plain ? a[0] + ' / ' + a[LI[ls[1]]] : a[0] + '<span class="l2"> / ' + a[LI[ls[1]]] + '</span>'; }
 const TERMS_X = {
@@ -203,7 +205,7 @@ function renderVN(q, el, pick) {
     ['Địa điểm', esc(sk.dd || kh.dc || 'Theo yêu cầu của Quý khách')],
     ['Bảo hành', esc(q.bhanh || (tb ? 'Theo chính sách của hãng sản xuất.' : ht ? 'Thiết bị theo chính sách hãng; thi công 12 tháng kể từ ngày nghiệm thu.' : 'Hỗ trợ kỹ thuật trong suốt thời gian sự kiện.'))],
     payTxt ? ['Thanh toán', payTxt + ' Hình thức: chuyển khoản.'] : null,
-    ['Hiệu lực báo giá', q.nodate ? '30 ngày kể từ ngày báo giá.' : 'Đến hết ngày ' + fdate(q.hl) + '.']
+    q.hlk === 'an' ? null : ['Hiệu lực báo giá', q.hlk === 'n' && +q.hln ? +q.hln + ' ngày kể từ ngày báo giá.' : q.nodate || !q.hl ? '30 ngày kể từ ngày báo giá.' : 'Đến hết ngày ' + fdate(q.hl) + '.']
   ];
   if (q.dkthem) String(q.dkthem).split('\n').filter(x => x.trim()).forEach(x => dk.push(['Khác', esc(x)]));
   const dkl = dk.filter(Boolean);
@@ -267,9 +269,9 @@ function renderQuote(q, el, pick) {
   if (q.bank && q.bank.stk) terms = terms.map(d => d.replace(/tài khoản công ty ITECHCT/g, 'tài khoản ghi trên báo giá này'));
   if (q.tgian) terms.push('<b>' + T('time', 1) + ':</b> ' + esc(q.tgian)); if (q.bhanh) terms.push('<b>' + T('wty', 1) + ':</b> ' + esc(q.bhanh));
   if (q.dkthem) String(q.dkthem).split('\n').filter(x => x.trim()).forEach(x => terms.push(esc(x)));
-  terms.push(q.nodate ? I18N.validDays[0] : I18N.validTo[0] + ' ' + fdate(q.hl) + '.');
+  if (hlText(q, 0)) terms.push(hlText(q, 0));
   let termsX = [];
-  if (FX) { termsX = [q.ttk === 'trong' ? '' : q.ttk && q.ttk !== 'macdinh' ? (q.ttk === 'custom' ? esc(q.tt || '') : q.ttk === 'pct' ? pctTxt(payPct(q))[LI[L2]] : PAYX[q.ttk][LI[L2]]) : PAYX[tb ? '100' : '50-50'][LI[L2]], +q.vat ? FX.pay[0] : FX.pay[1], ...(tb ? FX.tb : ht ? FX.ht : FX.sk)]; if (q.tgian) termsX.push(I18N.time[LI[L2]] + ': ' + esc(q.tgian)); if (q.bhanh) termsX.push(I18N.wty[LI[L2]] + ': ' + esc(q.bhanh)); termsX.push(q.nodate ? I18N.validDays[LI[L2]] : I18N.validTo[LI[L2]] + ' ' + fdate(q.hl) + '.'); termsX = termsX.filter(Boolean); }
+  if (FX) { termsX = [q.ttk === 'trong' ? '' : q.ttk && q.ttk !== 'macdinh' ? (q.ttk === 'custom' ? esc(q.tt || '') : q.ttk === 'pct' ? pctTxt(payPct(q))[LI[L2]] : PAYX[q.ttk][LI[L2]]) : PAYX[tb ? '100' : '50-50'][LI[L2]], +q.vat ? FX.pay[0] : FX.pay[1], ...(tb ? FX.tb : ht ? FX.ht : FX.sk)]; if (q.tgian) termsX.push(I18N.time[LI[L2]] + ': ' + esc(q.tgian)); if (q.bhanh) termsX.push(I18N.wty[LI[L2]] + ': ' + esc(q.bhanh)); termsX.push(hlText(q, LI[L2])); termsX = termsX.filter(Boolean); }
   if (q.bank && q.bank.stk) termsX = termsX.map(d => String(d).replace('ITECHCT 법인 계좌로', '견적서에 기재된 계좌로').replace('to ITECHCT company account', 'to the account stated in this quotation'));
   const attn = (tb ? LUU_Y_TB : ht ? LUU_Y_HT : LUU_Y).filter(d => +q.vat || !/hóa đơn VAT/.test(d));
   const svc = tb ? 'svc_tb' : ht ? 'svc_ht' : 'svc_sk';
@@ -283,7 +285,7 @@ function renderQuote(q, el, pick) {
     <div class="pt"><div class="lbl">${T('to', 1)}</div><b>${esc(kh.dv)}</b>${kh.dc ? `<span>${esc(kh.dc)}</span>` : ''}${kh.mst ? `<span>MST ${esc(kh.mst)}</span>` : ''}${kh.ten ? `<span>${esc(kh.ten)}${kh.sdt ? ' · ' + esc(kh.sdt) : ''}</span>` : ''}${kh.email ? `<span>${esc(kh.email)}</span>` : ''}</div>
   </section>
   <dl class="meta">
-    ${q.nodate ? '' : `<div><dt>${T('date')}</dt><dd>${fdate(q.ngay)}</dd></div><div><dt>${T('valid')}</dt><dd>${fdate(q.hl)}</dd></div>`}
+    ${q.nodate ? '' : `<div><dt>${T('date')}</dt><dd>${fdate(q.ngay)}</dd></div>${q.hlk === 'an' ? '' : `<div><dt>${T('valid')}</dt><dd>${q.hlk === 'n' && +q.hln ? +q.hln + ' ngày' : fdate(q.hl)}</dd></div>`}`}
     <div><dt>${T('pic')}</dt><dd>${esc(q.nv || CTY.dd)}</dd></div>
   </dl>
   <section class="evc">

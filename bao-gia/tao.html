@@ -96,7 +96,7 @@ details summary{cursor:pointer}
       <div class="row3">
         <label>Số báo giá (tự cấp)<input name="so"></label>
         <label>Ngày lập<input name="ngay" type="date" required></label>
-        <label>Hiệu lực đến<input name="hl" type="date" required></label>
+        <label>Hiệu lực báo giá<select name="hlk"><option value="ngay">Đến ngày…</option><option value="n">Số ngày kể từ ngày lập</option><option value="an">Không ghi hiệu lực</option></select><span style="display:flex;gap:6px;margin-top:4px"><input name="hl" type="date"><input name="hln" type="number" min="1" max="365" value="30" style="width:90px" hidden title="Số ngày"></span></label>
       </div>
       <label>Người phụ trách<input name="nv" placeholder="Phạm Trường Trinh – 0939 78 78 70"></label>
     </div>
@@ -329,10 +329,12 @@ details summary{cursor:pointer}
     const tn = d.querySelector('.ten'); tn.setAttribute('list', 'cat'); tn.addEventListener('change', () => { const m = pmem()[tn.value.trim().toLowerCase()] || (PRE_TB.concat(PRE_HT, PRE).find(p => p[0] === tn.value.trim()) || null); if (!m) return; const o = Array.isArray(m) ? { dvt: m[1], dg: m[3], gc: m[4] } : m; if (o.dvt && !d.querySelector('.dvt').value) d.querySelector('.dvt').value = o.dvt; if (+o.dg && !+d.querySelector('.dg').value) d.querySelector('.dg').value = o.dg; if (o.gc && !d.querySelector('.gc').value) d.querySelector('.gc').value = o.gc; calc(); });
     box.appendChild(d);
   }
+  function hlUI() { const k = f.hlk.value; f.hl.hidden = k !== 'ngay'; f.hln.hidden = k !== 'n'; }
+  f.hlk.addEventListener('change', () => { hlUI(); calc(); });
   function read() {
     const v = n => f[n].value.trim();
     return {
-      so: v('so'), ngay: v('ngay'), hl: v('hl'), nv: v('nv'), vat: +f.vat.value, nodate: f.nodate.checked, gc: v('gc'), loai: f.loai.value, tg: f.tg.checked,
+      so: v('so'), ngay: v('ngay'), hlk: f.hlk.value, hln: +f.hln.value || 30, hl: f.hlk.value === 'an' ? '' : f.hlk.value === 'n' ? (() => { const d = new Date((v('ngay') || new Date().toISOString().slice(0, 10)) + 'T00:00:00'); d.setDate(d.getDate() + (+f.hln.value || 30)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })() : v('hl'), nv: v('nv'), vat: +f.vat.value, nodate: f.nodate.checked, gc: v('gc'), loai: f.loai.value, tg: f.tg.checked,
       thang: [...mbox.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dg: +d.querySelector('.dg').value || 0 })).filter(x => x.ten),
       kh: { dv: v('kh_dv'), ten: v('kh_ten'), sdt: v('kh_sdt'), email: v('kh_email'), mst: v('kh_mst'), dc: v('kh_dc') },
       sk: { ten: v('sk_ten'), dd: v('sk_dd'), su: v('sk_su'), bg: v('sk_bg'), kt: v('sk_kt') },
@@ -420,7 +422,7 @@ details summary{cursor:pointer}
     (q.items || []).forEach(it => { if (it.ten) it.ten = it.ten.replace('(40 người/bộ)', '(30 người/bộ)'); });
     const set = (n, v) => { if (f[n] && v != null) f[n].value = v; };
     f.reset();
-    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('nv', q.nv); set('gc', q.gc); f.vat.value = String(q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10)); f.nodate.checked = !!q.nodate; f.ncmode.value = q.ncmode === 'chung' ? 'chung' : 'rieng'; f.kieu.value = q.kieu === 'duan' ? 'duan' : 'thuong'; f.mau.value = q.mau === 'vn' ? 'vn' : 'web'; f.noqh.checked = !!q.noqh; f.lang.value = q.lang || 'vi'; f.ckv.value = q.ckv || 0; f.ckt.value = q.ckt || 'pct'; f.ttk.value = q.ttk || 'macdinh'; f.tt.value = q.tt || ''; f.tt.hidden = f.ttk.value !== 'custom'; f.ttp.value = q.ttp || 50; document.getElementById('ttpw').hidden = f.ttk.value !== 'pct'; f.coc.value = q.coc || 'co'; f.tgian.value = q.tgian || ''; f.bhanh.value = q.bhanh || ''; f.dkthem.value = q.dkthem || ''; if (q.bank && q.bank.stk === '0111000219967') f.bk.value = 'tn'; else if (q.bank && q.bank.stk) { f.bk.value = 'cn'; f.bk_bin.value = q.bank.bin; f.bk_stk.value = q.bank.stk; f.bk_chu.value = q.bank.chu; } else f.bk.value = 'cty'; document.getElementById('bkbox').hidden = f.bk.value !== 'cn'; f.showspec.checked = !!q.showspec; document.querySelectorAll('#items .spec').forEach(x => x.hidden = !q.showspec);
+    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); f.hlk.value = q.hlk || 'ngay'; f.hln.value = q.hln || 30; hlUI(); set('nv', q.nv); set('gc', q.gc); f.vat.value = String(q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10)); f.nodate.checked = !!q.nodate; f.ncmode.value = q.ncmode === 'chung' ? 'chung' : 'rieng'; f.kieu.value = q.kieu === 'duan' ? 'duan' : 'thuong'; f.mau.value = q.mau === 'vn' ? 'vn' : 'web'; f.noqh.checked = !!q.noqh; f.lang.value = q.lang || 'vi'; f.ckv.value = q.ckv || 0; f.ckt.value = q.ckt || 'pct'; f.ttk.value = q.ttk || 'macdinh'; f.tt.value = q.tt || ''; f.tt.hidden = f.ttk.value !== 'custom'; f.ttp.value = q.ttp || 50; document.getElementById('ttpw').hidden = f.ttk.value !== 'pct'; f.coc.value = q.coc || 'co'; f.tgian.value = q.tgian || ''; f.bhanh.value = q.bhanh || ''; f.dkthem.value = q.dkthem || ''; if (q.bank && q.bank.stk === '0111000219967') f.bk.value = 'tn'; else if (q.bank && q.bank.stk) { f.bk.value = 'cn'; f.bk_bin.value = q.bank.bin; f.bk_stk.value = q.bank.stk; f.bk_chu.value = q.bank.chu; } else f.bk.value = 'cty'; document.getElementById('bkbox').hidden = f.bk.value !== 'cn'; f.showspec.checked = !!q.showspec; document.querySelectorAll('#items .spec').forEach(x => x.hidden = !q.showspec);
     for (const k in (q.kh||{})) set('kh_' + k, q.kh[k]);
     for (const k in (q.sk||{})) set('sk_' + k, q.sk[k]);
     f.loai.value = q.loai === 'ht' || q.loai === 'tb' ? q.loai : 'sk'; f.tg.checked = !!q.tg; mode();
@@ -433,7 +435,7 @@ details summary{cursor:pointer}
     const h = new Date(d); h.setDate(h.getDate() + 7);
     const lo = f.loai.value; cur = null; f.reset(); box.innerHTML = ''; mbox.innerHTML = ''; f.loai.value = lo; f.tg.checked = lo === 'ht'; mode();
     f.so.value = ''; f.so.placeholder = 'Đang lấy số...'; nextNo();
-    f.ngay.value = iso(d); f.hl.value = iso(h); f.nv.value = 'Phạm Trường Trinh – 0939 78 78 70';
+    f.ngay.value = iso(d); f.hl.value = iso(h); hlUI(); f.nv.value = 'Phạm Trường Trinh – 0939 78 78 70';
     DEF[lo].forEach(i => { const p = L()[i]; add({ ten: p[0], dvt: p[1], sl: p[2], dg: p[3], gc: p[4] }); });
     document.getElementById('out').hidden = true; calc(); banner();
   }

@@ -156,7 +156,7 @@ async function downloadPdf(btn) {
   if (q.kh && q.kh.ten) f.ten.value = q.kh.ten;
   if (q.kh) { f.hd_ten.value = q.kh.dv || ''; f.hd_mst.value = q.kh.mst || ''; f.hd_dc.value = q.kh.dc || ''; f.hd_email.value = q.kh.email || ''; }
   const today = new Date().toISOString().slice(0,10);
-  if (q.hl && !q.nodate && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; setSt('Hết hạn', 'ex'); document.getElementById('tb-ok').hidden = true; }
+  if (q.hl && !q.nodate && q.hlk !== 'an' && today > q.hl) { document.getElementById('expired').hidden = false; document.getElementById('go').disabled = true; setSt('Hết hạn', 'ex'); document.getElementById('tb-ok').hidden = true; }
   const key = 'bg-ok-' + (id ? id + '-v' + ver : q.so);
   const showDone = (name, img, at, cvv) => {
     const seal = document.getElementById('ct-seal'); if (seal && !seal.firstChild) { const im = new Image(); im.alt = 'Mộc và chữ ký ITECHCT'; im.onerror = () => im.remove(); im.src = '/img/moc-chuky.png'; seal.appendChild(im); seal.closest('.sign').classList.add('sealed'); }
