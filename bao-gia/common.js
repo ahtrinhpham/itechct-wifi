@@ -149,7 +149,7 @@ const I18N = {
 };
 const LI = { vi: 0, en: 1, ko: 2 };
 /* Hiệu lực báo giá: theo ngày / N ngày / không ghi */
-function hlText(q, li) { li = li || 0; if (q.hlk === 'an') return ''; if (q.hlk === 'n' && +q.hln) return [`Báo giá có hiệu lực trong ${+q.hln} ngày kể từ ngày báo giá.`, `This quotation is valid for ${+q.hln} days from the quotation date.`, `본 견적은 견적일로부터 ${+q.hln}일간 유효합니다.`][li]; return q.nodate || !q.hl ? I18N.validDays[li] : I18N.validTo[li] + ' ' + fdate(q.hl) + '.'; }
+function hlText(q, li) { li = li || 0; if (q.hlk === 'an' || (q.nodate && !q.hlk && false)) return ''; if (q.hlk === 'tu') return q.hltxt ? esc(q.hltxt) : ''; if (q.hlk === 'n' && +q.hln) return [`Báo giá có hiệu lực trong ${+q.hln} ngày kể từ ngày báo giá.`, `This quotation is valid for ${+q.hln} days from the quotation date.`, `본 견적은 견적일로부터 ${+q.hln}일간 유효합니다.`][li]; return q.nodate || !q.hl ? I18N.validDays[li] : I18N.validTo[li] + ' ' + fdate(q.hl) + '.'; }
 function langs(q) { const l = q.lang || 'vi'; return l === 'vi-en' ? ['vi', 'en'] : l === 'vi-ko' ? ['vi', 'ko'] : [l]; }
 function tr(q, k, plain) { const a = I18N[k]; if (!a) return k; const ls = langs(q); if (ls.length === 1) return a[LI[ls[0]]]; return plain ? a[0] + ' / ' + a[LI[ls[1]]] : a[0] + '<span class="l2"> / ' + a[LI[ls[1]]] + '</span>'; }
 const TERMS_X = {
@@ -215,7 +215,7 @@ function renderVN(q, el, pick) {
     ['Địa điểm', esc(sk.dd || kh.dc || 'Theo yêu cầu của Quý khách')],
     ['Bảo hành', esc(q.bhanh || (tb ? 'Theo chính sách của hãng sản xuất.' : ht ? 'Thiết bị theo chính sách hãng; thi công 12 tháng kể từ ngày nghiệm thu.' : 'Hỗ trợ kỹ thuật trong suốt thời gian sự kiện.'))],
     payTxt ? ['Thanh toán', payTxt + ' Hình thức: chuyển khoản.'] : null,
-    q.hlk === 'an' ? null : ['Hiệu lực báo giá', q.hlk === 'n' && +q.hln ? +q.hln + ' ngày kể từ ngày báo giá.' : q.nodate || !q.hl ? '30 ngày kể từ ngày báo giá.' : 'Đến hết ngày ' + fdate(q.hl) + '.']
+    q.hlk === 'an' || (q.hlk === 'tu' && !q.hltxt) ? null : ['Hiệu lực báo giá', q.hlk === 'tu' ? esc(q.hltxt) : q.hlk === 'n' && +q.hln ? +q.hln + ' ngày kể từ ngày báo giá.' : q.nodate || !q.hl ? '30 ngày kể từ ngày báo giá.' : 'Đến hết ngày ' + fdate(q.hl) + '.']
   ];
   if (q.dkthem) String(q.dkthem).split('\n').filter(x => x.trim()).forEach(x => dk.push(['Khác', esc(x)]));
   const dkl = dk.filter(Boolean);
@@ -295,7 +295,7 @@ function renderQuote(q, el, pick) {
     <div class="pt"><div class="lbl">${T('to', 1)}</div><b>${esc(kh.dv)}</b>${kh.dc ? `<span>${esc(kh.dc)}</span>` : ''}${kh.mst ? `<span>MST ${esc(kh.mst)}</span>` : ''}${kh.ten ? `<span>${esc(kh.ten)}${kh.sdt ? ' · ' + esc(kh.sdt) : ''}</span>` : ''}${kh.email ? `<span>${esc(kh.email)}</span>` : ''}</div>
   </section>
   <dl class="meta">
-    ${q.nodate ? '' : `<div><dt>${T('date')}</dt><dd>${fdate(q.ngay)}</dd></div>${q.hlk === 'an' ? '' : `<div><dt>${T('valid')}</dt><dd>${q.hlk === 'n' && +q.hln ? +q.hln + ' ngày' : fdate(q.hl)}</dd></div>`}`}
+    ${q.nodate ? '' : `<div><dt>${T('date')}</dt><dd>${fdate(q.ngay)}</dd></div>`}${q.hlk === 'an' || (q.nodate && !q.hlk) || (q.hlk === 'tu' && !q.hltxt) ? '' : `<div><dt>${T('valid')}</dt><dd>${q.hlk === 'tu' ? esc(q.hltxt) : q.hlk === 'n' && +q.hln ? +q.hln + ' ngày' : fdate(q.hl)}</dd></div>`}
     <div><dt>${T('pic')}</dt><dd>${esc(q.nv || CTY.dd)}</dd></div>
   </dl>
   <section class="evc">
