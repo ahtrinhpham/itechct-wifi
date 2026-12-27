@@ -332,7 +332,11 @@ details summary{cursor:pointer}
   }
   function coqUI() { const on = f.kieu.value === 'duan' && f.loai.value !== 'sk'; document.getElementById('coqw').hidden = !on; if (!on) f.coq.checked = false; }
   f.kieu.addEventListener('change', coqUI); f.loai.addEventListener('change', coqUI);
-  function hlUI() { const k = f.hlk.value; f.hl.hidden = k !== 'ngay'; f.hln.hidden = k !== 'n'; }
+  const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  function hlCalc() { if (f.hlk.value !== 'n') return; const d = new Date((f.ngay.value || isoD(new Date())) + 'T00:00:00'); d.setDate(d.getDate() + (+f.hln.value || 30)); f.hl.value = isoD(d); }
+  function hlUI() { const k = f.hlk.value; f.hl.hidden = k === 'an'; f.hln.hidden = k !== 'n'; f.hl.title = k === 'n' ? 'Tự tính = ngày lập + số ngày (sửa ngày ở đây sẽ đổi số ngày)' : 'Chọn ngày hết hiệu lực'; hlCalc(); }
+  f.hln.addEventListener('input', hlCalc); f.ngay.addEventListener('change', hlCalc);
+  f.hl.addEventListener('change', () => { if (f.hlk.value === 'n' && f.hl.value) { const a2 = new Date((f.ngay.value || isoD(new Date())) + 'T00:00:00'), b2 = new Date(f.hl.value + 'T00:00:00'); const n = Math.round((b2 - a2) / 864e5); if (n > 0) f.hln.value = n; } });
   f.hlk.addEventListener('change', () => { hlUI(); calc(); });
   function read() {
     const v = n => f[n].value.trim();

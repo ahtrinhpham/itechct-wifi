@@ -87,7 +87,7 @@ const LUU_Y_HT = [
 const DIEU_KHOAN_TB = [
   '<b class="dk-b">Thanh toán 100% khi giao hàng (hoặc theo thỏa thuận), chuyển khoản vào tài khoản công ty ITECHCT.</b>',
   'Thanh toán chuyển khoản vào tài khoản công ty ITECHCT. Xuất hóa đơn GTGT (VAT) đầy đủ.',
-  'Hàng mới 100%, chính hãng, đầy đủ phụ kiện theo nhà sản xuất. Bảo hành theo chính sách hãng (ghi chú tại từng dòng).',
+  'Hàng mới 100%, đầy đủ phụ kiện theo nhà sản xuất. Bảo hành theo chính sách hãng (ghi chú tại từng dòng).',
   'Giao hàng tại Cần Thơ trong 1–3 ngày làm việc; khu vực khác theo thỏa thuận. Lắp đặt, cấu hình tính riêng nếu có yêu cầu.'
 ];
 const LUU_Y_TB = ['Vui lòng kiểm tra kỹ chủng loại, số lượng trước khi xác nhận.', 'Tên công ty, mã số thuế và địa chỉ phải đúng theo đăng ký thuế để ITECHCT xuất hóa đơn VAT chính xác.', 'Giá có thể thay đổi theo tỷ giá / chính sách hãng sau thời hạn hiệu lực báo giá.'];
