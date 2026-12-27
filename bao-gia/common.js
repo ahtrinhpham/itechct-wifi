@@ -248,7 +248,13 @@ function renderVN(q, el, pick) {
     <div class="sign sig"><div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><br><i>(Ký, ghi rõ họ tên, đóng dấu)</i><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">${T('signHint', 1)}</div></div>
     <div class="ct"><b>${CTY.ten}</b><br><b>${CTY.cv.toUpperCase()}</b><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div></div>
   </div>`;
+  vnFit(el);
   return t;
+}
+/* Điện thoại: giữ bố cục A4 (rộng 760px) và thu nhỏ vừa màn hình, khách có thể phóng to bằng 2 ngón */
+function vnFit(el) {
+  const fit = () => { const d = el.querySelector('.vn'); if (!d) return; d.style.zoom = ''; d.style.width = ''; const cs = getComputedStyle(el), W = (el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0)) || window.innerWidth; if (W >= 740 || el.closest('.pdfmode')) return; d.style.width = '760px'; d.style.zoom = (W / 760).toFixed(3); };
+  fit(); if (!el._vnfit) { el._vnfit = 1; window.addEventListener('resize', fit); }
 }
 
 function renderQuote(q, el, pick) {

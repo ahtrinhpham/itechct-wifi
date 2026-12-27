@@ -506,8 +506,8 @@ details summary{cursor:pointer}
   document.getElementById('pv').onclick = () => {
     const q = read(); if (!q.items.length) { alert('Chưa có hạng mục nào.'); return; } if (!q.so) q.so = f.so.value || 'BG-xxxx';
     let m = document.getElementById('pvm'); if (m) m.remove(); m = document.createElement('div'); m.id = 'pvm';
-    m.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(11,27,51,.6);overflow:auto;padding:16px';
-    m.innerHTML = '<div style="max-width:900px;margin:0 auto"><div style="position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:#0B1B33;color:#fff;padding:10px 14px;border-radius:10px 10px 0 0"><b style="flex:1">👁 Xem trước – đúng như khách sẽ thấy (chưa lưu, chưa có link)</b><button class="btn ghost" type="button" id="pv-x" style="background:#fff">Sửa tiếp</button><button class="btn" type="button" id="pv-ok">✔ Đúng rồi – Tạo link</button></div><article class="paper" id="pv-q" style="margin:0;border-radius:0 0 10px 10px"></article></div>';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(11,27,51,.6);overflow:auto;padding:' + (innerWidth < 600 ? '6px' : '16px');
+    m.innerHTML = '<div style="max-width:900px;width:100%;margin:0 auto"><div style="position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#0B1B33;color:#fff;padding:8px 10px;border-radius:10px 10px 0 0"><b style="flex:1;min-width:140px;font-size:14px">👁 Xem trước (chưa lưu)</b><button class="btn ghost" type="button" id="pv-x" style="background:#fff">Sửa tiếp</button><button class="btn" type="button" id="pv-ok">✔ Đúng rồi – Tạo link</button></div><article class="paper" id="pv-q" style="margin:0;border-radius:0 0 10px 10px;overflow:hidden;max-width:100%;box-sizing:border-box"></article></div>';
     document.body.appendChild(m); window.__optPick = []; renderQuote(q, document.getElementById('pv-q'));
     const sl = document.getElementById('sig-slot'); if (sl) sl.textContent = '(Khách ký online trên link)';
     m.querySelector('#pv-x').onclick = () => m.remove(); m.addEventListener('click', e => { if (e.target === m) m.remove(); });
