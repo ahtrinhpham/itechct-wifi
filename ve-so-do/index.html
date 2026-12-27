@@ -114,7 +114,7 @@ function cabPts(c){const a=byId(c.a),b=byId(c.b);return [[a.x,a.y],...(c.pts||[]
 function lenPx(pts){let s=0;for(let i=1;i<pts.length;i++)s+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return s;}
 function cabM(c){const m=F2(c.floor).mpp;return m?lenPx(cabPts(c))*m+2*(+P.slack||0):0;}
 const F2=id=>P.floors.find(f=>f.id===id);
-function draw(){cv.innerHTML='';const f=F(),R=Math.max(f.w,f.h)/90;
+function draw(){cv.innerHTML='';const f=F(),R=Math.max(f.w,f.h)/70;
  el('rect',{x:0,y:0,width:f.w,height:f.h,fill:'#fff',stroke:'#c9d5e6'});
  if(f.img)el('image',{href:f.img,x:0,y:0,width:f.w,height:f.h,opacity:.9});
  else{const t=el('text',{x:f.w/2,y:f.h/2,'text-anchor':'middle','font-size':R*1.6,fill:'#8a9ab3'});t.textContent='Bấm "📷 Ảnh mặt bằng" để tải bản vẽ / ảnh chụp mặt bằng';}
