@@ -102,7 +102,7 @@ details summary{cursor:pointer}
     </div>
     <div class="box">
       <h2><span class="n">2</span>Khách hàng</h2>
-      <label style="background:#eef4ff;border:1px dashed #93c5fd;border-radius:10px;padding:8px">👤 Chọn khách hàng đã có (gõ tên công ty / người liên hệ / SĐT)<span style="display:flex;gap:6px"><input id="khpick" list="khl" placeholder="Gõ để tìm khách hàng..." autocomplete="off" style="flex:1"><button type="button" class="btn sm" id="khlist" style="white-space:nowrap">📋 Danh sách khách hàng</button></span><datalist id="khl"></datalist><small id="khmsg" style="color:#64748b">Chọn là tự điền đủ tên công ty, MST, địa chỉ, người liên hệ, SĐT, email. Khách mới thì bỏ qua, nhập tay bên dưới.</small></label>
+      <label style="background:#eef4ff;border:1px dashed #93c5fd;border-radius:10px;padding:8px">👤 Chọn khách hàng đã có (gõ tên công ty / người liên hệ / SĐT)<span style="display:flex;gap:6px"><input id="khpick" list="khl" placeholder="Gõ để tìm khách hàng..." autocomplete="off" style="flex:1"><button type="button" class="btn sm" id="khlist" style="white-space:nowrap">📋 Danh sách khách hàng</button></span><datalist id="khl"></datalist><span id="khdup" style="display:block"></span><small id="khmsg" style="color:#64748b">Chọn là tự điền đủ tên công ty, MST, địa chỉ, người liên hệ, SĐT, email. Khách mới thì bỏ qua, nhập tay bên dưới.</small></label>
       <label>Tên công ty (theo đăng ký thuế) *<input name="kh_dv" required></label>
       <div class="row2">
         <label>Người liên hệ<input name="kh_ten"></label>
@@ -550,6 +550,20 @@ details summary{cursor:pointer}
     return KHS;
   }
   function khFill(c) { const S = (n, v) => { if (v != null && v !== '') f['kh_' + n].value = v; }; S('dv', c.dv); S('ten', c.ten); S('sdt', c.sdt); S('email', c.email); S('mst', c.mst); S('dc', c.dc); calc(); }
+  /* Gợi ý chống trùng khách: so SĐT, email, MST, tên công ty (bỏ dấu, bỏ "công ty/TNHH…") */
+  const nCty = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\b(cong ty|cty|ct|tnhh|co phan|cp|mtv|mot thanh vien|trach nhiem huu han|dntn|doanh nghiep tu nhan|company|co\.?|ltd\.?|jsc)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+  async function khDup() {
+    const box = document.getElementById('khdup'); const v = { dv: f.kh_dv.value.trim(), sdt: f.kh_sdt.value.replace(/\D/g, ''), email: f.kh_email.value.trim().toLowerCase(), mst: f.kh_mst.value.replace(/\D/g, '') };
+    if (!v.dv && v.sdt.length < 9 && !v.email && !v.mst) { box.innerHTML = ''; box.dataset.h = ''; return; }
+    const L = await khLoad(), nc = nCty(v.dv);
+    const hits = L.map(c => { const why = []; const cs = String(c.sdt || '').replace(/\D/g, ''); if (v.sdt.length >= 9 && cs === v.sdt) why.push('trùng SĐT'); if (v.email && String(c.email || '').toLowerCase() === v.email) why.push('trùng email'); if (v.mst && String(c.mst || '').replace(/\D/g, '') === v.mst) why.push('trùng MST'); const cc = nCty(c.dv); if (nc.length >= 3 && cc.length >= 3) { if (cc === nc) why.push('trùng tên công ty'); else if (cc.includes(nc) || nc.includes(cc)) why.push('tên công ty gần giống'); } return { c, why }; }).filter(x => x.why.length);
+    const same = x => x.c.dv === f.kh_dv.value.trim() && String(x.c.sdt || '').replace(/\D/g, '') === v.sdt && (x.c.mst || '') === f.kh_mst.value.trim();
+    const H = hits.filter(x => !same(x)).slice(0, 3);
+    const html = H.length ? '<div style="background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:13px">⚠ <b>Có thể khách này đã có</b> – chọn để dùng đúng hồ sơ cũ, tránh tạo khách trùng:' + H.map(x => '<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span style="flex:1"><b>' + esc(x.c.dv || x.c.ten) + '</b> · ' + esc([x.c.ten, x.c.sdt, x.c.mst ? 'MST ' + x.c.mst : ''].filter(Boolean).join(' · ')) + ' <i style="color:#c2410c">(' + x.why.join(', ') + ')</i></span><button type="button" class="btn sm" data-usekh="' + esc(x.c.lb) + '">Dùng khách này</button></div>').join('') + '<div style="margin-top:4px;color:#64748b">Nếu là khách khác thật thì bỏ qua thông báo này.</div></div>' : '';
+    if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
+  }
+  ['kh_dv', 'kh_sdt', 'kh_email', 'kh_mst'].forEach(n => f[n].addEventListener('change', khDup));
+  document.getElementById('khdup').addEventListener('click', e => { const b = e.target.closest('[data-usekh]'); if (!b) return; kp.value = b.dataset.usekh; kp.dispatchEvent(new Event('input')); const bx = document.getElementById('khdup'); bx.innerHTML = ''; bx.dataset.h = ''; });
   const kp = document.getElementById('khpick');
   document.getElementById('khlist').onclick = async () => {
     const L = await khLoad(), m = document.createElement('div');
