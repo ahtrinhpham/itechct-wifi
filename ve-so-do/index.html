@@ -44,7 +44,7 @@ table.bom{width:100%;border-collapse:collapse;font-size:13px}table.bom td,table.
 <header>
   <img src="/img/logo-itechct.png" alt="ITECHCT"><input id="pname" placeholder="Tên công trình">
   <span class="sp"></span>
-  <button class="b" onclick="newProj()">Mới</button><button class="b" onclick="openFile()">Mở file</button><button class="b" onclick="saveFile()">Lưu file</button>
+  <button class="b" onclick="undo()" title="Ctrl+Z">↶</button><button class="b" onclick="redo()" title="Ctrl+Y">↷</button><button class="b" onclick="newProj()">Mới</button><button class="b" onclick="openFile()">Mở file</button><button class="b" onclick="saveFile()">Lưu file</button>
   <button class="b" onclick="copyBOM()">Copy khối lượng</button><button class="b p" onclick="window.print()">In / PDF</button>
   <button class="b" id="btn-side" onclick="document.querySelector('.side').classList.toggle('on')" style="display:none">☰</button>
 </header>
@@ -73,16 +73,46 @@ const T={
  pc:{n:'Máy tính',c:'#334155',p:'M-10 -8h20v12h-20zM-4 8h8M0 4v4',pre:'PC'},
  printer:{n:'Máy in',c:'#475569',p:'M-9 -3h18v8h-18zM-6 -9h12v6h-12zM-6 5h12v4h-12z',pre:'Máy in'},
  tv:{n:'Màn hình',c:'#1f2937',p:'M-11 -7h22v13h-22zM-4 9h8',pre:'Màn hình'},
- isp:{n:'Internet',c:'#16a34a',p:'M-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M-9 0h18M0 -9c-5 5 -5 13 0 18M0 -9c5 5 5 13 0 18',pre:'Internet'}
+ isp:{n:'Internet',c:'#16a34a',p:'M-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M-9 0h18M0 -9c-5 5 -5 13 0 18M0 -9c5 5 5 13 0 18',pre:'Internet'},
+ odf:{n:'Hộp ODF',c:'#c2410c',p:'M-10 -7h20v14h-20zM-6 -2h12M-6 3h12',pre:'ODF'},
+ conv:{n:'Converter quang',c:'#ea580c',p:'M-10 -5h20v10h-20zM-14 0h4M10 0h4',pre:'Converter'},
+ inj:{n:'Nguồn PoE',c:'#0284c7',p:'M-9 -6h18v12h-18zM1 -4l-3 4h4l-3 4',pre:'PoE'},
+ box:{n:'Hộp kỹ thuật',c:'#78716c',p:'M-10 -8h20v16h-20zM-10 -3h20',pre:'Hộp KT'},
+ socket:{n:'Ổ cắm điện',c:'#dc2626',p:'M-9 -9h18v18h-18zM-3 -3v3M3 -3v3M-3 4a3 2 0 0 0 6 0',pre:'Ổ điện'},
+ speaker:{n:'Loa',c:'#9333ea',p:'M-9 -4h5l6 -5v18l-6 -5h-5zM6 -4a5 5 0 0 1 0 8',pre:'Loa'},
+ access:{n:'Kiểm soát cửa',c:'#0f766e',p:'M-7 -10h14v20h-14zM-3 -5h6M0 2a2 2 0 1 0 0.1 0',pre:'KSC'}
 };
-const CABLES={'Cat6':'#2E7BFF','Cat6 ngoài trời':'#1e40af','Cat5e':'#64748b','Quang':'#f08c00','Nguồn':'#e0352b'};
+const CABLES={'Cat6':'#2E7BFF','Cat6A':'#1d4ed8','Cat6 ngoài trời':'#1e40af','Cat5e':'#64748b','Cat5e ngoài trời':'#475569','Quang SM 2FO':'#f08c00','Quang SM 4FO':'#ea7a00','Quang SM 8FO':'#d96c00','Quang SM 12FO':'#c25e00','Quang MM OM3':'#0d9488','Quang FTTH drop 1FO':'#f59e0b','Dây nhảy mạng (patch cord)':'#22c55e','Dây nhảy quang':'#facc15','DAC / AOC 10G':'#a855f7','Nguồn':'#e0352b','Loa / tín hiệu':'#9333ea'};
+const isFO=t=>/^Quang|nhảy quang/.test(t);
+const MODELS={
+ router:['MikroTik RB5009UG+S+IN','MikroTik CCR2004-1G-12S+2XS','MikroTik hEX S','MikroTik CCR1036-12G-4S','DrayTek Vigor2927','DrayTek Vigor2962','DrayTek Vigor3910','Ruijie RG-EG105GW','Ruijie RG-EG210G-P','Cisco RV340','TP-Link ER605','TP-Link ER7206','UniFi Cloud Gateway Ultra','UniFi Dream Machine Pro','Fortinet FortiGate 40F','Fortinet FortiGate 60F','Sophos XGS 87'],
+ switch:['Cisco CBS350-24FP-4G','Cisco CBS350-8FP-2G','Cisco CBS250-24P-4G','Cisco Catalyst C1000-24FP-4G-L','Cisco Catalyst 9200L-24P-4G','Aruba Instant On 1930 8G PoE','Aruba Instant On 1930 24G PoE','Aruba Instant On 1960 24G','Aruba 2930F-24G-PoE+','Ruijie RG-ES208GC-P','Ruijie RG-ES226GC-P','Ruijie RG-NBS3200-24GT4XS-P','TP-Link TL-SG1008P','TP-Link TL-SG2210MP','TP-Link SG3428MP','UniFi USW-Pro-24-PoE','UniFi USW-Lite-8-PoE','Hikvision DS-3E0510P-E','Dahua PFS3010-8ET-96','MikroTik CRS328-24P-4S+'],
+ ap:['Aruba AP-335','Aruba AP-305','Aruba Instant On AP22','Aruba Instant On AP25','Aruba Instant On AP17 (ngoài trời)','Ruijie RG-RAP2200(E)','Ruijie RG-RAP2260(G)','Ruijie RG-RAP6262(G) (ngoài trời)','UniFi U6+','UniFi U6 Pro','UniFi U6 Mesh (ngoài trời)','UniFi U7 Pro','TP-Link EAP650','TP-Link EAP670','TP-Link EAP650-Outdoor','Cisco CBW240AC','Grandstream GWN7660','Cambium cnPilot e410'],
+ cam:['Hikvision DS-2CD2143G2-I (4MP dome)','Hikvision DS-2CD1043G2-I (4MP bullet)','Hikvision DS-2CD2347G2-L ColorVu','Hikvision DS-2DE4425IWG-E (PTZ)','Dahua IPC-HDW2441T-S','Dahua IPC-HFW2441S-S','Dahua SD3A400-GN (PTZ)','Ezviz H8c','Imou Ranger 2','KBVISION KX-A2112N2','Uniview IPC2124LE-ADF28KM','Axis M3106-L Mk II'],
+ nvr:['Hikvision DS-7608NI-K2/8P','Hikvision DS-7616NI-Q2','Hikvision DS-7732NI-K4','Dahua NVR4108HS-8P-4KS2','Dahua NVR4216-4KS2','KBVISION KX-C8416NR3','Synology NAS DS224+'],
+ ups:['Santak Online C1K','Santak Online C2K','Santak Online C3K','APC SRV1KI','APC SRV2KI','APC Back-UPS BX1100','Eaton 9E 2000','Vertiv Liebert ITON 1000'],
+ rack:['Tủ rack 6U treo tường','Tủ rack 10U treo tường','Tủ rack 12U','Tủ rack 20U','Tủ rack 27U','Tủ rack 42U'],
+ odf:['ODF 4FO trong nhà','ODF 8FO','ODF 12FO','ODF 24FO rack 1U','Hộp phối quang ngoài trời'],
+ conv:['Converter quang 10/100/1000 SM','Module SFP 1G SM LC','Module SFP+ 10G SM LC','Module SFP 1G MM LC'],
+ inj:['Nguồn PoE 48V 0.5A','PoE injector 802.3at 30W','Ubiquiti POE-48-24W'],
+ outlet:['Ổ mạng đơn Cat6','Ổ mạng đôi Cat6','Ổ mạng Cat5e','Ổ mạng + điện thoại'],
+ pc:['Máy tính để bàn','Laptop','Máy chủ'],printer:['Máy in mạng','Máy in màu','Máy photocopy'],tv:['Màn hình 55"','Tivi phòng họp 65"','Màn hình LED'],
+ isp:['VNPT FTTH','Viettel FTTH','FPT FTTH','Leased line'],box:['Hộp kỹ thuật camera','Hộp nối dây ngoài trời','Hộp điện kỹ thuật'],
+ socket:['Ổ cắm đôi 3 chấu','Ổ cắm âm tường'],speaker:['Loa trần','Loa hộp treo tường','Loa nén ngoài trời'],access:['Đầu đọc thẻ','Máy chấm công vân tay/khuôn mặt','Khóa từ']};
+const ROUTES=['Trên trần (không ống)','Nẹp nhựa','Ống ruột gà','Ống PVC cứng','Máng cáp','Thang cáp','Âm tường','Ngoài trời (ống HDPE)'];
+const COPPER=['Cat6','Cat6A','Cat6 ngoài trời','Cat5e','Cat5e ngoài trời'];
 /* ===== Trạng thái ===== */
 const KEY='itc-ve-so-do';
 let P=load()||blank();let mode='select',sel=null,cabDraft=null,scaleDraft=null,dragging=null;
 function blank(){return{name:'',floors:[{id:uid(),name:'Tầng 1',img:null,w:1600,h:1000,mpp:0}],items:[],cables:[],cur:0,slack:3};}
 function uid(){return Math.random().toString(36).slice(2,9);}
 function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){hint('⚠ Bộ nhớ trình duyệt đầy – bấm "Lưu file" để giữ bản vẽ.');}},300);}
+const HIST=[],REDO=[];let lastSnap=null;function snap0(){lastSnap=JSON.stringify(P);}
+function pushHist(){const cur=JSON.stringify(P);if(lastSnap&&lastSnap!==cur){HIST.push(lastSnap);if(HIST.length>60)HIST.shift();REDO.length=0;}lastSnap=cur;}
+function undo(){if(!HIST.length)return hint('Không còn bước để hoàn tác.');REDO.push(JSON.stringify(P));P=JSON.parse(HIST.pop());lastSnap=JSON.stringify(P);sel=null;persist();refresh();}
+function redo(){if(!REDO.length)return;HIST.push(JSON.stringify(P));P=JSON.parse(REDO.pop());lastSnap=JSON.stringify(P);sel=null;persist();refresh();}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
+let saveT;function save(){pushHist();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){hint('⚠ Bộ nhớ trình duyệt đầy – bấm "Lưu file" để giữ bản vẽ.');}},300);}
 const F=()=>P.floors[P.cur];
 /* ===== Bảng công cụ ===== */
 const pal=document.getElementById('pal');
@@ -93,7 +123,7 @@ pal.innerHTML=`<button data-m="select" class="on"><svg viewBox="0 0 24 24" fill=
 Object.keys(T).map(k=>`<button data-m="place:${k}">${icoSVG(k)}${T[k].n}</button>`).join('');
 pal.onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.dataset.m);};
 function setMode(m){mode=m;cabDraft=null;scaleDraft=null;pal.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
- hint(m==='select'?'Bấm chọn thiết bị/dây để sửa · kéo để di chuyển · Delete để xóa · lăn chuột để phóng to':m==='cable'?'Bấm thiết bị đầu → (bấm thêm điểm gấp nếu cần) → bấm thiết bị cuối. Esc để hủy.':m==='scale'?'Bấm 2 điểm của một đoạn đã biết chiều dài thật (vd. bức tường), rồi nhập số mét.':'Bấm lên mặt bằng để đặt '+T[m.split(':')[1]].n+' (bấm nhiều lần để đặt liên tục). Esc để thôi.');draw();}
+ hint(m==='select'?'Bấm chọn để sửa · kéo để di chuyển · Delete xóa · Ctrl+D nhân bản · Ctrl+Z hoàn tác · phím tắt: W wifi, M camera, X switch, R tủ rack, O ổ mạng, C kéo dây, S tỉ lệ':m==='cable'?'Bấm thiết bị đầu → (bấm thêm điểm gấp nếu cần) → bấm thiết bị cuối. Esc để hủy.':m==='scale'?'Bấm 2 điểm của một đoạn đã biết chiều dài thật (vd. bức tường), rồi nhập số mét.':'Bấm lên mặt bằng để đặt '+T[m.split(':')[1]].n+' (bấm nhiều lần để đặt liên tục). Esc để thôi.');draw();}
 /* ===== Tầng ===== */
 function floorsUI(){document.getElementById('floors').innerHTML=P.floors.map((f,i)=>`<button class="${i===P.cur?'on':''}" data-i="${i}">${esc(f.name)}</button>`).join('')+
  `<button class="b" data-a="add">+ Tầng</button><button class="b" data-a="img">📷 Ảnh mặt bằng</button><button class="b" data-a="rot">⟳ Xoay</button><label class="b" style="display:flex;align-items:center;gap:6px">Mờ nền<input id="op" type="range" min="15" max="100" value="${Math.round((F().op??.9)*100)}" style="width:80px"></label><button class="b" data-a="ren">Đổi tên</button><button class="b" data-a="del">Xóa tầng</button>`;}
@@ -127,7 +157,7 @@ function draw(){cv.innerHTML='';const f=F(),R=Math.max(f.w,f.h)/70;
  el('rect',{x:0,y:0,width:f.w,height:f.h,fill:'#fff',stroke:'#c9d5e6'});
  if(f.img)el('image',{href:f.img,x:0,y:0,width:f.w,height:f.h,opacity:f.op??.9});
  else{const t=el('text',{x:f.w/2,y:f.h/2,'text-anchor':'middle','font-size':R*1.6,fill:'#8a9ab3'});t.textContent='Bấm "📷 Ảnh mặt bằng" để tải bản vẽ / ảnh chụp mặt bằng';}
- cables().forEach(c=>{const pts=cabPts(c);const pl=el('polyline',{class:'cab'+(sel&&sel.k==='c'&&sel.id===c.id?' sel':''),points:pts.map(p=>p.join(',')).join(' '),stroke:CABLES[c.type]||'#2E7BFF','stroke-width':R*.28,'stroke-dasharray':c.type==='Quang'?(R*.8)+' '+(R*.5):'none','data-c':c.id});
+ cables().forEach(c=>{const pts=cabPts(c);const pl=el('polyline',{class:'cab'+(sel&&sel.k==='c'&&sel.id===c.id?' sel':''),points:pts.map(p=>p.join(',')).join(' '),stroke:CABLES[c.type]||'#2E7BFF','stroke-width':R*.28,'stroke-dasharray':isFO(c.type)?(R*.8)+' '+(R*.5):'none','data-c':c.id});
    const m=cabM(c);if(m){const mid=pts[Math.floor((pts.length-1)/2)],nx=pts[Math.floor((pts.length-1)/2)+1];const t=el('text',{x:(mid[0]+nx[0])/2,y:(mid[1]+nx[1])/2-R*.4,'text-anchor':'middle','font-size':R*.85,'font-weight':700,fill:CABLES[c.type]||'#2E7BFF','paint-order':'stroke',stroke:'#fff','stroke-width':R*.25,'pointer-events':'none'});t.textContent=Math.round(m)+'m';}});
  if(cabDraft){const pts=[[byId(cabDraft.a).x,byId(cabDraft.a).y],...cabDraft.pts,cabDraft.mouse||[byId(cabDraft.a).x,byId(cabDraft.a).y]];el('polyline',{class:'cab',points:pts.map(p=>p.join(',')).join(' '),stroke:'#2E7BFF','stroke-width':R*.25,'stroke-dasharray':R*.6+' '+R*.4,'pointer-events':'none'});}
  if(scaleDraft){const p=[scaleDraft.p1,scaleDraft.mouse||scaleDraft.p1];el('line',{x1:p[0][0],y1:p[0][1],x2:p[1][0],y2:p[1][1],stroke:'#e0352b','stroke-width':R*.25,'pointer-events':'none'});}
@@ -141,7 +171,7 @@ function draw(){cv.innerHTML='';const f=F(),R=Math.max(f.w,f.h)/70;
   const lg=el('g',{'pointer-events':'none'});el('rect',{x:x0,y:y0,width:w,height:hh,rx:R*.4,fill:'#fff','fill-opacity':.94,stroke:'#0B1B33','stroke-width':R*.06},lg);
   const tt=el('text',{x:x0+R*.6,y:y0+R*1.3,'font-size':R*.85,'font-weight':800,fill:'#0B1B33'},lg);tt.textContent='CHÚ GIẢI KÝ HIỆU';
   used.forEach((t,i)=>{const y=y0+R*2.2+i*lh;const gi=el('g',{transform:`translate(${x0+R*1.1},${y}) scale(${R/22})`},lg);el('circle',{r:15,fill:T[t].c},gi);el('path',{d:T[t].p,fill:'none',stroke:'#fff','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},gi);const n=items().filter(x=>x.type===t).length;const tx=el('text',{x:x0+R*2.2,y:y+R*.3,'font-size':R*.75,fill:'#0B1B33'},lg);tx.textContent=T[t].n+' ('+n+')';});
-  ucab.forEach((k,i)=>{const y=y0+R*2.2+(used.length+i)*lh;el('line',{x1:x0+R*.5,y1:y,x2:x0+R*1.8,y2:y,stroke:CABLES[k],'stroke-width':R*.25,'stroke-dasharray':k==='Quang'?(R*.5)+' '+(R*.3):'none'},lg);const tx=el('text',{x:x0+R*2.2,y:y+R*.3,'font-size':R*.75,fill:'#0B1B33'},lg);tx.textContent=k;});}
+  ucab.forEach((k,i)=>{const y=y0+R*2.2+(used.length+i)*lh;el('line',{x1:x0+R*.5,y1:y,x2:x0+R*1.8,y2:y,stroke:CABLES[k],'stroke-width':R*.25,'stroke-dasharray':isFO(k)?(R*.5)+' '+(R*.3):'none'},lg);const tx=el('text',{x:x0+R*2.2,y:y+R*.3,'font-size':R*.75,fill:'#0B1B33'},lg);tx.textContent=k;});}
  const tb=el('g',{'pointer-events':'none'}),bw=R*10.5,bh=R*4.4,bx=f.w+R*.8,by=f.h-bh;
  el('rect',{x:bx,y:by,width:bw,height:bh,fill:'#fff','fill-opacity':.95,stroke:'#0B1B33','stroke-width':R*.06},tb);
  [[(P.name||'CÔNG TRÌNH').slice(0,26),R*.8,800],[f.name,R*.7,600],[f.mpp?'Tỉ lệ: 1 m ≈ '+Math.round(1/f.mpp)+' px':'Chưa đặt tỉ lệ',R*.62,500],['ITECHCT · 0939 78 78 70',R*.62,500],['Ngày '+new Date().toLocaleDateString('vi-VN'),R*.62,500]].forEach((r,i)=>{const t=el('text',{x:bx+R*.5,y:by+R*1+i*R*.8,'font-size':r[1],'font-weight':r[2],fill:'#0B1B33'},tb);t.textContent=r[0];});
@@ -164,47 +194,84 @@ cv.addEventListener('pointerup',e=>{const wasDrag=dragging,wasMoved=moved;draggi
 function snap(p,d){const last=d.pts.length?d.pts[d.pts.length-1]:[byId(d.a).x,byId(d.a).y];if(Math.abs(p[0]-last[0])<Math.abs(p[1]-last[1]))return [last[0],p[1]];return [p[0],last[1]];}
 function click(e){const p=pt(e),g=e.target.closest('.dev'),c=e.target.closest('.cab');
  if(mode.startsWith('place:')){const t=mode.split(':')[1];const n=P.items.filter(x=>x.type===t).length+1;const it={id:uid(),floor:F().id,type:t,x:Math.round(p[0]),y:Math.round(p[1]),name:T[t].pre+' '+String(n).padStart(2,'0'),model:'',ip:'',note:''};P.items.push(it);sel={k:'i',id:it.id};save();draw();return;}
- if(mode==='cable'){if(g){const id=g.dataset.i;if(!cabDraft){cabDraft={a:id,pts:[]};hint('Bấm thêm điểm gấp hoặc bấm thiết bị cuối để nối.');}else if(id!==cabDraft.a){const cb={id:uid(),floor:F().id,a:cabDraft.a,b:id,pts:cabDraft.pts,type:lastCab};P.cables.push(cb);sel={k:'c',id:cb.id};cabDraft=null;save();hint('Đã nối. Bấm thiết bị đầu để kéo dây tiếp.');}}else if(cabDraft){cabDraft.pts.push(snap(p,cabDraft).map(Math.round));}draw();return;}
+ if(mode==='cable'){if(g){const id=g.dataset.i;if(!cabDraft){cabDraft={a:id,pts:[]};hint('Bấm thêm điểm gấp hoặc bấm thiết bị cuối để nối.');}else if(id!==cabDraft.a){const cb={id:uid(),floor:F().id,a:cabDraft.a,b:id,pts:cabDraft.pts,type:lastCab,route:lastRoute};P.cables.push(cb);sel={k:'c',id:cb.id};cabDraft=null;save();hint('Đã nối. Bấm thiết bị đầu để kéo dây tiếp.');}}else if(cabDraft){cabDraft.pts.push(snap(p,cabDraft).map(Math.round));}draw();return;}
  if(mode==='scale'){if(!scaleDraft)scaleDraft={p1:p};else{const px=Math.hypot(p[0]-scaleDraft.p1[0],p[1]-scaleDraft.p1[1]);const m=parseFloat((prompt('Đoạn vừa chọn dài bao nhiêu mét?','10')||'').replace(',','.'));if(m>0&&px>0){F().mpp=m/px;hint('Đã đặt tỉ lệ: 1 m ≈ '+Math.round(px/m)+' px. Dây sẽ tự tính số mét.');save();}scaleDraft=null;setMode('select');}draw();return;}
  if(g)sel={k:'i',id:g.dataset.i};else if(c)sel={k:'c',id:c.dataset.c};else sel=null;draw();}
-let lastCab='Cat6';
+let lastCab='Cat6',lastRoute='Trên trần (không ống)';
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==='z'&&!e.shiftKey){e.preventDefault();undo();return;}
+ if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();return;}
+ if(mod&&k==='d'&&sel&&sel.k==='i'){e.preventDefault();dupSel();return;}
+ if(!mod){const KM={v:'select',c:'cable',s:'scale',w:'place:ap',m:'place:cam',x:'place:switch',r:'place:rack',o:'place:outlet'};if(KM[k]){setMode(KM[k]);return;}}
  if(e.key==='Escape'){if(cabDraft||scaleDraft){cabDraft=null;scaleDraft=null;draw();}else setMode('select');}
  if((e.key==='Delete'||e.key==='Backspace')&&sel){delSel();}});
+function dupSel(){const it=byId(sel.id);if(!it)return;const n=P.items.filter(x=>x.type===it.type).length+1,R=Math.max(F().w,F().h)/70;const c={...it,id:uid(),x:it.x+R*2.2,y:it.y,name:T[it.type].pre+' '+String(n).padStart(2,'0')};P.items.push(c);sel={k:'i',id:c.id};save();draw();}
 function delSel(){if(!sel)return;if(sel.k==='i'){P.items=P.items.filter(x=>x.id!==sel.id);P.cables=P.cables.filter(c=>c.a!==sel.id&&c.b!==sel.id);}else P.cables=P.cables.filter(c=>c.id!==sel.id);sel=null;save();draw();}
 /* ===== Bảng bên phải ===== */
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bom(){const dev={};P.items.forEach(i=>{const k=T[i.type].n+(i.model?' – '+i.model:'');dev[k]=(dev[k]||0)+1;});
- const cab={};let noScale=false;P.cables.forEach(c=>{const m=cabM(c);if(!m)noScale=true;cab[c.type]=cab[c.type]||{n:0,m:0};cab[c.type].n++;cab[c.type].m+=m;});return{dev,cab,noScale};}
+ const cab={},route={};let noScale=false;P.cables.forEach(c=>{const m=cabM(c);if(!m)noScale=true;cab[c.type]=cab[c.type]||{n:0,m:0};cab[c.type].n++;cab[c.type].m+=m;const r=c.route||'Trên trần (không ống)';if(r!=='Trên trần (không ống)'){route[r]=(route[r]||0)+m;}});
+ const cnt=t=>P.items.filter(i=>i.type===t).length, isT=(id,ts)=>{const d=byId(id);return d&&ts.includes(d.type);};
+ const cu=P.cables.filter(c=>COPPER.includes(c.type)), fo=P.cables.filter(c=>/^Quang/.test(c.type));
+ const toSw=cu.filter(c=>isT(c.a,['switch','rack'])||isT(c.b,['switch','rack'])).length;
+ const racks=Math.max(cnt('rack'),toSw?1:0), pp=Math.ceil(toSw/24), up=x=>Math.ceil(x*1.1);
+ const acc=[];const A=(n,q,u,g)=>{if(q>0)acc.push({n,q,u,g:g||''});};
+ A('Hạt mạng RJ45 (đã cộng 10% hao hụt)',up(cu.length*2),'cái');
+ A('Đầu chụp (boot) RJ45',up(cu.length*2),'cái');
+ A('Patch panel 24 cổng',pp,'cái');
+ A('Thanh quản lý cáp 1U',pp,'cái');
+ A('Dây nhảy mạng 1m (patch cord)',toSw,'sợi','tủ rack');
+ A('Nhân mạng (keystone) + mặt ổ mạng',cnt('outlet'),'bộ');
+ A('Đế âm / đế nổi ổ mạng',cnt('outlet'),'cái');
+ A('Dây nhảy mạng 2m (ổ mạng → máy)',cnt('outlet'),'sợi');
+ A('Dây nhảy quang SC/LC',fo.length*2,'sợi');
+ A('Hộp ODF',Math.max(0,fo.length?fo.length*2-cnt('odf'):0),'cái','bổ sung nếu chưa vẽ');
+ A('Converter quang / module SFP',fo.length*2,'cái','nếu thiết bị không có cổng SFP');
+ A('Chân đế / giá treo camera',cnt('cam'),'cái');
+ A('Hộp kỹ thuật camera (hộp nối dây)',Math.max(0,cnt('cam')-cnt('box')),'cái');
+ A('Giá treo bộ phát wifi',cnt('ap'),'cái');
+ A('Ổ cắm điện PDU cho tủ rack',racks,'cái');
+ A('Quạt tản nhiệt tủ rack',racks,'bộ');
+ A('Ốc + đai ốc tủ rack (cage nut)',racks,'bộ 20 con');
+ A('Dây rút nhựa',Math.ceil(P.cables.length/20),'bịch 100 sợi');
+ A('Băng dính điện, nhãn đánh dấu dây',Math.ceil(P.cables.length/30)||0,'bộ');
+ A('Tắc kê + vít',Math.ceil(P.items.length/10),'bịch');
+ Object.entries(route).forEach(([r,m])=>A(r==='Ngoài trời (ống HDPE)'?'Ống HDPE luồn cáp ngoài trời':r==='Âm tường'?'Ống luồn âm tường (ruột gà)':r,Math.ceil(m),'m'));
+ return{dev,cab,noScale,acc};}
 function side(){const s=document.getElementById('side');let h='';
  if(sel&&sel.k==='i'){const it=byId(sel.id);if(it){const ls=P.cables.filter(c=>c.a===it.id||c.b===it.id);
-  h+=`<h3>${T[it.type].n}</h3><label>Tên<input data-f="name" value="${esc(it.name)}"></label><label>Hãng / model<input data-f="model" value="${esc(it.model)}" placeholder="VD: Aruba AP-335"></label><label>IP<input data-f="ip" value="${esc(it.ip)}"></label><label>Ghi chú / vị trí<textarea data-f="note" rows="2">${esc(it.note)}</textarea></label>
-  <div class="noprint" style="display:flex;gap:6px;margin:8px 0"><button class="b" onclick="applyModel()">Áp model cho cùng loại</button><button class="b" onclick="delSel()">Xóa</button></div>
+  h+=`<h3>${T[it.type].n}</h3><label>Tên<input data-f="name" value="${esc(it.name)}"></label><label>Hãng / model<input data-f="model" list="ml" value="${esc(it.model)}" placeholder="Chọn hoặc gõ model"></label><datalist id="ml">${(MODELS[it.type]||[]).map(m=>`<option value="${esc(m)}">`).join('')}</datalist><label>IP<input data-f="ip" value="${esc(it.ip)}"></label><label>Ghi chú / vị trí<textarea data-f="note" rows="2">${esc(it.note)}</textarea></label>
+  <div class="noprint" style="display:flex;gap:6px;margin:8px 0"><button class="b" onclick="applyModel()">Áp model cho cùng loại</button><button class="b" onclick="dupSel()">Nhân bản</button><button class="b" onclick="delSel()">Xóa</button></div>
   <div class="muted">${ls.length} dây nối · ${ls.map(c=>{const o=byId(c.a===it.id?c.b:c.a);return esc(o?o.name:'')+(cabM(c)?' ('+Math.round(cabM(c))+'m)':'');}).join(', ')}</div><hr>`;}}
- if(sel&&sel.k==='c'){const c=P.cables.find(x=>x.id===sel.id);if(c){h+=`<h3>Dây ${esc(byId(c.a).name)} → ${esc(byId(c.b).name)}</h3><label>Loại cáp<select id="ctype">${Object.keys(CABLES).map(k=>`<option ${k===c.type?'selected':''}>${k}</option>`).join('')}</select></label><div class="muted">Chiều dài: <b>${cabM(c)?Math.round(cabM(c))+' m':'chưa đặt tỉ lệ'}</b> (đã cộng ${P.slack}m dư mỗi đầu)</div><div class="noprint" style="margin:8px 0"><button class="b" onclick="delSel()">Xóa dây</button></div><hr>`;}}
+ if(sel&&sel.k==='c'){const c=P.cables.find(x=>x.id===sel.id);if(c){h+=`<h3>Dây ${esc(byId(c.a).name)} → ${esc(byId(c.b).name)}</h3><label>Loại cáp<select id="ctype">${Object.keys(CABLES).map(k=>`<option ${k===c.type?'selected':''}>${k}</option>`).join('')}</select></label><label>Cách đi dây<select id="croute">${ROUTES.map(k=>`<option ${k===(c.route||lastRoute)?'selected':''}>${k}</option>`).join('')}</select></label><div class="muted">Chiều dài: <b>${cabM(c)?Math.round(cabM(c))+' m':'chưa đặt tỉ lệ'}</b> (đã cộng ${P.slack}m dư mỗi đầu)</div><div class="noprint" style="margin:8px 0"><button class="b" onclick="delSel()">Xóa dây</button></div><hr>`;}}
  const B=bom();
  h+=`<h3>Bảng khối lượng</h3><div class="muted">${esc(P.name||'Chưa đặt tên công trình')} · ${P.floors.length} tầng/khu</div>
  <table class="bom"><tr><th>Thiết bị</th><th>SL</th></tr>${Object.entries(B.dev).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')||'<tr><td class="muted" colspan=2>Chưa có thiết bị</td></tr>'}</table>
  <table class="bom" style="margin-top:8px"><tr><th>Cáp</th><th>Tuyến</th><th>Mét</th></tr>${Object.entries(B.cab).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${Math.round(v.m)}</td></tr>`).join('')||'<tr><td class="muted" colspan=3>Chưa có dây</td></tr>'}</table>
  ${B.noScale?'<div class="muted" style="color:#e0352b">Có tầng chưa đặt tỉ lệ nên chưa tính được mét cáp.</div>':''}
+ <h3 style="margin-top:12px">Vật tư phụ (tự tính)</h3><table class="bom"><tr><th>Vật tư</th><th>SL</th></tr>${B.acc.map(x=>`<tr><td>${esc(x.n)}${x.g?`<br><span class="muted">${esc(x.g)}</span>`:''}</td><td style="white-space:nowrap">${x.q} ${esc(x.u)}</td></tr>`).join('')||'<tr><td class="muted" colspan=2>Vẽ dây để tự tính</td></tr>'}</table><div class="muted">Số lượng gợi ý theo bản vẽ, kiểm tra lại khi lập báo giá.</div>
  <h3 class="noprint" style="margin-top:14px">Trợ lý tự động</h3>
  <div class="noprint" style="display:flex;flex-direction:column;gap:6px"><button class="b" onclick="autoConnect()">Tự nối thiết bị chưa có dây → switch gần nhất</button></div>
  ${(()=>{const f=F();if(!f.mpp)return '<div class="muted">Đặt tỉ lệ để xem gợi ý số bộ phát wifi theo diện tích.</div>';const m2=f.w*f.h*f.mpp*f.mpp,need=Math.ceil(m2/150),have=items().filter(x=>x.type==='ap').length;return `<div class="muted">Mặt bằng ${esc(f.name)} ≈ <b>${Math.round(m2)} m²</b> → gợi ý <b>${need}</b> bộ phát wifi trong nhà (~150 m²/bộ). Đang có: <b>${have}</b>.</div>`;})()}
  <label class="noprint">Dư mỗi đầu dây (m)<input id="slack" type="number" min="0" step="0.5" value="${P.slack}"></label>
+ <label class="noprint">Cách đi dây khi kéo dây mới<select id="lastroute">${ROUTES.map(k=>`<option ${k===lastRoute?'selected':''}>${k}</option>`).join('')}</select></label>
  <label class="noprint">Loại cáp khi kéo dây mới<select id="lastcab">${Object.keys(CABLES).map(k=>`<option ${k===lastCab?'selected':''}>${k}</option>`).join('')}</select></label>`;
  s.innerHTML=h;
  s.querySelectorAll('[data-f]').forEach(inp=>inp.oninput=()=>{const it=byId(sel.id);it[inp.dataset.f]=inp.value;save();clearTimeout(inp._t);inp._t=setTimeout(()=>{const a=document.activeElement,pos=a&&a.selectionStart;draw();const n=s.querySelector(`[data-f="${inp.dataset.f}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},500);});
  const ct=document.getElementById('ctype');if(ct)ct.onchange=()=>{P.cables.find(x=>x.id===sel.id).type=ct.value;lastCab=ct.value;save();draw();};
+ const cr=document.getElementById('croute');if(cr)cr.onchange=()=>{P.cables.find(x=>x.id===sel.id).route=cr.value;lastRoute=cr.value;save();draw();};
+ const lr=document.getElementById('lastroute');if(lr)lr.onchange=e=>{lastRoute=e.target.value;};
  document.getElementById('slack').onchange=e=>{P.slack=+e.target.value||0;save();draw();};
  document.getElementById('lastcab').onchange=e=>{lastCab=e.target.value;};}
 function autoConnect(){const sws=items().filter(x=>x.type==='switch');if(!sws.length)return alert('Tầng này chưa có switch.');
  const ends=['ap','cam','outlet','pc','printer','tv','nvr'];let n=0;
  items().filter(x=>ends.includes(x.type)&&!P.cables.some(c=>c.a===x.id||c.b===x.id)).forEach(x=>{let best=null,bd=1e18;sws.forEach(w=>{const d=Math.abs(w.x-x.x)+Math.abs(w.y-x.y);if(d<bd){bd=d;best=w;}});
-   P.cables.push({id:uid(),floor:F().id,a:best.id,b:x.id,pts:[[x.x,best.y]],type:x.type==='cam'&&/ngoài/i.test(x.note||'')?'Cat6 ngoài trời':lastCab});n++;});
+   P.cables.push({id:uid(),floor:F().id,a:best.id,b:x.id,pts:[[x.x,best.y]],type:x.type==='cam'&&/ngoài/i.test(x.note||'')?'Cat6 ngoài trời':lastCab,route:lastRoute});n++;});
  save();draw();hint(n?'Đã tự nối '+n+' thiết bị vào switch gần nhất (đi dây vuông góc). Kéo/sửa lại nếu cần.':'Mọi thiết bị đầu cuối đã có dây.');}
 function applyModel(){const it=byId(sel.id);let n=0;P.items.forEach(x=>{if(x.type===it.type&&x!==it){x.model=it.model;n++;}});save();draw();hint('Đã áp model cho '+n+' '+T[it.type].n+' khác.');}
 /* ===== File ===== */
-function copyBOM(){const B=bom();const lines=['KHỐI LƯỢNG – '+(P.name||'Công trình'),'Thiết bị\tSL',...Object.entries(B.dev).map(([k,v])=>k+'\t'+v),'','Cáp\tSố tuyến\tSố mét',...Object.entries(B.cab).map(([k,v])=>k+'\t'+v.n+'\t'+Math.round(v.m))];navigator.clipboard.writeText(lines.join('\n')).then(()=>hint('Đã copy bảng khối lượng – dán vào Excel/Sheet hoặc trang báo giá.'),()=>prompt('Copy:',lines.join('\n')));}
+function copyBOM(){const B=bom();const lines=['KHỐI LƯỢNG – '+(P.name||'Công trình'),'Thiết bị\tSL',...Object.entries(B.dev).map(([k,v])=>k+'\t'+v),'','Cáp\tSố tuyến\tSố mét',...Object.entries(B.cab).map(([k,v])=>k+'\t'+v.n+'\t'+Math.round(v.m)),'','Vật tư phụ\tSL\tĐVT',...B.acc.map(x=>x.n+'\t'+x.q+'\t'+x.u)];navigator.clipboard.writeText(lines.join('\n')).then(()=>hint('Đã copy bảng khối lượng – dán vào Excel/Sheet hoặc trang báo giá.'),()=>prompt('Copy:',lines.join('\n')));}
 function saveFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download=(P.name||'so-do-mang').replace(/[^\w\-À-ỹ ]/g,'').trim().replace(/\s+/g,'-')+'.json';a.click();}
 function openFile(){document.getElementById('fjson').click();}
 document.getElementById('fjson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.floors)throw 0;P=d;P.cur=0;sel=null;save();refresh();fit();}catch(err){alert('File không đúng định dạng.');}});e.target.value='';};
@@ -213,7 +280,7 @@ const pn=document.getElementById('pname');pn.oninput=()=>{P.name=pn.value;save()
 function hint(t){document.getElementById('hint').textContent=t;}
 function refresh(){pn.value=P.name||'';floorsUI();draw();}
 if(innerWidth<=900)document.getElementById('btn-side').style.display='';
-refresh();setMode('select');requestAnimationFrame(fit);addEventListener('resize',fit);
+refresh();snap0();setMode('select');requestAnimationFrame(fit);addEventListener('resize',fit);
 </script>
 </body>
 </html>
