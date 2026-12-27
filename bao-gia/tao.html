@@ -90,6 +90,7 @@ details summary{cursor:pointer}
       <h2><span class="n">1</span>Thông tin báo giá</h2>
       <div class="row2">
         <label>Loại báo giá<select name="loai" id="loai"><option value="sk">Wifi sự kiện (cho thuê ngắn ngày)</option><option value="ht">Hạ tầng CNTT – thi công trọn gói (LAN, wifi, camera, tủ mạng…)</option><option value="tb">Thiết bị / vật tư lẻ (bán hàng, giao hàng)</option></select></label>
+        <label>Kiểu trình bày<select name="kieu"><option value="thuong">Thông thường – bảng gọn</option><option value="duan">Dự án – chia mục A/B/C, cộng từng mục, hãng/xuất xứ/bảo hành</option></select></label>
         <label class="chk" style="align-self:end;margin-bottom:16px"><input type="checkbox" name="tg" id="tg"> Báo giá trọn gói – khách chỉ thấy phạm vi công việc và tổng tiền, không thấy đơn giá từng món</label>
       </div>
       <div class="row3">
@@ -291,15 +292,24 @@ details summary{cursor:pointer}
     d.querySelector('.x').onclick = () => { d.remove(); calc(); };
     d.addEventListener('input', calc);
     const i2 = document.createElement('div'); i2.className = 'it2 cost'; i2.hidden = !document.getElementById('showcost').checked;
-    i2.innerHTML = '<select class="nh" title="Nhóm hạng mục"><option value="tb">Thiết bị</option><option value="vt">Dây & vật tư phụ</option><option value="nc">Nhân công</option><option value="dv">Dịch vụ / khác</option></select><span>🔒 Giá nhập</span><input class="gv" type="number" step="any" min="0" placeholder="giá vốn / đơn vị"><span>× hệ số dòng</span><input class="kr" type="number" min="1" max="5" step="0.05" placeholder="chung" style="width:72px" title="Để trống = dùng hệ số chung"><button type="button" class="btn ghost kx1" style="padding:4px 8px">= tính giá bán</button><span class="ln"></span>';
+    i2.innerHTML = '<input class="nh" list="nhl" title="Nhóm / mảng hạng mục – chọn hoặc tự gõ" style="width:170px"><span>🔒 Giá nhập</span><input class="gv" type="number" step="any" min="0" placeholder="giá vốn / đơn vị"><span>× hệ số dòng</span><input class="kr" type="number" min="1" max="5" step="0.05" placeholder="chung" style="width:72px" title="Để trống = dùng hệ số chung"><button type="button" class="btn ghost kx1" style="padding:4px 8px">= tính giá bán</button><span class="ln"></span>';
+    const rt = document.createElement('div'); rt.className = 'it2'; rt.style.cssText = 'background:none;border:0;padding:0;gap:4px';
+    rt.innerHTML = '<button type="button" class="btn ghost" data-r="ins" style="padding:3px 9px;font-size:12.5px">＋ Chèn dòng dưới</button><button type="button" class="btn ghost" data-r="dup" style="padding:3px 9px;font-size:12.5px">⧉ Nhân bản</button><button type="button" class="btn ghost" data-r="up" style="padding:3px 9px;font-size:12.5px">↑</button><button type="button" class="btn ghost" data-r="dn" style="padding:3px 9px;font-size:12.5px">↓</button>';
+    rt.onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
+      if (r === 'ins' || r === 'dup') { const src = r === 'dup' ? { ten: d.querySelector('.ten').value, gc: d.querySelector('.gc').value, dvt: d.querySelector('.dvt').value, sl: d.querySelector('.sl').value, dg: d.querySelector('.dg').value, nh: d.querySelector('.nh').value, gv: d.querySelector('.gv').value, kr: d.querySelector('.kr').value, ...Object.fromEntries(['hang', 'xx', 'nsx', 'bh'].map(k => [k, d.querySelector('.' + k).value])) } : { ten: '', dvt: d.querySelector('.dvt').value || 'cái', sl: 1, dg: 0, nh: d.querySelector('.nh').value };
+        add(src); const n = box.lastElementChild; d.after(n); n.querySelector('.ten').focus(); }
+      if (r === 'up' && d.previousElementSibling) d.previousElementSibling.before(d);
+      if (r === 'dn' && d.nextElementSibling) d.nextElementSibling.after(d);
+      calc(); };
+    d.appendChild(rt);
     const i3 = document.createElement('div'); i3.className = 'it2 spec'; i3.hidden = !f.showspec.checked; i3.style.background = '#f6f8fc'; i3.style.borderColor = '#dbe3ee';
     i3.innerHTML = '<input class="hang" placeholder="Hãng / model" style="flex:2;min-width:150px"><input class="xx" placeholder="Xuất xứ" style="width:110px"><input class="nsx" placeholder="Năm SX" style="width:80px"><input class="bh" placeholder="Bảo hành" style="width:110px">';
     ['hang', 'xx', 'nsx', 'bh'].forEach(k => { if (it[k]) i3.querySelector('.' + k).value = it[k]; });
     d.appendChild(i3);
-    d.appendChild(i2); i2.querySelector('.nh').value = it.nh || (/nhân công|lắp đặt|thi công|cấu hình|khảo sát/i.test(it.ten || '') ? 'nc' : /cáp|dây|hạt|ống|nẹp|máng|phụ kiện|vật tư/i.test(it.ten || '') ? 'vt' : 'tb');
+    d.appendChild(i2); const NHN = { tb: 'Thiết bị', vt: 'Dây & vật tư phụ', nc: 'Nhân công', dv: 'Dịch vụ / khác' }; i2.querySelector('.nh').value = NHN[it.nh] || it.nh || (/nhân công|lắp đặt|thi công|cấu hình|khảo sát/i.test(it.ten || '') ? 'Nhân công' : /cáp|dây|hạt|ống|nẹp|máng|phụ kiện|vật tư/i.test(it.ten || '') ? 'Dây & vật tư phụ' : 'Thiết bị');
     if (it.gv) i2.querySelector('.gv').value = it.gv;
-    const nhSel = i2.querySelector('.nh'); if (it.nh) d.dataset.nhm = '1'; nhSel.addEventListener('change', () => { d.dataset.nhm = '1'; calc(); });
-    d.querySelector('.ten').addEventListener('input', e => { if (d.dataset.nhm === '1') return; const t = e.target.value; nhSel.value = /nhân công|lắp đặt|thi công|cấu hình|khảo sát|công lắp/i.test(t) ? 'nc' : /cáp|dây|hạt|ống|nẹp|máng|phụ kiện|vật tư|đầu bấm|ốc|vít|băng keo|rút/i.test(t) ? 'vt' : 'tb'; });
+    const nhSel = i2.querySelector('.nh'); if (it.nh) d.dataset.nhm = '1'; nhSel.addEventListener('input', () => { d.dataset.nhm = '1'; calc(); });
+    d.querySelector('.ten').addEventListener('input', e => { if (d.dataset.nhm === '1') return; const t = e.target.value; nhSel.value = /nhân công|lắp đặt|thi công|cấu hình|khảo sát|công lắp/i.test(t) ? 'Nhân công' : /cáp|dây|hạt|ống|nẹp|máng|phụ kiện|vật tư|đầu bấm|ốc|vít|băng keo|rút/i.test(t) ? 'Dây & vật tư phụ' : /camera|đầu ghi|ổ cứng/i.test(t) ? 'Camera giám sát' : /loa|amply|mixer|micro|mic /i.test(t) ? 'Âm thanh' : /báo cháy|báo khói|đầu báo/i.test(t) ? 'Báo cháy' : 'Thiết bị'; });
     const rk = () => { const v = +i2.querySelector('.kr').value; return v >= 1 && v <= 5 ? v : kx(); }; d._rk = rk; if (it.kr) i2.querySelector('.kr').value = it.kr;
     const autoPrice = () => { const g = +i2.querySelector('.gv').value; if (g && d.dataset.manual !== '1') { d.querySelector('.dg').value = Math.round(g * rk() / 1000) * 1000; } calc(); };
     i2.querySelector('.kr').addEventListener('input', () => { d.dataset.manual = ''; autoPrice(); });
@@ -315,8 +325,8 @@ details summary{cursor:pointer}
       thang: [...mbox.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dg: +d.querySelector('.dg').value || 0 })).filter(x => x.ten),
       kh: { dv: v('kh_dv'), ten: v('kh_ten'), sdt: v('kh_sdt'), email: v('kh_email'), mst: v('kh_mst'), dc: v('kh_dc') },
       sk: { ten: v('sk_ten'), dd: v('sk_dd'), su: v('sk_su'), bg: v('sk_bg'), kt: v('sk_kt') },
-      ncmode: f.ncmode.value, showspec: f.showspec.checked,
-      items: [...box.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dvt: d.querySelector('.dvt').value.trim(), sl: +d.querySelector('.sl').value || 0, dg: +d.querySelector('.dg').value || 0, nh: (d.querySelector('.nh') || {}).value || 'tb', ...Object.fromEntries(['hang', 'xx', 'nsx', 'bh'].map(k => [k, ((d.querySelector('.' + k) || {}).value || '').trim()]).filter(x => x[1])) })).filter(i => i.ten)
+      ncmode: f.ncmode.value, showspec: f.showspec.checked, kieu: f.kieu.value,
+      items: [...box.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dvt: d.querySelector('.dvt').value.trim(), sl: +d.querySelector('.sl').value || 0, dg: +d.querySelector('.dg').value || 0, nh: ((d.querySelector('.nh') || {}).value || '').trim() || 'Thiết bị', ...Object.fromEntries(['hang', 'xx', 'nsx', 'bh'].map(k => [k, ((d.querySelector('.' + k) || {}).value || '').trim()]).filter(x => x[1])) })).filter(i => i.ten)
     };
   }
   // chọn gói đường truyền
@@ -387,7 +397,7 @@ details summary{cursor:pointer}
     (q.items || []).forEach(it => { if (it.ten) it.ten = it.ten.replace('(40 người/bộ)', '(30 người/bộ)'); });
     const set = (n, v) => { if (f[n] && v != null) f[n].value = v; };
     f.reset();
-    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('nv', q.nv); set('gc', q.gc); f.vat.value = String(q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10)); f.nodate.checked = !!q.nodate; f.ncmode.value = q.ncmode === 'chung' ? 'chung' : 'rieng'; f.showspec.checked = !!q.showspec; document.querySelectorAll('#items .spec').forEach(x => x.hidden = !q.showspec);
+    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('nv', q.nv); set('gc', q.gc); f.vat.value = String(q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10)); f.nodate.checked = !!q.nodate; f.ncmode.value = q.ncmode === 'chung' ? 'chung' : 'rieng'; f.kieu.value = q.kieu === 'duan' ? 'duan' : 'thuong'; f.showspec.checked = !!q.showspec; document.querySelectorAll('#items .spec').forEach(x => x.hidden = !q.showspec);
     for (const k in (q.kh||{})) set('kh_' + k, q.kh[k]);
     for (const k in (q.sk||{})) set('sk_' + k, q.sk[k]);
     f.loai.value = q.loai === 'ht' || q.loai === 'tb' ? q.loai : 'sk'; f.tg.checked = !!q.tg; mode();
@@ -464,6 +474,7 @@ details summary{cursor:pointer}
   ['kx', 'hh', 'hht', 'vin', 'tndn', 'chh', 'ctax'].forEach(id => document.getElementById(id).addEventListener('input', calc));
   f.ncmode.addEventListener('change', calc);
   const sc = document.getElementById('showcost'); sc.checked = localStorage.getItem('bg-showcost') === '1'; const applySC = () => { document.getElementById('ipanel').hidden = !sc.checked; document.querySelectorAll('#items .cost').forEach(x => x.hidden = !sc.checked); localStorage.setItem('bg-showcost', sc.checked ? '1' : '0'); }; sc.addEventListener('change', applySC); applySC();
+  f.kieu.addEventListener('change', () => { f.showspec.checked = f.kieu.value === 'duan'; f.showspec.dispatchEvent(new Event('change')); calc(); });
   f.showspec.addEventListener('change', () => { document.querySelectorAll('#items .spec').forEach(x => x.hidden = !f.showspec.checked); });
   document.getElementById('m-send').onclick = async () => {
     const st = document.getElementById('m-st'), to = document.getElementById('m-to').value.trim();
@@ -491,6 +502,7 @@ details summary{cursor:pointer}
   else if (draft && draft.q && draft.q.items) { cur = draft.cur || null; fill(draft.q); nextNo(); }
   else fresh();
   catList();
+  { const dl = document.createElement('datalist'); dl.id = 'nhl'; dl.innerHTML = ['Thiết bị', 'Thiết bị mạng', 'Wifi', 'Camera giám sát', 'Âm thanh', 'Hội nghị truyền hình', 'Báo cháy', 'Kiểm soát ra vào – chấm công', 'Tổng đài – phát thanh', 'Điện – UPS', 'Máy tính – văn phòng', 'Phần mềm – bản quyền', 'Dây & vật tư phụ', 'Nhân công', 'Dịch vụ / khác'].map(x => '<option value="' + x + '">').join(''); document.body.appendChild(dl); }
   document.getElementById('new').onclick = () => { if (confirm('Xoá nội dung đang soạn và lập báo giá mới?')) fresh(); };
   f.addEventListener('input', calc);
   f.addEventListener('submit', async e => {
