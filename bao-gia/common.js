@@ -179,7 +179,10 @@ function vnBank(q, t, pb, pct) {
   const head = `<b>Chuyển khoản${pct < 100 ? ' (tạm ứng ' + pct + '%)' : ''}: ${(amt || 0).toLocaleString('vi-VN')} đ</b>${nd ? `<br>Nội dung: <b>${esc(nd)}</b>` : ''}`;
   if (!acc.length) return `<p style="margin:6px 0 0">${head}<br>${esc(pb.chu)} · STK <b>${esc(pb.stk)}</b> · ${esc(pb.ten)}. <i>Chuyển xong vui lòng gọi xác nhận.</i></p>`;
   acc.forEach(a => { if (a[1].bin) setTimeout(() => drawQRto('vqr-' + a[0], vietqr(a[1].bin, a[1].stk, amt, nd)), 0); });
-  return `<div style="margin:6px 0 0;page-break-inside:avoid;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:190px;font-size:14px">${head}<br><i>Chuyển xong vui lòng gọi xác nhận: ${esc(String(q.nv || CTY.dt).replace(/^.*?(\d[\d .]{8,})$/, '$1'))}</i></div>${acc.map(a => `<div style="display:flex;gap:6px;align-items:center;border:1px solid #999;border-radius:6px;padding:3px 6px"><img id="vqr-${a[0]}" alt="VietQR" style="width:78px;height:78px"><div style="font-size:13px;line-height:1.3;max-width:150px"><b>${esc(a[1].chu)}</b><br>STK <b>${esc(a[1].stk)}</b><br>${esc(String(a[1].ten).split(/\s[–-]\s/)[0])}</div></div>`).join('')}</div>`;
+  const tel = esc(String(q.nv || CTY.dt).replace(/^.*?(\d[\d .]{8,})$/, '$1'));
+  const box = a => `<div style="display:flex;gap:6px;align-items:center;border:1px solid #999;border-radius:6px;padding:3px 8px 3px 4px"><img id="vqr-${a[0]}" alt="VietQR" style="width:78px;height:78px"><div style="font-size:13px;line-height:1.3;white-space:nowrap"><b>${esc(a[1].chu)}</b><br>STK <b>${esc(a[1].stk)}</b><br>${esc(String(a[1].ten).split(/\s[–-]\s/)[0])}</div></div>`;
+  if (acc.length > 1) return `<div style="margin:6px 0 0;page-break-inside:avoid"><div style="font-size:14px">${head.replace('<br>', ' · ')} · <i>Chuyển xong gọi xác nhận: ${tel}</i></div><div style="display:flex;gap:10px;margin-top:3px">${acc.map(box).join('')}</div></div>`;
+  return `<div style="margin:6px 0 0;page-break-inside:avoid;display:flex;gap:12px;align-items:center"><div style="flex:1;font-size:14px">${head}<br><i>Chuyển xong vui lòng gọi xác nhận: ${tel}</i></div>${acc.map(box).join('')}</div>`;
 }
 function renderVN(q, el, pick) {
   pick = pick || window.__optPick || [];
