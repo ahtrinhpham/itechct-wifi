@@ -65,8 +65,42 @@ window.KSDEF = {
     ['tichhop', 'Tích hợp', 'chips', ['Kế toán', 'Máy chấm công', 'Hóa đơn điện tử', 'Zalo / SMS', 'Excel hiện có']],
     ['thoihan', 'Thời hạn mong muốn', 'text'], ['ngansach', 'Ngân sách dự kiến', 'text'],
     ['ghichu', 'Mô tả yêu cầu', 'area']]],
+  pccc: ['🔥 Báo cháy / PCCC', [
+    ['loaiht', 'Loại hệ thống', 'radio', ['Báo cháy thường (conventional)', 'Báo cháy địa chỉ (addressable)', 'Chỉ bổ sung / sửa chữa']],
+    ['sokhu', 'Số khu vực (zone) / tầng', 'num', null, 'zone'], ['dientich', 'Diện tích cần bảo vệ', 'num', null, 'm²'],
+    ['dauthiet', 'Thiết bị cần', 'chips', ['Đầu báo khói', 'Đầu báo nhiệt', 'Nút ấn khẩn', 'Chuông / còi đèn', 'Đèn exit / sự cố', 'Bình chữa cháy', 'Kết nối truyền tin PCCC']],
+    ['hientrangpc', 'Hiện trạng', 'radio', ['Chưa có hệ thống', 'Có – cần bảo trì', 'Có – cần nâng cấp / nghiệm thu lại']],
+    ['hoso', 'Hồ sơ PCCC', 'chips', ['Cần thiết kế', 'Cần thẩm duyệt / nghiệm thu', 'Đã có hồ sơ']],
+    ['ghichu', 'Ghi chú', 'area']]],
+  acs: ['🔐 Kiểm soát ra vào & chấm công', [
+    ['socua', 'Số cửa cần kiểm soát', 'num', null, 'cửa'], ['songuoi', 'Số nhân viên', 'num', null, 'người'],
+    ['xacthuc', 'Hình thức xác thực', 'chips', ['Vân tay', 'Khuôn mặt', 'Thẻ từ', 'Mã PIN', 'QR / điện thoại']],
+    ['loaicua', 'Loại cửa / khóa', 'chips', ['Cửa kính (khóa từ)', 'Cửa gỗ / sắt', 'Cổng / barrier', 'Cửa cuốn', 'Cửa xoay / turnstile']],
+    ['chamcong', 'Chấm công', 'radio', ['Không cần', 'Chấm công cơ bản', 'Kết nối phần mềm nhân sự / tính lương']],
+    ['ghichu', 'Ghi chú', 'area']]],
+  sec: ['🛡 An ninh mạng / VPN', [
+    ['nhucau', 'Nhu cầu', 'chips', ['Firewall chặn truy cập', 'VPN làm việc từ xa', 'Kết nối chi nhánh (site-to-site)', 'Lọc web / mạng xã hội', 'Chống virus / EDR', 'Sao lưu chống ransomware']],
+    ['sochinhanh', 'Số chi nhánh / điểm kết nối', 'num', null, 'điểm'], ['songuoivpn', 'Số người dùng VPN', 'num', null, 'người'],
+    ['suco', 'Sự cố đã gặp', 'chips', ['Virus / mã độc', 'Mất dữ liệu', 'Mạng chậm / rớt', 'Bị truy cập trái phép']],
+    ['ghichu', 'Ghi chú', 'area']]],
+  maint: ['🧰 Bảo trì IT định kỳ / thuê IT', [
+    ['somay', 'Số máy tính', 'num', null, 'máy'], ['sothietbi', 'Số thiết bị mạng / camera / máy in', 'num', null, 'thiết bị'],
+    ['tanxuat', 'Tần suất mong muốn', 'radio', ['Hỗ trợ khi có sự cố', 'Hằng tháng', '3 tháng / lần', 'IT trực tại chỗ theo ngày']],
+    ['dichvu', 'Dịch vụ', 'chips', ['Giám sát từ xa', 'Vệ sinh, kiểm tra định kỳ', 'Cài đặt phần mềm', 'Quản lý email / tài khoản', 'Sao lưu dữ liệu', 'Cho thuê thiết bị']],
+    ['ghichu', 'Ghi chú', 'area']]],
+  web: ['🌍 Website / email / tên miền', [
+    ['nhucau', 'Nhu cầu', 'chips', ['Website giới thiệu', 'Website bán hàng', 'Landing page quảng cáo', 'Email tên miền công ty', 'Đăng ký tên miền', 'SEO / Google Maps']],
+    ['tenmien', 'Tên miền mong muốn / đang có', 'text'], ['soemail', 'Số hộp thư email', 'num', null, 'hộp thư'],
+    ['ghichu', 'Mô tả yêu cầu', 'area']]],
   other: ['🔧 Thiết bị / hạng mục khác', [
     ['hangmuc', 'Hạng mục', 'chips', ['Máy tính / laptop', 'Máy in / photocopy', 'Tổng đài / điện thoại IP', 'Máy chấm công', 'Kiểm soát cửa', 'Bảo trì định kỳ', 'Cho thuê thiết bị']],
     ['soluong', 'Số lượng', 'num', null, ''],
     ['ghichu', 'Mô tả chi tiết', 'area']]]
 };
+window.KSCOMMON = ['📌 Thông tin chung dự án', [
+  ['thoigian', 'Thời gian mong muốn triển khai', 'radio', ['Gấp (trong tuần)', 'Trong tháng', '1–3 tháng', 'Chưa xác định']],
+  ['ngansach', 'Ngân sách dự kiến', 'radio', ['Dưới 20 triệu', '20–50 triệu', '50–200 triệu', 'Trên 200 triệu', 'Chưa xác định']],
+  ['giothicong', 'Giờ thi công cho phép', 'chips', ['Giờ hành chính', 'Ngoài giờ / buổi tối', 'Cuối tuần', 'Phải đăng ký trước']],
+  ['nguoiduyet', 'Người quyết định / duyệt chi', 'text'],
+  ['hoadon', 'Hóa đơn', 'radio', ['Có hóa đơn VAT', 'Không lấy hóa đơn']],
+  ['vitri', 'Vị trí công trình (Google Maps)', 'text']]];

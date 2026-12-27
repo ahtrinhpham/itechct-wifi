@@ -2,7 +2,7 @@
 // Chuyển tiếp tới Google Apps Script kèm ADMIN_TOKEN (lưu trong Cloudflare, trình duyệt không thấy).
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw4Ub-2l_p1Bvj1JLMNX4j3lMG1RQC6d8ABe40up3jWEy7KK3v2W_7R-flgW7uVtYiQCg/exec';
 const H = { 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
-const GET_OK = ['pj_list', 'pj_get', 'pj_hist', 'list', 'leads'], POST_OK = ['pj_save', 'pj_del', 'pj_up', 'pj_docsave', 'qsend'];
+const GET_OK = ['pj_list', 'pj_get', 'pj_hist', 'list', 'leads'], POST_OK = ['pj_save', 'pj_del', 'pj_up', 'pj_docsave', 'qsend', 'pj_mail', 'ks_mail'];
 const err = (e, s) => new Response(JSON.stringify({ ok: false, err: e }), { status: s || 400, headers: H });
 
 export async function onRequestGet({ request, env }) {
