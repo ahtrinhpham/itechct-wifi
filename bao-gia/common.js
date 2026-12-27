@@ -212,7 +212,7 @@ function renderVN(q, el, pick) {
   el.innerHTML = `<style>.vn{font:14.5px/1.5 "Times New Roman",Times,serif;color:#000}.vn table.vt{width:100%;border-collapse:collapse;margin:6px 0}.vn .vt th,.vn .vt td{border:1px solid #000;padding:5px 6px;vertical-align:top}.vn .vt th{background:#f2f2f2;text-align:center;font-weight:bold}.vn .lh{display:flex;gap:14px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px}.vn .lh img{height:58px}.vn h1{text-align:center;font-size:21px;margin:14px 0 2px;letter-spacing:.5px}.vn .sig{display:flex;justify-content:space-between;text-align:center;margin-top:22px}.vn .sig>div{width:46%}.vn ol{margin:4px 0 4px 18px;padding:0}.vn .bk td{border:0;padding:1px 6px}</style>
   <div class="vn">
     <div class="lh"><img src="/img/logo-itechct.png" alt="ITECHCT"><div><b style="font-size:16px">${CTY.ten}</b><br>Địa chỉ: ${CTY.dc}<br>MST: ${CTY.mst} · ĐT: ${CTY.dt} · Email: ${CTY.email}<br>Website: ${CTY.web || 'itechct-wifi.pages.dev'}</div></div>
-    ${q.qh ? '<div style="text-align:center;margin-top:8px"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập – Tự do – Hạnh phúc</u></b></div>' : ''}
+    ${q.qh !== false ? '<div style="text-align:center;margin-top:8px"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b><u>Độc lập – Tự do – Hạnh phúc</u></b></div>' : ''}
     <div style="display:flex;justify-content:space-between;margin-top:6px"><span>Số: <b>${esc(q.so)}</b><span id="qver" style="font-size:12px;color:#555;margin-left:6px"></span></span><i>Cần Thơ, ${ds}</i></div>
     <h1>BẢNG BÁO GIÁ${L2 ? ` <span style="font-size:16px;font-weight:normal">/ ${I18N.quote[LI[L2]]}</span>` : ''}</h1>
     <p style="text-align:center;margin:0 0 10px"><i>(V/v: ${esc(sk.ten || svcTitle)})</i></p>
