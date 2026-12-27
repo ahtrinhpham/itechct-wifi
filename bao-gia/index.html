@@ -92,6 +92,9 @@ async function buildPdf() {
   const mx = 10, my = 10, cw = 210 - 2 * mx, ch = 297 - 2 * my - 6;
   const pagePx = Math.floor(canvas.width * ch / cw);
   let y = 0, page = 0;
+  if (canvas.height > pagePx && canvas.height <= pagePx * 1.06) { // chỉ dư chút xíu: thu nhỏ nhẹ để vừa 1 trang (chữ vẫn ≥ 10pt)
+    const w2 = cw * pagePx / canvas.height; pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', mx + (cw - w2) / 2, my, w2, ch); y = canvas.height;
+  }
   while (y < canvas.height - 4) {
     let end = Math.min(y + pagePx, canvas.height);
     if (end < canvas.height) { const cand = breaks.filter(b => b > y + pagePx * 0.5 && b <= end); if (cand.length) end = cand[cand.length - 1]; }

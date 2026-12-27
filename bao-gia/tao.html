@@ -187,7 +187,7 @@ details summary{cursor:pointer}
         <p class="msg ok" id="cmsg"></p>
         <div id="mailbox" style="margin-top:10px;padding:10px;border:1px dashed #c7d2e4;border-radius:10px">
           <label style="margin:0 0 6px">📧 Gửi email cho khách<input id="m-to" type="email" placeholder="email@khachhang.vn (nhiều email cách nhau dấu phẩy)"></label>
-          <label style="margin:0 0 6px">Lời nhắn (tuỳ chọn)<textarea id="m-msg" rows="2" placeholder="VD: Kính gửi anh Nam, ITECHCT gửi báo giá đã cập nhật theo góp ý…"></textarea></label>
+          <label style="margin:0 0 6px">Lời nhắn (tuỳ chọn)<textarea id="m-msg" rows="2" placeholder="VD: Kính gửi anh Nam, ITECHCT gửi báo giá đã cập nhật theo góp ý…"></textarea></label><label class="chk" style="margin:0 0 6px"><input type="checkbox" id="m-pdf" checked> Đính kèm file PDF báo giá (khách mở được ngay trong email, kèm link để ký online)</label>
           <button class="btn" type="button" id="m-send">Gửi email</button> <span id="m-st" class="gc"></span>
         </div>
       </div>
@@ -521,7 +521,7 @@ details summary{cursor:pointer}
     if (!cur || !cur.id) { st.textContent = 'Bấm "Tạo link" / lưu báo giá trước.'; return; }
     if (!to) { st.textContent = 'Nhập email người nhận.'; return; }
     const b = document.getElementById('m-send'); b.disabled = true; st.textContent = 'Đang gửi…';
-    try { const r = await (await fetch('/ve-so-do/api', { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'qsend', id: cur.id, to, msg: document.getElementById('m-msg').value }) })).json();
+    try { const r = await (await fetch('/ve-so-do/api', { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ action: 'qsend', id: cur.id, to, msg: document.getElementById('m-msg').value, pdf: document.getElementById('m-pdf').checked ? '1' : '' }) })).json();
       st.textContent = r.ok ? '✅ Đã gửi tới ' + r.to.join(', ') + ' (bản sao về itechct@gmail.com). Khách bấm link để xem, ký, góp ý.' : 'Lỗi: ' + (r.err === 'email' ? 'email không hợp lệ' : r.err); }
     catch (e) { st.textContent = 'Chưa gửi được – thử lại.'; } finally { b.disabled = false; }
   };
