@@ -137,18 +137,18 @@ function draw(){cv.innerHTML='';const f=F(),R=Math.max(f.w,f.h)/70;
 
  /* Chú giải ký hiệu + khung tên */
  const used=[...new Set(items().map(i=>i.type))],ucab=[...new Set(cables().map(c=>c.type))];
- if(used.length||ucab.length){const lh=R*1.5,w=R*10.5,hh=lh*(used.length+ucab.length)+R*2.6,x0=f.w-w-R*.6,y0=R*.6;
+ if(used.length||ucab.length){const lh=R*1.5,w=R*10.5,hh=lh*(used.length+ucab.length)+R*2.6,x0=f.w+R*.8,y0=0;
   const lg=el('g',{'pointer-events':'none'});el('rect',{x:x0,y:y0,width:w,height:hh,rx:R*.4,fill:'#fff','fill-opacity':.94,stroke:'#0B1B33','stroke-width':R*.06},lg);
   const tt=el('text',{x:x0+R*.6,y:y0+R*1.3,'font-size':R*.85,'font-weight':800,fill:'#0B1B33'},lg);tt.textContent='CHÚ GIẢI KÝ HIỆU';
   used.forEach((t,i)=>{const y=y0+R*2.2+i*lh;const gi=el('g',{transform:`translate(${x0+R*1.1},${y}) scale(${R/22})`},lg);el('circle',{r:15,fill:T[t].c},gi);el('path',{d:T[t].p,fill:'none',stroke:'#fff','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'},gi);const n=items().filter(x=>x.type===t).length;const tx=el('text',{x:x0+R*2.2,y:y+R*.3,'font-size':R*.75,fill:'#0B1B33'},lg);tx.textContent=T[t].n+' ('+n+')';});
   ucab.forEach((k,i)=>{const y=y0+R*2.2+(used.length+i)*lh;el('line',{x1:x0+R*.5,y1:y,x2:x0+R*1.8,y2:y,stroke:CABLES[k],'stroke-width':R*.25,'stroke-dasharray':k==='Quang'?(R*.5)+' '+(R*.3):'none'},lg);const tx=el('text',{x:x0+R*2.2,y:y+R*.3,'font-size':R*.75,fill:'#0B1B33'},lg);tx.textContent=k;});}
- const tb=el('g',{'pointer-events':'none'}),bw=R*16,bh=R*3.4,bx=f.w-bw-R*.6,by=f.h-bh-R*.6;
+ const tb=el('g',{'pointer-events':'none'}),bw=R*10.5,bh=R*4.4,bx=f.w+R*.8,by=f.h-bh;
  el('rect',{x:bx,y:by,width:bw,height:bh,fill:'#fff','fill-opacity':.95,stroke:'#0B1B33','stroke-width':R*.06},tb);
- [[P.name||'CÔNG TRÌNH',R*.85,800],[f.name+(f.mpp?' · 1 m ≈ '+Math.round(1/f.mpp)+' px':' · chưa đặt tỉ lệ'),R*.7,500],['ITECHCT · 0939 78 78 70 · '+new Date().toLocaleDateString('vi-VN'),R*.65,500]].forEach((r,i)=>{const t=el('text',{x:bx+R*.6,y:by+R*1.05+i*R*.95,'font-size':r[1],'font-weight':r[2],fill:'#0B1B33'},tb);t.textContent=r[0];});
+ [[(P.name||'CÔNG TRÌNH').slice(0,26),R*.8,800],[f.name,R*.7,600],[f.mpp?'Tỉ lệ: 1 m ≈ '+Math.round(1/f.mpp)+' px':'Chưa đặt tỉ lệ',R*.62,500],['ITECHCT · 0939 78 78 70',R*.62,500],['Ngày '+new Date().toLocaleDateString('vi-VN'),R*.62,500]].forEach((r,i)=>{const t=el('text',{x:bx+R*.5,y:by+R*1+i*R*.8,'font-size':r[1],'font-weight':r[2],fill:'#0B1B33'},tb);t.textContent=r[0];});
  side();}
 /* ===== Phóng to / kéo ===== */
 let vb={x:0,y:0,w:1,h:1};const setVB=()=>cv.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-function fit(){const r=cv.getBoundingClientRect(),f=F(),s=Math.max(f.w/r.width,f.h/r.height)*1.04;vb={w:r.width*s,h:r.height*s,x:(f.w-r.width*s)/2,y:(f.h-r.height*s)/2};setVB();}
+function fit(){const r=cv.getBoundingClientRect(),f=F(),W=f.w+Math.max(f.w,f.h)/70*11.6,s=Math.max(W/r.width,f.h/r.height)*1.04;vb={w:r.width*s,h:r.height*s,x:(W-r.width*s)/2,y:(f.h-r.height*s)/2};setVB();}
 function zoom(k,cx,cy){const r=cv.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;const px=vb.x+cx/r.width*vb.w,py=vb.y+cy/r.height*vb.h;vb.w/=k;vb.h/=k;vb.x=px-cx/r.width*vb.w;vb.y=py-cy/r.height*vb.h;setVB();}
 function pt(e){const r=cv.getBoundingClientRect();return [vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h];}
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top);},{passive:false});
