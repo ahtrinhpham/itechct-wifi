@@ -89,9 +89,11 @@ const T={
  panel:{n:'Tủ điện',c:'#991b1b',p:'M-8 -10h16v20h-16zM1 -6l-4 6h5l-4 6',pre:'Tủ điện'},
  breaker:{n:'CB / Aptomat',c:'#7f1d1d',p:'M-6 -9h12v18h-12zM-2 -4h4v8h-4z',pre:'CB'},
  light:{n:'Đèn',c:'#ca8a04',p:'M-6 -2a6 6 0 1 1 12 0c0 3 -3 4 -3 7h-6c0 -3 -3 -4 -3 -7M-3 8h6',pre:'Đèn'},
+ timeclock:{n:'Máy chấm công',c:'#0f766e',p:'M-8 -10h16v20h-16zM-4 -6h8v6h-8zM0 4a2 2 0 1 0 0.1 0',pre:'Chấm công'},
+ camptz:{n:'Camera PTZ',c:'#e0352b',p:'M-9 -9h18v4h-18zM0 3a6 6 0 1 0 0.1 0M0 3a2 2 0 1 0 0.1 0',pre:'PTZ'},
  kiosk:{n:'Màn hình check-in',c:'#0e7490',p:'M-7 -10h14v14h-14zM-2 4h4v6h-4zM-6 10h12',pre:'Check-in'}
 };
-const GROUPS=[['MẠNG',['isp','router','switch','ap','rack','odf','conv','inj','outlet']],['CAMERA & AN NINH',['cam','nvr','box','access','sensor','smoke']],['VĂN PHÒNG',['pc','laptop','printer','tv','projector','phone','speaker','kiosk']],['ĐIỆN',['ups','panel','breaker','socket','light']]];
+const GROUPS=[['MẠNG',['isp','router','switch','ap','rack','odf','conv','inj','outlet']],['CAMERA & AN NINH',['cam','camptz','nvr','box','timeclock','access','sensor','smoke']],['VĂN PHÒNG',['pc','laptop','printer','tv','projector','phone','speaker','kiosk']],['ĐIỆN',['ups','panel','breaker','socket','light']]];
 const CABLES={'Cat6':'#2E7BFF','Cat6A':'#1d4ed8','Cat6 ngoài trời':'#1e40af','Cat5e':'#64748b','Cat5e ngoài trời':'#475569','Quang SM 2FO':'#f08c00','Quang SM 4FO':'#ea7a00','Quang SM 8FO':'#d96c00','Quang SM 12FO':'#c25e00','Quang MM OM3':'#0d9488','Quang FTTH drop 1FO':'#f59e0b','Dây nhảy mạng (patch cord)':'#22c55e','Dây nhảy quang':'#facc15','DAC / AOC 10G':'#a855f7','Dây điện CVV 2×1.5':'#ef4444','Dây điện CVV 2×2.5':'#dc2626','Dây điện CVV 3×2.5':'#b91c1c','Dây điện CVV 2×4.0':'#991b1b','Dây nguồn DC (camera)':'#f43f5e','Loa / tín hiệu':'#9333ea','Cáp đồng trục':'#0f172a','Cáp báo cháy':'#be123c'};
 const isPWR=t=>/điện|nguồn/i.test(t);
 const isFO=t=>/^Quang|nhảy quang/.test(t);
@@ -266,7 +268,7 @@ function bom(){const dev={};P.items.forEach(i=>{const k=T[i.type].n+(i.model?' �
  A('Dây nhảy quang SC/LC',fo.length*2,'sợi');
  A('Hộp ODF',Math.max(0,fo.length?fo.length*2-cnt('odf'):0),'cái','bổ sung nếu chưa vẽ');
  A('Converter quang / module SFP',fo.length*2,'cái','nếu thiết bị không có cổng SFP');
- A('Chân đế / giá treo camera',cnt('cam'),'cái');
+ A('Chân đế / giá treo camera',cnt('cam')+cnt('camptz'),'cái');
  A('Hộp kỹ thuật camera (hộp nối dây)',Math.max(0,cnt('cam')-cnt('box')),'cái');
  A('Giá treo bộ phát wifi',cnt('ap'),'cái');
  A('Ổ cắm điện PDU cho tủ rack',racks,'cái');
@@ -314,7 +316,7 @@ function side(){const s=document.getElementById('side');let h='';
  document.getElementById('slack').onchange=e=>{P.slack=+e.target.value||0;save();draw();};
  document.getElementById('lastcab').onchange=e=>{lastCab=e.target.value;};}
 function autoConnect(){const sws=items().filter(x=>x.type==='switch');if(!sws.length)return alert('Tầng này chưa có switch.');
- const ends=['ap','cam','outlet','pc','printer','tv','nvr'];let n=0;
+ const ends=['ap','cam','camptz','outlet','pc','laptop','printer','tv','nvr','phone','timeclock','access','kiosk','projector'];let n=0;
  items().filter(x=>ends.includes(x.type)&&!P.cables.some(c=>c.a===x.id||c.b===x.id)).forEach(x=>{let best=null,bd=1e18;sws.forEach(w=>{const d=Math.abs(w.x-x.x)+Math.abs(w.y-x.y);if(d<bd){bd=d;best=w;}});
    P.cables.push({id:uid(),floor:F().id,a:best.id,b:x.id,pts:[[x.x,best.y]],type:x.type==='cam'&&/ngoài/i.test(x.note||'')?'Cat6 ngoài trời':lastCab,route:lastRoute});n++;});
  save();draw();hint(n?'Đã tự nối '+n+' thiết bị vào switch gần nhất (đi dây vuông góc). Kéo/sửa lại nếu cần.':'Mọi thiết bị đầu cuối đã có dây.');}
