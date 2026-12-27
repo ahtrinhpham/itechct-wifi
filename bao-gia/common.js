@@ -30,8 +30,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 
 function totals(q) {
   const sub = q.items.reduce((a, it) => a + (+it.sl || 0) * (+it.dg || 0), 0);
-  q.vat = 10; // VAT cố định 10%
-  const vat = Math.round(sub * 10 / 100);
+  const r = q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10); // 10% mặc định; 8% giảm thuế; 0 = không VAT
+  q.vat = r;
+  const vat = Math.round(sub * r / 100);
   return { sub, vat, total: sub + vat };
 }
 
@@ -126,8 +127,8 @@ function renderQuote(q, el) {
     <div class="pt"><div class="lbl">Gửi đến</div><b>${esc(kh.dv)}</b>${kh.dc ? `<span>${esc(kh.dc)}</span>` : ''}${kh.mst ? `<span>MST ${esc(kh.mst)}</span>` : ''}${kh.ten ? `<span>${esc(kh.ten)}${kh.sdt ? ' · ' + esc(kh.sdt) : ''}</span>` : ''}${kh.email ? `<span>${esc(kh.email)}</span>` : ''}</div>
   </section>
   <dl class="meta">
-    <div><dt>Ngày báo giá</dt><dd>${fdate(q.ngay)}</dd></div>
-    <div><dt>Hiệu lực đến</dt><dd>${fdate(q.hl)}</dd></div>
+    ${q.nodate ? '' : `<div><dt>Ngày báo giá</dt><dd>${fdate(q.ngay)}</dd></div>
+    <div><dt>Hiệu lực đến</dt><dd>${fdate(q.hl)}</dd></div>`}
     <div><dt>Người phụ trách</dt><dd>${esc(q.nv || CTY.dd)}</dd></div>
   </dl>
   <section class="evc">
@@ -142,7 +143,7 @@ function renderQuote(q, el) {
   <div class="ql">${cards}</div>`}
   <div class="tot">
     <div><span>${tg ? 'Giá trọn gói' : 'Cộng tiền dịch vụ'}</span><span>${vnd(t.sub)}</span></div>
-    <div><span>Thuế GTGT 10%</span><span>${vnd(t.vat)}</span></div>
+    ${+q.vat ? `<div><span>Thuế GTGT ${q.vat}%</span><span>${vnd(t.vat)}</span></div>` : `<div><span>Giá không bao gồm VAT (không xuất hóa đơn)</span><span>—</span></div>`}
     <div class="tt"><span>Tổng thanh toán</span><span>${vnd(t.total)}</span></div>
     <div class="chu">Bằng chữ: ${docSo(t.total)}.</div>
   </div>
@@ -150,9 +151,9 @@ function renderQuote(q, el) {
   ${bankBlock(q, t)}
   ${q.gc ? `<h3 class="sec">Ghi chú</h3><p class="note">${esc(q.gc)}</p>` : ''}
   <h3 class="sec">Quý khách xin lưu ý</h3>
-  <ul class="dk">${(ht ? LUU_Y_HT : LUU_Y).map(d => `<li>${d}</li>`).join('')}</ul>
+  <ul class="dk">${(ht ? LUU_Y_HT : LUU_Y).filter(d => +q.vat || !/hóa đơn VAT/.test(d)).map(d => `<li>${d}</li>`).join('')}</ul>
   <h3 class="sec">Điều khoản</h3>
-  <ol class="dk">${(ht ? DIEU_KHOAN_HT : DIEU_KHOAN).map(d => `<li>${d}</li>`).join('')}<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li></ol>
+  <ol class="dk">${(ht ? DIEU_KHOAN_HT : DIEU_KHOAN).map(d => +q.vat ? d : d.replace('Xuất hóa đơn GTGT (VAT) đầy đủ.', 'Giá chưa bao gồm thuế GTGT, không xuất hóa đơn (nếu cần hóa đơn VAT vui lòng báo để điều chỉnh báo giá).')).map(d => `<li>${d}</li>`).join('')}${q.nodate ? '<li>Báo giá có hiệu lực trong 30 ngày.</li>' : `<li>Báo giá có hiệu lực đến hết ngày ${fdate(q.hl)}.</li>`}</ol>
   <div class="sign"><div class="ct"><b>ĐẠI DIỆN ITECHCT</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div>
   <div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">(Ký xác nhận online bên dưới)</div></div></div>`;
   return t;

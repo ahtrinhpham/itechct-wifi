@@ -134,7 +134,7 @@ details summary{cursor:pointer}
       <div class="gc" style="font-weight:600">Thêm nhanh</div>
       <div class="presets" id="pre"></div>
       <div id="items"></div>
-      <input type="hidden" name="vat" value="10">
+      <div class="row2" style="margin-top:10px"><label>Thuế VAT<select name="vat"><option value="10">Có VAT 10%</option><option value="8">Có VAT 8% (giảm thuế)</option><option value="0">Không VAT – không xuất hóa đơn</option></select></label><label class="chk" style="align-self:end;margin-bottom:16px"><input type="checkbox" name="nodate"> Không ghi ngày báo giá / hiệu lực trên báo giá</label></div>
       <label style="margin-top:12px">Ghi chú thêm trên báo giá<textarea name="gc" rows="2"></textarea></label>
     </div>
     <div class="box">
@@ -147,7 +147,7 @@ details summary{cursor:pointer}
 
   <aside class="side">
     <div class="box tbox">
-      <div class="gc">Tổng thanh toán (gồm VAT 10%)</div>
+      <div class="gc">Tổng thanh toán</div>
       <div id="sum"></div>
       <button class="btn" type="submit" form="f" id="save">Tạo link</button>
       <div id="out" hidden style="margin-top:14px">
@@ -264,7 +264,7 @@ details summary{cursor:pointer}
   function read() {
     const v = n => f[n].value.trim();
     return {
-      so: v('so'), ngay: v('ngay'), hl: v('hl'), nv: v('nv'), vat: 10, gc: v('gc'), loai: f.loai.value, tg: f.tg.checked,
+      so: v('so'), ngay: v('ngay'), hl: v('hl'), nv: v('nv'), vat: +f.vat.value, nodate: f.nodate.checked, gc: v('gc'), loai: f.loai.value, tg: f.tg.checked,
       thang: [...mbox.children].map(d => ({ ten: d.querySelector('.ten').value.trim(), gc: d.querySelector('.gc').value.trim(), dg: +d.querySelector('.dg').value || 0 })).filter(x => x.ten),
       kh: { dv: v('kh_dv'), ten: v('kh_ten'), sdt: v('kh_sdt'), email: v('kh_email'), mst: v('kh_mst'), dc: v('kh_dc') },
       sk: { ten: v('sk_ten'), dd: v('sk_dd'), su: v('sk_su'), bg: v('sk_bg'), kt: v('sk_kt') },
@@ -291,9 +291,9 @@ details summary{cursor:pointer}
   let cur = null; // {id, key, ver} khi đang sửa báo giá đã gửi
   function calc() {
     const q = read(), t = totals(q);
-    document.getElementById('sum').innerHTML = '<div class="big">' + vnd(t.total) + '</div><div class="sm2"><span>Cộng dịch vụ</span><span>' + vnd(t.sub) + '</span></div><div class="sm2"><span>Thuế GTGT 10%</span><span>' + vnd(t.vat) + '</span></div><div class="sm2"><span>Đặt cọc 50%</span><b style="color:var(--ink)">' + vnd(Math.round(t.total / 2)) + '</b></div>';
+    document.getElementById('sum').innerHTML = '<div class="big">' + vnd(t.total) + '</div><div class="sm2"><span>Cộng dịch vụ</span><span>' + vnd(t.sub) + '</span></div><div class="sm2"><span>' + (q.vat ? 'Thuế GTGT ' + q.vat + '%' : 'Không VAT') + '</span><span>' + vnd(t.vat) + '</span></div><div class="sm2"><span>Đặt cọc 50%</span><b style="color:var(--ink)">' + vnd(Math.round(t.total / 2)) + '</b></div>';
     const mt = (q.thang || []).reduce((a, x) => a + (+x.dg || 0), 0); if (mt) document.getElementById('sum').innerHTML += '<div class="sm2"><span>Dịch vụ tháng (tuỳ chọn)</span><b style="color:var(--ok)">' + vnd(mt) + '/tháng</b></div>';
-    document.getElementById('msum').innerHTML = vnd(t.total) + '<small>' + q.items.length + ' hạng mục · gồm VAT 10%</small>';
+    document.getElementById('msum').innerHTML = vnd(t.total) + '<small>' + q.items.length + ' hạng mục · ' + (q.vat ? 'gồm VAT ' + q.vat + '%' : 'không VAT') + '</small>';
     [...box.children].forEach(d => { d.querySelector('.lt').textContent = vnd((+d.querySelector('.sl').value || 0) * (+d.querySelector('.dg').value || 0)); });
     try { localStorage.setItem('bg-draft', JSON.stringify({ q, cur })); } catch(e) {}
   }
@@ -323,7 +323,7 @@ details summary{cursor:pointer}
     (q.items || []).forEach(it => { if (it.ten) it.ten = it.ten.replace('(40 người/bộ)', '(30 người/bộ)'); });
     const set = (n, v) => { if (f[n] && v != null) f[n].value = v; };
     f.reset();
-    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('nv', q.nv); set('gc', q.gc);
+    set('so', q.so); set('ngay', q.ngay); set('hl', q.hl); set('nv', q.nv); set('gc', q.gc); f.vat.value = String(q.vat === 0 || q.vat === '0' ? 0 : (+q.vat || 10)); f.nodate.checked = !!q.nodate;
     for (const k in (q.kh||{})) set('kh_' + k, q.kh[k]);
     for (const k in (q.sk||{})) set('sk_' + k, q.sk[k]);
     f.loai.value = q.loai === 'ht' ? 'ht' : 'sk'; f.tg.checked = !!q.tg; mode();
