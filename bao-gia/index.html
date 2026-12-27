@@ -79,7 +79,7 @@ async function buildPdf() {
   const W = 760, host = document.createElement('div');
   host.style.cssText = 'position:absolute;left:-10000px;top:0;width:' + W + 'px;background:#fff';
   const clone = document.getElementById('q').cloneNode(true);
-  clone.removeAttribute('id'); clone.classList.add('pdfmode'); clone.style.width = W + 'px';
+  clone.removeAttribute('id'); clone.classList.add('pdfmode'); clone.style.width = W + 'px'; clone.querySelectorAll('.vn').forEach(d => { d.style.zoom = ''; d.style.width = ''; });
   host.appendChild(clone); document.body.appendChild(host);
   await Promise.all([...clone.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   const scale = 2;
@@ -120,7 +120,18 @@ async function downloadPdf(btn) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Đang tạo PDF...';
   const qid = new URLSearchParams(location.search).get('id');
   const mobile = /Android|iPhone|iPad|iPod|Zalo|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
-  if (qid && mobile) { location.href = '/bao-gia/pdf?id=' + encodeURIComponent(qid) + '&dl=1'; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); return; }
+  if (qid && mobile) {
+    try {
+      const pdf = await buildPdf(), blob = pdf.output('blob'), fname = 'Bao-gia-' + String((window.__Q || {}).so || qid).replace(/[^\w-]/g, '') + '.pdf';
+      const inApp = /Zalo|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
+      if (!inApp && navigator.canShare) { const file = new File([blob], fname, { type: 'application/pdf' }); if (navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: fname }); btn.disabled = false; btn.textContent = old; return; } catch (e) { if (e && e.name === 'AbortError') { btn.disabled = false; btn.textContent = old; return; } } } }
+      btn.textContent = 'Đang chuẩn bị link tải...';
+      const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+      const j = await (await fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams({ action: 'qpdfup', id: qid, b64 }) })).json();
+      if (j && j.ok && j.url) { location.href = j.url; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); return; }
+      throw new Error((j && j.err) || 'upload');
+    } catch (e) { console.error(e); location.href = '/bao-gia/pdf?id=' + encodeURIComponent(qid) + '&dl=1'; setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 4000); return; }
+  }
   try {
     const pdf = await buildPdf();
     const name = (document.title.replace(/ – ITECHCT$/, '').trim() || 'Bao gia') + '.pdf';
