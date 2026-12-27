@@ -10,6 +10,8 @@
 <style>
 :root{--ink:#0B1B33;--bl:#2E7BFF;--mu:#5E6E86;--ln:#E2E9F3;--bg:#EEF3FA}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;font:14px/1.45 Inter,Roboto,'Segoe UI',Arial,sans-serif;color:#1E2D44;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+header .pjb{font-size:12px;background:rgba(255,255,255,.1);padding:4px 8px;border-radius:6px;white-space:nowrap}
+body.view .pal,body.view .edonly,body.view #lyr,body.view .side .noprint,body.view .edbtn{display:none!important}
 header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
 header img{height:26px;background:#fff;border-radius:5px;padding:2px 5px}
 header input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:6px;padding:6px 8px;font:inherit;width:240px}
@@ -51,9 +53,10 @@ table.bom{width:100%;border-collapse:collapse;font-size:13px}table.bom td,table.
 </head>
 <body>
 <header>
-  <img src="/img/logo-itechct.png" alt="ITECHCT"><input id="pname" placeholder="Tên công trình">
+  <img src="/img/logo-itechct.png" alt="ITECHCT"><input id="pname" placeholder="Tên công trình"><span id="pjb" class="pjb edbtn"></span>
+  <span class="edonly"><button class="b" onclick="location.href='/ve-so-do/du-an/'" title="Danh sách dự án / khách hàng">📁 Dự án</button><button class="b p" id="btn-cloud" onclick="pjSave()" title="Ctrl+S · Ctrl+Shift+S để lưu kèm ghi chú">☁ Lưu online</button><button class="b" onclick="shareLink()">🔗 Link khách</button><button class="b" onclick="metaModal(!PJ)">ℹ Thông tin</button><button class="b" onclick="histModal()">🕘 Lịch sử</button></span><button class="b" onclick="docModal()">📄 Hồ sơ</button>
   <span class="sp"></span>
-  <button class="b" onclick="undo()" title="Ctrl+Z">↶</button><button class="b" onclick="redo()" title="Ctrl+Y">↷</button><button class="b" onclick="newProj()">Mới</button><button class="b" onclick="openFile()">Mở file</button><button class="b" onclick="saveFile()">Lưu file</button>
+  <span class="edbtn"><button class="b" onclick="undo()" title="Ctrl+Z">↶</button><button class="b" onclick="redo()" title="Ctrl+Y">↷</button><button class="b" onclick="newProj()">Mới</button><button class="b" onclick="openFile()">Mở file</button><button class="b" onclick="saveFile()">Lưu file</button></span>
   <button class="b" onclick="copyBOM()">Copy khối lượng</button><button class="b p" onclick="window.print()">In / PDF</button>
   <button class="b" id="btn-side" onclick="document.querySelector('.side').classList.toggle('on')" style="display:none">☰</button>
 </header>
@@ -136,7 +139,7 @@ const ROUTES=['Trên trần (không ống)','Nẹp nhựa','Ống ruột gà','�
 const COPPER=['Cat6','Cat6A','Cat6 ngoài trời','Cat5e','Cat5e ngoài trời'];
 /* ===== Trạng thái ===== */
 const KEY='itc-ve-so-do';
-let P=load()||blank();if(!P.shapes)P.shapes=[];let MS=new Set(),boxSel=null;
+let P=(!window.VIEW_MODE&&load())||blank();if(!P.shapes)P.shapes=[];let MS=new Set(),boxSel=null;
 let mode='select',sel=null,cabDraft=null,scaleDraft=null,dragging=null,shDraft=null;
 function blank(){return{name:'',floors:[{id:uid(),name:'Tầng 1',img:null,w:1600,h:1000,mpp:0}],items:[],cables:[],shapes:[],cur:0,slack:3};}
 function uid(){return Math.random().toString(36).slice(2,9);}
@@ -146,7 +149,7 @@ function pushHist(){const cur=JSON.stringify(P);if(lastSnap&&lastSnap!==cur){HIS
 function undo(){if(!HIST.length)return hint('Không còn bước để hoàn tác.');REDO.push(JSON.stringify(P));P=JSON.parse(HIST.pop());if(!P.shapes)P.shapes=[];lastSnap=JSON.stringify(P);sel=null;persist();refresh();}
 function redo(){if(!REDO.length)return;HIST.push(JSON.stringify(P));P=JSON.parse(REDO.pop());lastSnap=JSON.stringify(P);sel=null;persist();refresh();}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
-let saveT;function save(){pushHist();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){hint('⚠ Bộ nhớ trình duyệt đầy – bấm "Lưu file" để giữ bản vẽ.');}},300);}
+let saveT;function save(){if(window.VIEW_MODE)return;try{markDirty();}catch(e){}pushHist();clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(typeof PJ!=='undefined'&&PJ?KEY+'-'+PJ.id:KEY,JSON.stringify(P));}catch(e){hint('⚠ Bộ nhớ trình duyệt đầy – bấm "Lưu file" để giữ bản vẽ.');}},300);}
 const F=()=>P.floors[P.cur];
 /* ===== Bảng công cụ ===== */
 const pal=document.getElementById('pal');
@@ -172,7 +175,7 @@ pal.onclick=e=>{const b=e.target.closest('button');if(!b)return;setMode(b.datase
 function setMode(m){if(shDraft)finishShape();mode=m;cabDraft=null;scaleDraft=null;shDraft=null;pal.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  hint(m==='select'?'Bấm chọn để sửa · kéo để di chuyển · Delete xóa · Ctrl+D nhân bản · Ctrl+Z hoàn tác · phím tắt: W wifi, M camera, X switch, R tủ rack, O ổ mạng, C kéo dây, S tỉ lệ':m==='cable'?'Bấm thiết bị đầu → (bấm thêm điểm gấp nếu cần) → bấm thiết bị cuối. Esc để hủy.':m==='scale'?'Bấm 2 điểm của một đoạn đã biết chiều dài thật (vd. bức tường), rồi nhập số mét.':m==='wall'?'Bấm từng góc tường (tự vuông góc, giữ Shift để vẽ xiên). Enter hoặc chuột phải để kết thúc.':m==='tray'?'Bấm từng điểm tuyến máng cáp. Enter hoặc chuột phải để kết thúc – số mét tự cộng vào khối lượng.':m==='zone'?'Bấm 2 góc đối diện để tạo khu vực (kho, xưởng, văn phòng, hành lang, lối đi, mái che…).':m==='door'?'Bấm vào vị trí cửa. Chọn cửa rồi bấm "Xoay" để đổi hướng.':m==='text'?'Bấm vào chỗ cần ghi chú chữ.':m==='col'?'Bấm để đặt cột (0,4×0,4 m). Bấm liên tục để đặt nhiều cột.':['rdoor','win','dim','arrow'].includes(m)?'Bấm điểm đầu rồi điểm cuối.':['stair','shelf'].includes(m)?'Bấm 2 góc đối diện.':'Bấm lên mặt bằng để đặt '+T[m.split(':')[1]].n+' (bấm nhiều lần để đặt liên tục). Esc để thôi.');draw();}
 /* ===== Tầng ===== */
-function floorsUI(){document.getElementById('floors').innerHTML=P.floors.map((f,i)=>`<button class="${i===P.cur?'on':''}" data-i="${i}">${esc(f.name)}</button>`).join('')+
+function floorsUI(){if(VIEW){document.getElementById('floors').innerHTML=P.floors.map((f,i)=>`<button class="${i===P.cur?'on':''}" data-i="${i}">${esc(f.name)}</button>`).join('')+'<button class="b" data-a="logi">🧭 Sơ đồ nguyên lý</button><button class="b" data-a="iplist">🏷 Danh sách thiết bị</button><button class="b" onclick="docModal()">📄 Khảo sát & phương án</button><button class="b" onclick="printDossier()">🖨 In hồ sơ PDF</button>';return;}document.getElementById('floors').innerHTML=P.floors.map((f,i)=>`<button class="${i===P.cur?'on':''}" data-i="${i}">${esc(f.name)}</button>`).join('')+
  `<button class="b" data-a="add">+ Tầng</button><button class="b" data-a="img">📷 File mặt bằng</button><button class="b" data-a="blank">📐 Mặt bằng trống</button><button class="b" data-a="decl" style="background:#16a34a;color:#fff">📋 Khai báo nhanh</button><button class="b" data-a="autolay" style="background:#0B1B33;color:#fff">🏗 Layout tự động</button><button class="b" data-a="sugg" style="background:#2E7BFF;color:#fff">✨ Gợi ý sơ đồ mạng</button><button class="b" data-a="logi">🧭 Sơ đồ nguyên lý</button><button class="b" data-a="iplist">🏷 Danh sách IP & nhãn</button><label class="b" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="ship" ${P.showIP!==false?"checked":""}> Hiện IP</label><button class="b" data-a="rot">⟳ Xoay</button><label class="b" style="display:flex;align-items:center;gap:6px">Mờ nền<input id="op" type="range" min="15" max="100" value="${Math.round((F().op??.9)*100)}" style="width:80px"></label><button class="b" data-a="ren">Đổi tên</button><button class="b" data-a="del">Xóa tầng</button>`;}
 document.getElementById('floors').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.i!=null){P.cur=+b.dataset.i;sel=null;refresh();fit();return;}
@@ -264,7 +267,7 @@ function zoom(k,cx,cy){const r=cv.getBoundingClientRect();cx=cx??r.width/2;cy=cy
 function pt(e){const r=cv.getBoundingClientRect();return [vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h];}
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top);},{passive:false});
 let pan=null,moved=false;
-cv.addEventListener('pointerdown',e=>{moved=false;const g=e.target.closest('.dev');const p=pt(e);
+cv.addEventListener('pointerdown',e=>{moved=false;if(VIEW){pan={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};cv.setPointerCapture(e.pointerId);return;}const g=e.target.closest('.dev');const p=pt(e);
  const hd=e.target.closest('.hdl');if(hd&&mode==='select'){const o=hd.dataset.hk==='s'?P.shapes.find(x=>x.id===sel.id):P.cables.find(x=>x.id===sel.id);if(o){dragging={hd:o,hi:+hd.dataset.h,hk:hd.dataset.hk};cv.setPointerCapture(e.pointerId);return;}}
  const key=g?'i:'+g.dataset.i:(e.target.closest('[data-s]')?'s:'+e.target.closest('[data-s]').dataset.s:null);
  if(mode==='select'&&key&&MS.size>1&&MS.has(key)&&!e.shiftKey){const orig={};MS.forEach(k=>{const [t,id]=k.split(':');if(t==='i'){const it=byId(id);if(it)orig[k]=[it.x,it.y];}else{const o=P.shapes.find(x=>x.id===id);if(o)orig[k]=JSON.parse(JSON.stringify(o.pts));}});dragging={multi:true,p0:p,orig};cv.setPointerCapture(e.pointerId);return;}
@@ -289,7 +292,7 @@ function endDrag(){const d=dragging;dragging=null;pan=null;boxSel=null;if(d&&mov
 cv.addEventListener('lostpointercapture',()=>{if(dragging||boxSel){if(dragging&&dragging.it&&moved)dropLink(dragging.it);endDrag();}});
 addEventListener('blur',()=>{if(dragging||boxSel||pan)endDrag();});
 function snap(p,d){const last=d.pts.length?d.pts[d.pts.length-1]:[byId(d.a).x,byId(d.a).y];if(Math.abs(p[0]-last[0])<Math.abs(p[1]-last[1]))return [last[0],p[1]];return [p[0],last[1]];}
-function click(e,tg){const T0=(tg&&tg.isConnected!==false?tg:null)||e.target,p=pt(e),g=T0.closest('.dev'),c=T0.closest('.cab');
+function click(e,tg){if(VIEW)return;const T0=(tg&&tg.isConnected!==false?tg:null)||e.target,p=pt(e),g=T0.closest('.dev'),c=T0.closest('.cab');
  if(['wall','tray'].includes(mode)){const q=(shDraft&&shDraft.pts.length&&!e.shiftKey)?orth(p,shDraft.pts[shDraft.pts.length-1]):p;if(!shDraft)shDraft={kind:mode,pts:[]};shDraft.pts.push(q.map(Math.round));draw();return;}
  if(mode==='zone'){if(!shDraft){shDraft={kind:'zone',pts:[p.map(Math.round)]};}else{const a=shDraft.pts[0];shDraft=null;if(Math.abs(a[0]-p[0])<5||Math.abs(a[1]-p[1])<5)return;const lb=prompt('Tên khu vực (Kho, Xưởng, Văn phòng, Hành lang, Lối đi, Mái che, Phòng họp…):','Kho');const z={id:uid(),floor:F().id,kind:'zone',pts:[a,p.map(Math.round)],label:lb||'Khu vực'};P.shapes.push(z);sel={k:'s',id:z.id};save();}draw();return;}
  if(['rdoor','win','dim','arrow','stair','shelf'].includes(mode)){if(!shDraft){shDraft={kind:mode,pts:[p.map(Math.round)]};}else{const a=shDraft.pts[0];let b=p.map(Math.round);if(['rdoor','win'].includes(mode)&&!e.shiftKey)b=orth(b,a);shDraft=null;if(Math.hypot(a[0]-b[0],a[1]-b[1])<5)return draw();const o={id:uid(),floor:F().id,kind:mode,pts:[a,b]};if(mode==='arrow'){const t=prompt('Ghi chú cho mũi tên (để trống nếu không):','');o.label=t||'';}P.shapes.push(o);sel={k:'s',id:o.id};save();}draw();return;}
@@ -306,7 +309,7 @@ function click(e,tg){const T0=(tg&&tg.isConnected!==false?tg:null)||e.target,p=p
  draw();}
 function orth(p,l){return Math.abs(p[0]-l[0])>Math.abs(p[1]-l[1])?[p[0],l[1]]:[l[0],p[1]];}
 function finishShape(){const d=shDraft;shDraft=null;if(d&&d.kind!=='zone'&&d.pts.length>=2){P.shapes.push({id:uid(),floor:F().id,kind:d.kind,pts:d.pts});save();}draw();}
-cv.addEventListener('contextmenu',e=>{e.preventDefault();if(shDraft){finishShape();return;}if(cabDraft){cabDraft=null;draw();return;}const g=e.target.closest('.dev'),c=e.target.closest('.cab'),sh=e.target.closest('[data-s]');const kk=g?'i:'+g.dataset.i:sh?'s:'+sh.dataset.s:null;if(MS.size>1&&kk&&MS.has(kk)){qtb(e.clientX,e.clientY);return;}MS.clear();if(g)sel={k:'i',id:g.dataset.i};else if(c)sel={k:'c',id:c.dataset.c};else if(sh)sel={k:'s',id:sh.dataset.s};draw();if(sel)qtb(e.clientX,e.clientY);});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(VIEW)return;if(shDraft){finishShape();return;}if(cabDraft){cabDraft=null;draw();return;}const g=e.target.closest('.dev'),c=e.target.closest('.cab'),sh=e.target.closest('[data-s]');const kk=g?'i:'+g.dataset.i:sh?'s:'+sh.dataset.s:null;if(MS.size>1&&kk&&MS.has(kk)){qtb(e.clientX,e.clientY);return;}MS.clear();if(g)sel={k:'i',id:g.dataset.i};else if(c)sel={k:'c',id:c.dataset.c};else if(sh)sel={k:'s',id:sh.dataset.s};draw();if(sel)qtb(e.clientX,e.clientY);});
 function qtb(cx,cy){let m=document.getElementById('qtb');if(!m){m=document.createElement('div');m.id='qtb';document.body.appendChild(m);}
  if(MS.size>1){m.innerHTML='<button data-q="grp">▣ Nhóm lại <small>Ctrl+G</small></button><button data-q="ugrp">▢ Bỏ nhóm <small>Ctrl+Shift+G</small></button><button data-q="dup">⧉ Nhân bản cả nhóm <small>Ctrl+D</small></button><button data-q="alh">⇹ Căn thẳng hàng ngang</button><button data-q="alv">⇳ Căn thẳng hàng dọc</button><button data-q="dsh">↔ Chia đều ngang</button><button data-q="del" style="color:#dc2626">🗑 Xóa '+MS.size+' đối tượng</button>';
   m.style.cssText=`position:fixed;left:${Math.min(cx,innerWidth-240)}px;top:${Math.min(cy,innerHeight-300)}px;z-index:50;background:#fff;border:1px solid #dbe3ee;border-radius:10px;box-shadow:0 10px 30px rgba(11,27,51,.18);padding:5px;display:flex;flex-direction:column;min-width:220px`;
@@ -320,7 +323,7 @@ function qtb(cx,cy){let m=document.getElementById('qtb');if(!m){m=document.creat
   if(q==='edit'){document.querySelector('.side').classList.add('on');setTimeout(()=>{const i=document.querySelector('#side input,#side select');if(i){i.focus();i.select&&i.select();}},50);}};}
 addEventListener('pointerdown',e=>{const m=document.getElementById('qtb');if(m&&!m.contains(e.target))m.remove();},true);
 let lastCab='Cat6',lastRoute='Trên trần (không ống)';
-addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;
+addEventListener('keydown',e=>{if(VIEW)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.shiftKey?saveNote():pjSave();return;}if(e.target.matches('input,textarea,select'))return;
  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
  if(mod&&k==='z'&&!e.shiftKey){e.preventDefault();undo();return;}
  if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();return;}
@@ -369,7 +372,7 @@ function bom(){const dev={};P.items.forEach(i=>{const k=T[i.type].n+(i.model?' �
  A('Máng cáp (theo bản vẽ)',Math.ceil(trayM),'m');A('Ty treo / giá đỡ máng cáp (~1,5 m/cái)',Math.ceil(trayM/1.5),'cái');A('Co, tê, nối máng',Math.ceil(trayM/10),'bộ');
  Object.entries(route).forEach(([r,m])=>A(r==='Ngoài trời (ống HDPE)'?'Ống HDPE luồn cáp ngoài trời':r==='Âm tường'?'Ống luồn âm tường (ruột gà)':r,Math.ceil(m),'m'));
  return{dev,cab,noScale,acc};}
-function side(){const s=document.getElementById('side');let h='';
+function side(){const s=document.getElementById('side');let h=VIEW&&PJ?`<div style="background:#eef4ff;border:1px solid #c7dafe;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px"><b>${esc(PJ.meta.ten||P.name||'')}</b><br>${esc(PJ.meta.cty||'')}${PJ.meta.dc?'<br>'+esc(PJ.meta.dc):''}<br><span class="muted">Mã ${esc(PJ.meta.ma||'')} · phiên bản ${PJ.meta.ver||''} · trạng thái: ${esc(PJ.meta.st||'')}</span><br><span class="muted">Đơn vị thiết kế: ITECHCT · 0939 78 78 70</span></div>`:'';
  if(sel&&sel.k==='i'){const it=byId(sel.id);if(it){const ls=P.cables.filter(c=>c.a===it.id||c.b===it.id);
   h+=`<h3>${T[it.type].n}</h3><label>Tên<input data-f="name" value="${esc(it.name)}"></label><label>Hãng / model<input data-f="model" list="ml" value="${esc(it.model)}" placeholder="Chọn hoặc gõ model"></label><datalist id="ml">${(MODELS[it.type]||[]).map(m=>`<option value="${esc(m)}">`).join('')}</datalist><label>IP<input data-f="ip" value="${esc(it.ip)}"></label><label>Ghi chú / vị trí<textarea data-f="note" rows="2">${esc(it.note)}</textarea></label><label>Màu ký hiệu <input type="color" id="icol" value="${it.color||T[it.type].c}" style="width:60px;height:30px;padding:2px;vertical-align:middle"> <button class="b" type="button" onclick="byId(sel.id).color='';save();draw()">Mặc định</button></label>
   <div class="noprint" style="display:flex;gap:6px;margin:8px 0"><button class="b" onclick="applyModel()">Áp model cho cùng loại</button><button class="b" onclick="dupSel()">Nhân bản</button><button class="b" onclick="delSel()">Xóa</button></div>
@@ -445,7 +448,7 @@ function suggestNet(){const f=F(),its=items(),R=Math.max(f.w,f.h)/70;
  spread(false);hint('✨ Sơ đồ chuẩn: Internet → Router/Firewall → '+(sws.length>1?'Switch core → ':'')+sws.length+' switch PoE → thiết bị · VLAN 10 văn phòng, 20 khách, 30 camera, 40 thoại, 50 an ninh, 99 quản trị. Xem "🧭 Sơ đồ nguyên lý".');}
 
 /* ===== Sơ đồ nguyên lý ===== */
-function showLogical(){const f=F(),its=items();if(!its.length)return alert('Chưa có thiết bị.');
+function logicalSVG(){const f=F(),its=items();if(!its.length)return {out:'<p>Chưa có thiết bị.</p>',W:0,H:0};
  const adj={};its.forEach(x=>adj[x.id]=[]);P.cables.filter(c=>c.floor===f.id).forEach(c=>{if(adj[c.a]&&adj[c.b]){adj[c.a].push(c.b);adj[c.b].push(c.a);}});
  const rank=t=>({isp:0,odf:1,router:2,switch:3}[t]??5);
  const root=its.find(x=>x.type==='isp')||its.find(x=>x.type==='router')||its.find(x=>x.type==='switch');
@@ -470,6 +473,8 @@ function showLogical(){const f=F(),its=items();if(!its.length)return alert('Chư
  maxY+=60;if(orphan.length){svg.push(`<text x="20" y="${maxY+10}" font-size="11.5" fill="#dc2626" font-weight="700">⚠ Chưa nối vào mạng: ${esc(orphan.map(x=>x.name).join(', ').slice(0,170))}</text>`);maxY+=24;}
  svg.push(`<text x="${W-20}" y="${maxY+14}" text-anchor="end" font-size="10.5" fill="#64748b">${esc(P.name||'Công trình')} · ${esc(f.name)} · Thiết kế: ITECHCT · Zalo 0363 754 095</text>`);
  const H=maxY+30,out=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="background:#fff;border-radius:10px;font-family:Segoe UI,Roboto,Arial,sans-serif"><text x="20" y="26" font-size="16" font-weight="800" fill="#0B1B33">SƠ ĐỒ NGUYÊN LÝ MẠNG${P.name?' – '+esc(P.name.toUpperCase()):''}</text>${svg.join('')}</svg>`;
+ return {out,W,H};}
+function showLogical(){if(!items().length)return alert('Chưa có thiết bị.');const {out,W,H}=logicalSVG();
  modal('🧭 Sơ đồ nguyên lý (tự sinh từ bản vẽ)',out,[
   ['Tải ảnh PNG',()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>dl(fname()+'-nguyen-ly.png',b,'image/png'));};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(out.replace('width="100%"',`width="${W}" height="${H}"`));}],
   ['Tải SVG',()=>dl(fname()+'-nguyen-ly.svg',out,'image/svg+xml')],
@@ -511,7 +516,7 @@ function ipList(){const all=P.items.filter(x=>x.type!=='rack'||true).sort((a,b)=
   ['Copy (dán Excel)',()=>{const t=['STT\tTên\tLoại\tModel\tIP\tVLAN\tKhu vực\tTầng\tNối tới',...all.map((x,i)=>[i+1,x.name,T[x.type].n,x.model,x.ip,vlanOf(x),zoneOf(x),fl(x.floor),upl(x)].join('\t'))].join('\n');navigator.clipboard.writeText(t).then(()=>hint('Đã copy danh sách IP.'));}],
   ['Tải CSV',()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';dl(fname()+'-danh-sach-ip.csv','\ufeff'+['STT,Tên,Loại,Model,IP,VLAN,Khu vực,Tầng,Nối tới',...all.map((x,i)=>[i+1,x.name,T[x.type].n,x.model,x.ip,vlanOf(x),zoneOf(x),fl(x.floor),upl(x)].map(q).join(','))].join('\n'),'text/csv');}],
   ['In',mprint,1]]);
- function bind(m){m.querySelectorAll('#ipv input').forEach(i=>i.oninput=()=>{const it=byId(i.closest('tr').dataset.id);it[i.dataset.k]=i.value;save();draw();});}bind(m);}
+ function bind(m){if(VIEW){m.querySelectorAll('#ipv input').forEach(i=>i.readOnly=true);return;}m.querySelectorAll('#ipv input').forEach(i=>i.oninput=()=>{const it=byId(i.closest('tr').dataset.id);it[i.dataset.k]=i.value;save();draw();});}bind(m);}
 
 /* ===== Layout mặt bằng tự động ===== */
 function autoLayout(){const f=F();
@@ -564,6 +569,67 @@ function spread(msg){const f=F(),R=Math.max(f.w,f.h)/70,dmin=R*3.3,its=items();l
   its.forEach(x=>{x.x=Math.round(Math.max(R,Math.min(f.w-R,x.x)));x.y=Math.round(Math.max(R,Math.min(f.h-R*2.5,x.y)));});if(!any)break;moved++;}
  P.cables.filter(c=>c.floor===f.id&&(c.pts||[]).length===1).forEach(c=>{const a=byId(c.a),b=byId(c.b);if(a&&b)c.pts=[[b.x,a.y]];});
  save();draw();if(msg)hint(moved?'↔ Đã giãn cách các thiết bị bị chồng.':'Không có thiết bị nào bị chồng.');}
+/* ===== HỒ SƠ DỰ ÁN ONLINE ===== */
+const VIEW=!!window.VIEW_MODE,API='/ve-so-do/api',GAS='https://script.google.com/macros/s/AKfycbw4Ub-2l_p1Bvj1JLMNX4j3lMG1RQC6d8ABe40up3jWEy7KK3v2W_7R-flgW7uVtYiQCg/exec';
+let PJ=null,DIRTY=false;const qs=new URLSearchParams(location.search);
+const STS=['Khảo sát','Báo giá','Đã chốt','Đang thi công','Nghiệm thu','Bảo hành','Tạm dừng','Hủy'],LOAI=['Wifi sự kiện','Mạng LAN / Wifi','Camera','Âm thanh / hội nghị','Tổng hợp (mạng + camera + âm thanh)','Khác'];
+function pjBadge(){const b=document.getElementById('pjb');if(!b)return;b.innerHTML=PJ?`<b>${esc(PJ.meta.ma)}</b> · v${PJ.meta.ver||0}${DIRTY?' · <span style="color:#fbbf24">chưa lưu</span>':' · <span style="color:#86efac">đã lưu</span>'}`:'<span style="opacity:.8">Bản nháp trên máy</span>';}
+function markDirty(){if(VIEW)return;if(!DIRTY){DIRTY=true;pjBadge();}}
+async function api(params,post){const u=API+(post?'':'?'+new URLSearchParams(params));const r=await fetch(u,post?{method:'POST',body:new URLSearchParams(params),credentials:'same-origin'}:{credentials:'same-origin',cache:'no-store'});if(r.status===401){alert('Phiên đăng nhập đã hết – tải lại trang để đăng nhập.');throw new Error('auth');}return r.json();}
+function pjData(){const d=JSON.parse(JSON.stringify(P));const doc=d.doc||{};delete d.doc;return JSON.stringify({drawing:d,doc});}
+async function pjLoad(id,v){hint('⏳ Đang mở dự án…');const r=await api(Object.assign({action:'pj_get',id},v?{v}:{}));if(!r.ok)return alert('Không mở được dự án ('+(r.err||'lỗi')+').');PJ={id,meta:r.meta};if(r.data&&r.data.drawing){P=r.data.drawing;P.doc=r.data.doc||{};}else{P=blank();P.name=r.meta.ten||'';}if(!P.shapes)P.shapes=[];P.name=P.name||r.meta.ten||'';sel=null;MS.clear();HIST.length=0;REDO.length=0;DIRTY=!!v;refresh();fit();pjBadge();document.title=(r.meta.ma||'')+' – '+(r.meta.ten||'Bản vẽ')+' | ITECHCT';hint(v?'Đang xem phiên bản v'+v+' – bấm "☁ Lưu online" để khôi phục thành bản mới nhất.':'Đã mở '+r.meta.ma+' (v'+(r.meta.ver||0)+').');}
+async function pjSave(note){if(VIEW)return;if(!PJ){return metaModal(true);}const b=document.getElementById('btn-cloud');if(b){b.disabled=true;b.textContent='⏳ Đang lưu…';}
+ try{const r=await api({action:'pj_save',id:PJ.id,data:pjData(),note:note||'',meta:JSON.stringify({ten:P.name||PJ.meta.ten||''})},true);if(!r.ok)throw new Error(r.err||'lỗi');PJ.meta=r.meta;DIRTY=false;pjBadge();hint('☁ Đã lưu online '+r.meta.ma+' – phiên bản v'+r.meta.ver+'.');}
+ catch(e){if(e.message!=='auth')alert('Lưu online lỗi: '+e.message+'. Bản vẽ vẫn còn trên máy, thử lại sau hoặc bấm "Lưu file".');}
+ finally{if(b){b.disabled=false;b.textContent='☁ Lưu online';}}}
+function metaModal(create){const m0=PJ?PJ.meta:{ten:P.name||'',st:'Khảo sát',loai:LOAI[1]};const f=(k,l,t)=>`<label style="display:block;margin-bottom:8px"><span style="font-size:12px;color:#475569;font-weight:600">${l}</span>${t||`<input data-k="${k}" value="${esc(m0[k]||'')}" style="width:100%;padding:7px;border:1px solid #dbe3ee;border-radius:7px;font:inherit">`}</label>`;const sel_=(k,arr)=>`<select data-k="${k}" style="width:100%;padding:7px;border:1px solid #dbe3ee;border-radius:7px;font:inherit">${arr.map(x=>`<option${x===m0[k]?' selected':''}>${x}</option>`).join('')}</select>`;
+ const body=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px;background:#fff;padding:14px;border-radius:10px">${f('ten','Tên dự án / công trình *')}${f('loai','Loại',sel_('loai',LOAI))}${f('kh','Người liên hệ (khách hàng)')}${f('cty','Công ty / đơn vị')}${f('sdt','Số điện thoại')}${f('email','Email')}<div style="grid-column:1/3">${f('dc','Địa chỉ công trình')}</div>${f('st','Trạng thái',sel_('st',STS))}${f('pt','Người phụ trách')}<div style="grid-column:1/3">${f('note','Ghi chú nội bộ (khách KHÔNG thấy)','<textarea data-k="note" rows="3" style="width:100%;padding:7px;border:1px solid #dbe3ee;border-radius:7px;font:inherit">'+esc(m0.note||'')+'</textarea>')}</div></div>${create&&!PJ?'<p class="muted">Bản vẽ đang mở sẽ được lưu vào dự án mới này.</p>':''}`;
+ const m=modal(create&&!PJ?'☁ Tạo dự án mới & lưu online':'✏️ Thông tin dự án '+(PJ?PJ.meta.ma:''),body,[[create&&!PJ?'Tạo & lưu':'Lưu thông tin',async m=>{const meta={};m.querySelectorAll('[data-k]').forEach(i=>meta[i.dataset.k]=i.value.trim());if(!meta.ten)return alert('Nhập tên dự án.');P.name=meta.ten;pn.value=meta.ten;
+  const r=await api(Object.assign({action:'pj_save',meta:JSON.stringify(meta)},PJ?{id:PJ.id}:{data:pjData(),note:'Tạo dự án'}),true);if(!r.ok)return alert('Lỗi: '+(r.err||''));PJ={id:r.meta.id,meta:r.meta};history.replaceState(null,'','?pj='+r.meta.id);DIRTY=false;pjBadge();m.remove();hint('☁ Đã lưu dự án '+r.meta.ma+'.');},1]]);}
+function shareLink(){if(!PJ)return alert('Lưu online dự án trước (bấm "☁ Lưu online") để có link gửi khách.');const L=PJ.meta.link;const body=`<div style="background:#fff;padding:16px;border-radius:10px"><p>Link xem bản vẽ cho khách (chỉ xem, không sửa, không thấy ghi chú nội bộ):</p><input id="shl" value="${esc(L)}" readonly style="width:100%;padding:9px;border:1px solid #2E7BFF;border-radius:8px;font:inherit"><p class="muted">Khách mở link luôn thấy <b>phiên bản đã lưu online mới nhất</b>. ${DIRTY?'<b style="color:#d97706">Bạn đang có thay đổi CHƯA LƯU – bấm Lưu online trước khi gửi.</b>':''}</p></div>`;
+ modal('🔗 Gửi link cho khách – '+esc(PJ.meta.ma),body,[['Copy link',m=>{navigator.clipboard.writeText(L).then(()=>hint('Đã copy link – dán vào Zalo/email gửi khách.'));},1],['Mở thử',()=>open(L,'_blank')],['Chia sẻ…',()=>{if(navigator.share)navigator.share({title:PJ.meta.ten,url:L});else navigator.clipboard.writeText(L);}]]);}
+async function histModal(){if(!PJ)return alert('Dự án chưa lưu online.');const r=await api({action:'pj_hist',id:PJ.id});if(!r.ok)return;const body=`<table><thead><tr><th>Thời gian</th><th>Phiên bản</th><th>Thao tác</th><th>Ghi chú</th><th></th></tr></thead><tbody>${r.items.map(x=>`<tr><td>${new Date(x.t).toLocaleString('vi-VN')}</td><td>v${x.ver}</td><td>${esc(x.act)}</td><td>${esc(x.note||'')}</td><td>${x.hasData?`<button class="b" data-v="${x.ver}">Mở bản này</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+ const m=modal('🕘 Lịch sử chỉnh sửa – '+esc(PJ.meta.ma),body,[]);m.querySelector('.bd').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(DIRTY&&!confirm('Thay đổi chưa lưu sẽ mất. Mở phiên bản cũ?'))return;m.remove();pjLoad(PJ.id,b.dataset.v);};}
+async function saveNote(){const n=prompt('Ghi chú cho lần lưu này (vd: "Sửa theo góp ý khách", "Thêm 2 AP tầng 2"):','');if(n===null)return;pjSave(n);}
+/* ===== Biên bản khảo sát & phương án thi công ===== */
+const SV=[['ngay','Ngày khảo sát','date'],['nguoiks','Người khảo sát (ITECHCT)'],['daidien','Đại diện khách hàng / chức vụ'],['yeucau','Yêu cầu của khách hàng','area'],['songuoi','Số người dùng / thiết bị dự kiến'],['khuvuc','Khu vực cần phủ sóng / lắp đặt','area'],['internet','Hiện trạng đường truyền Internet (nhà mạng, tốc độ, IP)','area'],['dien','Hiện trạng điện (ổ cắm, tủ điện, UPS, tiếp địa)','area'],['hatang','Hiện trạng hạ tầng (trần, tường, máng cáp, tủ rack có sẵn)','area'],['khokhan','Khó khăn / lưu ý thi công (độ cao, giờ làm, an ninh, PCCC)','area'],['dexuat','Kết luận & đề xuất','area']];
+const PL=[['phamvi','1. Phạm vi công việc','area'],['giaiphap','2. Giải pháp kỹ thuật','area'],['tiendo','3. Tiến độ thi công (hạng mục – thời gian)','area'],['nhansu','4. Nhân sự & phương tiện','area'],['antoan','5. An toàn lao động & PCCC','area'],['nghiemthu','6. Kiểm tra – nghiệm thu – bàn giao','area'],['baohanh','7. Bảo hành – hỗ trợ','area']];
+function autoPlan(){const B=bom(),its=P.items,cnt=t=>its.filter(x=>x.type===t).length,cab=Object.entries(B.cab).map(([k,v])=>k+': '+v.n+' tuyến ~'+Math.round(v.m)+' m').join('; ');const m=P.doc&&P.doc.meta||{};
+ return{phamvi:'Cung cấp, lắp đặt, cấu hình hệ thống '+[cnt('ap')&&'wifi',(cnt('cam')+cnt('camptz'))&&'camera',(cnt('ipspk')+cnt('speaker')+cnt('spkwall')+cnt('spkstand'))&&'âm thanh','mạng LAN'].filter(Boolean).join(', ')+' tại công trình "'+(P.name||'')+'" theo bản vẽ đính kèm ('+P.floors.length+' tầng/khu).',
+  giaiphap:['- Kiến trúc mạng: Internet → Router/Firewall → '+(cnt('switch')>1?'Switch core → ':'')+cnt('switch')+' switch PoE → thiết bị đầu cuối.',cnt('ap')?'- Wifi: '+cnt('ap')+' bộ phát wifi chuẩn doanh nghiệp, quản lý tập trung, roaming liền mạch, tách mạng khách (VLAN 20).':'',(cnt('cam')+cnt('camptz'))?'- Camera: '+(cnt('cam')+cnt('camptz'))+' camera IP, cấp nguồn PoE, ghi hình về đầu ghi (VLAN 30).':'','- Chia VLAN: 10 văn phòng, 20 khách, 30 camera, 40 thoại/loa IP, 50 an ninh, 99 quản trị.','- Cáp: '+(cab||'theo bản vẽ')+'. Cáp đồng ≤ 90 m/tuyến, xa hơn dùng cáp quang.','- Nguồn: UPS cho tủ rack, thiết bị PoE cấp nguồn qua switch.'].filter(Boolean).join('\n'),
+  tiendo:'- Ngày 1: Tập kết vật tư, kéo cáp, lắp máng/ống.\n- Ngày 2: Lắp tủ rack, switch, thiết bị đầu cuối; bấm đầu, đo kiểm cáp.\n- Ngày 3: Cấu hình router/switch/wifi/camera, kiểm tra vùng phủ, chạy thử.\n- Ngày 4: Nghiệm thu, đào tạo, bàn giao hồ sơ.',
+  nhansu:'- 01 kỹ sư phụ trách kỹ thuật, 02–03 kỹ thuật viên thi công.\n- Thang chữ A/thang rút, máy test cáp, máy hàn quang (nếu có cáp quang), dụng cụ bấm mạng.',
+  antoan:'- Trang bị bảo hộ, dây an toàn khi làm việc trên cao > 2 m.\n- Ngắt điện khu vực khi đấu nối nguồn; không thi công khi có người bên dưới.\n- Vệ sinh mặt bằng sau mỗi ngày; tuân thủ nội quy, giờ làm của khách hàng.',
+  nghiemthu:'- Đo kiểm 100% tuyến cáp, dán nhãn 2 đầu theo danh sách IP & nhãn.\n- Kiểm tra vùng phủ wifi, tốc độ, roaming; kiểm tra hình ảnh camera ngày/đêm.\n- Bàn giao: bản vẽ hoàn công, sơ đồ nguyên lý, danh sách IP/tài khoản, biên bản nghiệm thu.',
+  baohanh:'- Bảo hành thiết bị theo hãng, bảo hành thi công 12 tháng.\n- Hỗ trợ từ xa trong giờ hành chính; có mặt tại Cần Thơ trong 4–24 giờ khi có sự cố.\n- Hotline/Zalo ITECHCT: 0939 78 78 70 · 0363 754 095.'};}
+function docModal(tab){P.doc=P.doc||{};P.doc.survey=P.doc.survey||{};P.doc.plan=P.doc.plan||{};const ro=VIEW;
+ const fld=(obj,[k,l,t])=>`<label style="display:block;margin-bottom:10px"><span style="font-size:12.5px;color:#334155;font-weight:700">${l}</span>${t==='area'?`<textarea data-k="${k}" rows="${k==='giaiphap'?7:3}" ${ro?'readonly':''} style="width:100%;padding:8px;border:1px solid #dbe3ee;border-radius:7px;font:inherit;white-space:pre-wrap">${esc(obj[k]||'')}</textarea>`:`<input data-k="${k}" type="${t||'text'}" value="${esc(obj[k]||'')}" ${ro?'readonly':''} style="width:100%;padding:8px;border:1px solid #dbe3ee;border-radius:7px;font:inherit">`}</label>`;
+ let cur=tab||'sv';const render=()=>`<div style="display:flex;gap:6px;margin-bottom:10px" class="noprint"><button class="b${cur==='sv'?' p':''}" data-t="sv">📝 Biên bản khảo sát</button><button class="b${cur==='pl'?' p':''}" data-t="pl">🛠 Phương án thi công</button>${!ro&&cur==='pl'?'<button class="b" data-auto>✨ Tự điền từ bản vẽ</button>':''}</div><div style="background:#fff;padding:16px;border-radius:10px" id="dform">${(cur==='sv'?SV:PL).map(x=>fld(cur==='sv'?P.doc.survey:P.doc.plan,x)).join('')}</div>`;
+ const m=modal('📄 Hồ sơ công trình – '+esc(P.name||''),render(),[['🖨 In / PDF trọn bộ hồ sơ',()=>printDossier(),1]]);const bd=m.querySelector('.bd');
+ const bind=()=>{bd.querySelectorAll('#dform [data-k]').forEach(i=>i.oninput=()=>{(cur==='sv'?P.doc.survey:P.doc.plan)[i.dataset.k]=i.value;save();});};bind();
+ bd.onclick=e=>{const t=e.target.closest('[data-t]');if(t){cur=t.dataset.t;bd.innerHTML=render();bind();return;}if(e.target.closest('[data-auto]')){const a=autoPlan();const has=PL.some(([k])=>P.doc.plan[k]);if(has&&!confirm('Ghi đè nội dung phương án hiện có bằng nội dung tự sinh từ bản vẽ?'))return;Object.assign(P.doc.plan,a);save();bd.innerHTML=render();bind();}};}
+function floorSVG(i){const keep=P.cur,ksel=sel,kms=MS;P.cur=i;sel=null;MS=new Set();draw();const f=F(),R=Math.max(f.w,f.h)/70,W=f.w+R*11.6;const c=cv.cloneNode(true);c.setAttribute('viewBox',`0 0 ${W} ${f.h}`);c.removeAttribute('id');c.setAttribute('width','100%');c.style.cssText='display:block;max-height:180mm;background:#fff';P.cur=keep;sel=ksel;MS=kms;draw();return c.outerHTML;}
+function printDossier(){const d=P.doc||{},s=d.survey||{},pl=d.plan||{},m=PJ?PJ.meta:{},B=bom();const nl=t=>esc(t||'').replace(/\n/g,'<br>');
+ const sec=(t,h)=>`<section style="break-inside:avoid;margin-bottom:14px"><h3 style="background:#0B1B33;color:#fff;padding:6px 10px;border-radius:5px;font-size:14px;margin:0 0 8px">${t}</h3>${h}</section>`;
+ const kv=(arr,o)=>`<table style="width:100%;border-collapse:collapse;font-size:12.5px">${arr.map(([k,l])=>`<tr><td style="border:1px solid #cbd5e1;padding:6px;width:32%;background:#f1f5f9;font-weight:600">${l}</td><td style="border:1px solid #cbd5e1;padding:6px">${nl(o[k])||'&nbsp;'}</td></tr>`).join('')}</table>`;
+ const head=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2E7BFF;padding-bottom:8px;margin-bottom:12px"><div><b style="font-size:18px">CÔNG TY TNHH CÔNG NGHỆ ITECHCT</b><div style="font-size:12px;color:#475569">Cần Thơ · 0939 78 78 70 · Zalo 0363 754 095 · itechct@gmail.com</div></div><div style="text-align:right;font-size:12px">${esc(m.ma||'')}<br>${new Date().toLocaleDateString('vi-VN')}</div></div>`;
+ const info=kv([['ten','Công trình'],['cty','Khách hàng'],['kh','Người liên hệ'],['sdt','Điện thoại'],['dc','Địa chỉ']],Object.assign({ten:P.name},m));
+ const sign=`<table style="width:100%;margin-top:18px;text-align:center;font-size:13px"><tr><td><b>ĐẠI DIỆN KHÁCH HÀNG</b><br><i style="font-size:11px">(ký, ghi rõ họ tên)</i><br><br><br><br></td><td><b>ĐẠI DIỆN ITECHCT</b><br><i style="font-size:11px">(ký, ghi rõ họ tên)</i><br><br><br><br></td></tr></table>`;
+ const floors=P.floors.map((f,i)=>`<section style="break-before:page"><h3 style="font-size:15px;margin:0 0 6px">BẢN VẼ BỐ TRÍ THIẾT BỊ – ${esc(f.name)}</h3>${floorSVG(i)}</section>`).join('');
+ const L=logicalSVG();
+ const bomT=`<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="background:#0B1B33;color:#fff"><th style="padding:5px;text-align:left">Hạng mục</th><th>SL</th><th>ĐVT</th></tr>${Object.entries(B.dev).map(([k,v])=>`<tr><td style="border:1px solid #e2e8f0;padding:4px">${esc(k)}</td><td style="border:1px solid #e2e8f0;text-align:center">${v}</td><td style="border:1px solid #e2e8f0;text-align:center">cái</td></tr>`).join('')}${Object.entries(B.cab).map(([k,v])=>`<tr><td style="border:1px solid #e2e8f0;padding:4px">${esc(k)} (${v.n} tuyến)</td><td style="border:1px solid #e2e8f0;text-align:center">${Math.round(v.m)}</td><td style="border:1px solid #e2e8f0;text-align:center">m</td></tr>`).join('')}${B.acc.map(x=>`<tr><td style="border:1px solid #e2e8f0;padding:4px">${esc(x.n)}</td><td style="border:1px solid #e2e8f0;text-align:center">${x.q}</td><td style="border:1px solid #e2e8f0;text-align:center">${esc(x.u)}</td></tr>`).join('')}</table>`;
+ const ipT=`<table style="width:100%;border-collapse:collapse;font-size:11px"><tr style="background:#0B1B33;color:#fff"><th>#</th><th>Tên</th><th>Loại</th><th>Model</th><th>IP</th><th>VLAN</th><th>Khu vực</th></tr>${P.items.map((x,i)=>`<tr><td style="border:1px solid #e2e8f0;padding:3px">${i+1}</td><td style="border:1px solid #e2e8f0;padding:3px">${esc(x.name)}</td><td style="border:1px solid #e2e8f0;padding:3px">${T[x.type].n}</td><td style="border:1px solid #e2e8f0;padding:3px">${esc(x.model)}</td><td style="border:1px solid #e2e8f0;padding:3px">${esc(x.ip)}</td><td style="border:1px solid #e2e8f0;padding:3px">${esc(vlanOf(x))}</td><td style="border:1px solid #e2e8f0;padding:3px">${esc(zoneOf(x))}</td></tr>`).join('')}</table>`;
+ const html=`<div style="background:#fff;padding:10mm;font-family:Segoe UI,Roboto,Arial,sans-serif;color:#0B1B33;max-width:200mm;margin:auto">${head}<h2 style="text-align:center;margin:6px 0 12px">BIÊN BẢN KHẢO SÁT HIỆN TRẠNG</h2>${info}<br>${kv(SV,s)}${sign}
+ <section style="break-before:page">${head}<h2 style="text-align:center;margin:6px 0 12px">PHƯƠNG ÁN THI CÔNG</h2>${info}<br>${PL.map(([k,l])=>sec(l,`<div style="font-size:12.5px;line-height:1.55">${nl(pl[k])||'<i>(chưa nhập)</i>'}</div>`)).join('')}${sign}</section>
+ ${floors}<section style="break-before:page"><h3 style="font-size:15px">SƠ ĐỒ NGUYÊN LÝ MẠNG</h3>${L.out}</section>
+ <section style="break-before:page"><h3 style="font-size:15px">BẢNG KHỐI LƯỢNG VẬT TƯ – THIẾT BỊ</h3>${bomT}</section>
+ <section style="break-before:page"><h3 style="font-size:15px">DANH SÁCH THIẾT BỊ – IP</h3>${ipT}</section></div>`;
+ modal('🖨 Hồ sơ công trình trọn bộ (xem trước khi in)',html,[['In / Lưu PDF',mprint,1]]);}
+/* ===== Chế độ khách xem ===== */
+async function viewLoad(){const id=qs.get('id'),k=qs.get('k');if(!id||!k){document.getElementById('cv').outerHTML='<div style="padding:40px;text-align:center">Link không hợp lệ.</div>';return;}hint('⏳ Đang tải bản vẽ…');
+ try{const r=await (await fetch(GAS+'?action=pj_view&id='+encodeURIComponent(id)+'&k='+encodeURIComponent(k))).json();if(!r.ok)throw 0;PJ={id,meta:r.meta};P=(r.data&&r.data.drawing)||blank();P.doc=(r.data&&r.data.doc)||{};if(!P.shapes)P.shapes=[];P.name=P.name||r.meta.ten||'';P.ly={plan:'lock',cab:'lock',dev:'lock',lbl:'on'};refresh();fit();document.title=(r.meta.ten||'Bản vẽ')+' – ITECHCT';pn.value=(r.meta.ma?r.meta.ma+' · ':'')+(r.meta.ten||P.name||'');hint('Bản vẽ '+(r.meta.ma||'')+' · cập nhật '+(r.meta.upd?new Date(r.meta.upd).toLocaleString('vi-VN'):'')+' · kéo để di chuyển, cuộn để phóng to.');}
+ catch(e){hint('Không tải được bản vẽ – link đã hết hạn hoặc sai.');}}
+
 function rotDoor(){const d=P.shapes.find(x=>x.id===sel.id);d.rot=((d.rot||0)+90)%360;save();draw();}
 function applyModel(){const it=byId(sel.id);let n=0;P.items.forEach(x=>{if(x.type===it.type&&x!==it){x.model=it.model;n++;}});save();draw();hint('Đã áp model cho '+n+' '+T[it.type].n+' khác.');}
 /* ===== File ===== */
@@ -571,12 +637,15 @@ function copyBOM(){const B=bom();const lines=['KHỐI LƯỢNG – '+(P.name||'C
 function saveFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download=(P.name||'so-do-mang').replace(/[^\w\-À-ỹ ]/g,'').trim().replace(/\s+/g,'-')+'.json';a.click();}
 function openFile(){document.getElementById('fjson').click();}
 document.getElementById('fjson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.floors)throw 0;P=d;if(!P.shapes)P.shapes=[];P.cur=0;sel=null;save();refresh();fit();}catch(err){alert('File không đúng định dạng.');}});e.target.value='';};
-function newProj(){if(!confirm('Tạo bản vẽ mới? Bản hiện tại sẽ bị thay (nên "Lưu file" trước).'))return;P=blank();sel=null;save();refresh();fit();}
+function newProj(){if(!confirm(PJ?'Tạo bản vẽ mới (tách khỏi dự án '+PJ.meta.ma+')? Thay đổi chưa lưu online sẽ mất.':'Tạo bản vẽ mới? Bản hiện tại sẽ bị thay (nên "Lưu file" trước).'))return;if(PJ){PJ=null;history.replaceState(null,'',location.pathname);DIRTY=false;pjBadge();}P=blank();sel=null;save();refresh();fit();}
 const pn=document.getElementById('pname');pn.oninput=()=>{P.name=pn.value;save();side();};
 function hint(t){document.getElementById('hint').textContent=t;}
 function refresh(){pn.value=P.name||'';floorsUI();draw();lyrUI();}
 if(innerWidth<=900)document.getElementById('btn-side').style.display='';
+if(VIEW){document.body.classList.add('view');pn.readOnly=true;}
 refresh();snap0();setMode('select');requestAnimationFrame(fit);addEventListener('resize',fit);
+if(VIEW)viewLoad();else if(qs.get('pj'))pjLoad(qs.get('pj'));pjBadge();
+addEventListener('beforeunload',e=>{if(!VIEW&&PJ&&DIRTY){e.preventDefault();e.returnValue='';}});
 </script>
 </body>
 </html>
