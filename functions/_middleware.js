@@ -3,7 +3,8 @@
 //   ADMIN_USER (tên đăng nhập), ADMIN_PASS (mật khẩu, chọn Encrypt)
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
-  if (!url.pathname.startsWith('/bao-gia/tao')) return next();
+  const PROTECT = ['/bao-gia/tao', '/ve-so-do', '/ban-giao'];
+  if (!PROTECT.some(x => url.pathname.startsWith(x))) return next();
   const user = env.ADMIN_USER || 'itechct', pass = env.ADMIN_PASS;
   if (!pass) return new Response('Trang nội bộ: chưa cấu hình mật khẩu (ADMIN_PASS).', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   const h = request.headers.get('Authorization') || '';
@@ -19,9 +20,9 @@ export async function onRequest({ request, env, next }) {
       return r;
     }
   }
-  return new Response('Cần đăng nhập để vào trang lập báo giá ITECHCT.', {
+  return new Response('Cần đăng nhập để vào công cụ nội bộ ITECHCT.', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="ITECHCT - Lap bao gia", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+    headers: { 'WWW-Authenticate': 'Basic realm="ITECHCT - Noi bo", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
   });
 }
 function safeEq(a, b) {
