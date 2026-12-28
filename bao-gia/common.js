@@ -245,8 +245,8 @@ function renderVN(q, el, pick) {
     <ol class="${dkl.length > 4 ? 'dk' : ''}">${dkl.map(([a, b]) => `<li><b>${a}:</b> ${b}</li>`).join('')}</ol>
     ${q.coc === 'none' ? '' : vnBank(q, t, pb, pct)}
     ${q.coc !== 'none' && (q.qrc || q.qrp) ? '' : `<p style="margin:4px 0">Rất mong nhận được sự hợp tác của Quý khách. Liên hệ: <b>${esc(q.nv || CTY.dd + ' – ' + CTY.dt)}</b>.</p>`}
-    <div class="sign sig"><div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><br><i>(Ký, ghi rõ họ tên, đóng dấu)</i><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">${T('signHint', 1)}</div></div>
-    <div class="ct"><b>${CTY.ten}</b><br><b>${CTY.cv.toUpperCase()}</b><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div></div>
+    <div class="sign sig${q.moc ? ' sealed' : ''}"><div><b>XÁC NHẬN CỦA KHÁCH HÀNG</b><br><i>(Ký, ghi rõ họ tên, đóng dấu)</i><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">${T('signHint', 1)}</div></div>
+    <div class="ct"><b>${CTY.ten}</b><br><b>${CTY.cv.toUpperCase()}</b><div class="seal" id="ct-seal">${q.moc ? '<img src="/img/moc-chuky.png" alt="Mộc và chữ ký ITECHCT">' : ''}</div><div class="who"><b>${CTY.dd}</b></div></div></div>
   </div>`;
   vnFit(el);
   return t;
@@ -332,7 +332,7 @@ function renderQuote(q, el, pick) {
   ${foreignOnly ? '' : `<ul class="dk">${attn.map(d => `<li>${d}</li>`).join('')}</ul>`}${FX ? `<ul class="dk l2">${FX.attn.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
   <h3 class="sec">${T('terms')}</h3>
   ${foreignOnly ? '' : `<ol class="dk">${terms.map(d => `<li>${d}</li>`).join('')}</ol>`}${termsX.length ? `<ol class="dk l2">${termsX.map(d => `<li>${d}</li>`).join('')}</ol>` : ''}
-  <div class="sign"><div class="ct"><b>${T('signB')}</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="seal" id="ct-seal"></div><div class="who"><b>${CTY.dd}</b></div></div>
+  <div class="sign${q.moc ? ' sealed' : ''}"><div class="ct"><b>${T('signB')}</b><div class="cv">${CTY.cv.toUpperCase()}</div><div class="seal" id="ct-seal">${q.moc ? '<img src="/img/moc-chuky.png" alt="Mộc và chữ ký ITECHCT">' : ''}</div><div class="who"><b>${CTY.dd}</b></div></div>
   <div><b>${T('signA')}</b><div class="cv" id="sig-cv">&nbsp;</div><div id="sig-slot" class="who mu">${T('signHint', 1)}</div></div></div>`;
   return t;
 }
